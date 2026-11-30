@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+import time
 import urllib.parse
 from datetime import datetime
 import requests
@@ -20,7 +21,7 @@ DB_FILE = "database.json"
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
-CORE_CSS = """
+CORE_CSS = r"""
 *, *::before, *::after { box-sizing: border-box; }
 html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
 body {
@@ -383,46 +384,53 @@ CATEGORIES_META = {
 }
 
 
-def discover_gemini_model():
-    """Interroga l'API Google e seleziona automaticamente il modello Gemini Flash attivo per evitare errori 404."""
+def discover_gemini_models():
+    """Restituisce una lista ordinata di modelli Gemini Flash testuali escludendo omni/sperimentali."""
+    preferred = [
+        "models/gemini-flash-latest",
+        "models/gemini-2.5-flash",
+        "models/gemini-2.0-flash",
+    ]
     if not GEMINI_API_KEY:
-        return None
+        return []
     list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
     try:
         res = requests.get(list_url, timeout=15)
         res.raise_for_status()
         models = res.json().get("models", [])
-        flash_candidates = []
-        for m in models:
-            name = m.get("name", "")
-            methods = m.get("supportedGenerationMethods", [])
-            if "generateContent" in methods and "flash" in name.lower():
-                if not any(skip in name.lower() for skip in ["image", "tts", "audio", "lite", "thinking", "exp"]):
-                    flash_candidates.append(name)
-        if flash_candidates:
-            stable = [x for x in flash_candidates if "preview" not in x.lower()]
-            pool = stable if stable else flash_candidates
-            pool.sort(reverse=True)
-            print(f"[AI] Modello attivo rilevato automaticamente: {pool[0]}")
-            return pool[0]
-
-        for m in models:
-            name = m.get("name", "")
-            if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in name.lower():
-                if not any(skip in name.lower() for skip in ["image", "tts", "audio", "embedding"]):
-                    print(f"[AI] Modello compatibile rilevato: {name}")
-                    return name
+        available_names = {
+            m.get("name", "")
+            for m in models
+            if "generateContent" in m.get("supportedGenerationMethods", [])
+        }
+        candidates = [m for m in preferred if m in available_names]
+        banned_keywords = [
+            "omni", "robotics", "computer", "live", "native", "dialog",
+            "research", "image", "tts", "audio", "lite", "thinking",
+            "exp", "preview", "embedding", "aqa"
+        ]
+        extra = []
+        for name in available_names:
+            nl = name.lower()
+            if "gemini" in nl and "flash" in nl and name not in candidates:
+                if not any(b in nl for b in banned_keywords):
+                    extra.append(name)
+        extra.sort(reverse=True)
+        candidates.extend(extra)
+        if not candidates:
+            candidates = preferred
+        print(f"[AI] Modelli candidati selezionati: {', '.join(candidates)}")
+        return candidates
     except Exception as e:
         print(f"[AVVISO AI] Impossibile elencare i modelli disponibili: {e}")
-    return "models/gemini-flash-latest"
+        return preferred
 
 
-def call_gemini_ai(item, model_name):
-    """Chiama Gemini Flash gratis per generare nota tecnica, FAQ e guida di smontaggio unica per ogni modello."""
-    if not GEMINI_API_KEY or not model_name:
-        return None
+def call_gemini_ai(item, candidate_models):
+    """Chiama Gemini Flash gratis provando in cascata i modelli disponibili e rispettando i limiti RPM."""
+    if not GEMINI_API_KEY or not candidate_models:
+        return None, False
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent?key={GEMINI_API_KEY}"
     wired_hint = (
         "dispositivo alimentato a filo 230V (senza batteria, focus su sacchetti/filtri/accessori)"
         if is_wired_device(item)
@@ -454,17 +462,34 @@ def call_gemini_ai(item, model_name):
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"}
     }
-    try:
-        res = requests.post(url, json=payload, timeout=25)
-        res.raise_for_status()
-        data = res.json()
-        raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-        if raw_text.startswith("```"):
-            raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.DOTALL).strip()
-        return json.loads(raw_text)
-    except Exception as e:
-        print(f"[AVVISO AI] Fallback attivato per {item['id']}: {e}")
-        return None
+
+    all_rate_limited = True
+    for model_name in list(candidate_models):
+        url = f"https://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        try:
+            res = requests.post(url, json=payload, timeout=25)
+            if res.status_code == 404:
+                print(f"[AI] Modello {model_name} non trovato (404), rimosso dalla lista.")
+                candidate_models.remove(model_name)
+                all_rate_limited = False
+                continue
+            if res.status_code == 429:
+                print(f"[AI] Quota/limite raggiunto su {model_name} (429), provo il modello successivo...")
+                time.sleep(2)
+                continue
+            res.raise_for_status()
+            data = res.json()
+            raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+            if raw_text.startswith("```"):
+                raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.DOTALL).strip()
+            parsed = json.loads(raw_text)
+            time.sleep(4.5)
+            return parsed, False
+        except Exception as e:
+            all_rate_limited = False
+            print(f"[AVVISO AI] Errore su {model_name} per {item['id']}: {e}")
+
+    return None, all_rate_limited
 
 
 def get_fallback_content(item):
@@ -1555,14 +1580,18 @@ def main():
         reverse=True
     )
 
-    active_ai_model = discover_gemini_model()
+    candidate_ai_models = discover_gemini_models()
     ai_calls = 0
+    ai_quota_exhausted = False
     db_modified = False
 
     for item in db:
         needs_ai = (not item.get("ai_enriched", False)) or (not item.get("guida_passi_ai"))
-        if needs_ai and ai_calls < MAX_AI_CALLS_PER_RUN and active_ai_model:
-            ai_res = call_gemini_ai(item, active_ai_model)
+        if needs_ai and ai_calls < MAX_AI_CALLS_PER_RUN and candidate_ai_models and not ai_quota_exhausted:
+            ai_res, rate_limited = call_gemini_ai(item, candidate_ai_models)
+            if rate_limited:
+                ai_quota_exhausted = True
+                print("[AVVISO AI] Quota giornaliera esaurita su tutti i modelli disponibili. Riprovo automaticamente stanotte.")
             if (
                 ai_res
                 and "nota_tecnica" in ai_res
