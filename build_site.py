@@ -75,13 +75,51 @@ CATEGORIES_META = {
 }
 
 
-def call_gemini_ai(item):
-    """Chiama Gemini Flash gratis per generare nota tecnica, FAQ e guida di smontaggio unica per ogni modello."""
+def discover_gemini_model():
+    """Interroga l'API Google e seleziona automaticamente il modello Gemini Flash attivo per evitare errori 404."""
     if not GEMINI_API_KEY:
         return None
+    list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+    try:
+        res = requests.get(list_url, timeout=15)
+        res.raise_for_status()
+        models = res.json().get("models", [])
+        flash_candidates = []
+        for m in models:
+            name = m.get("name", "")
+            methods = m.get("supportedGenerationMethods", [])
+            if "generateContent" in methods and "flash" in name.lower():
+                if not any(skip in name.lower() for skip in ["image", "tts", "audio", "lite", "thinking", "exp"]):
+                    flash_candidates.append(name)
+        if flash_candidates:
+            stable = [x for x in flash_candidates if "preview" not in x.lower()]
+            pool = stable if stable else flash_candidates
+            pool.sort(reverse=True)
+            print(f"[AI] Modello attivo rilevato automaticamente: {pool[0]}")
+            return pool[0]
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-    wired_hint = "dispositivo alimentato a filo 230V (senza batteria, focus su sacchetti/filtri/accessori)" if is_wired_device(item) else "dispositivo a batteria (focus su sostituzione pacco batteria, connettore/attacco e reset errore)"
+        for m in models:
+            name = m.get("name", "")
+            if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in name.lower():
+                if not any(skip in name.lower() for skip in ["image", "tts", "audio", "embedding"]):
+                    print(f"[AI] Modello compatibile rilevato: {name}")
+                    return name
+    except Exception as e:
+        print(f"[AVVISO AI] Impossibile elencare i modelli disponibili: {e}")
+    return "models/gemini-flash-latest"
+
+
+def call_gemini_ai(item, model_name):
+    """Chiama Gemini Flash gratis per generare nota tecnica, FAQ e guida di smontaggio unica per ogni modello."""
+    if not GEMINI_API_KEY or not model_name:
+        return None
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent?key={GEMINI_API_KEY}"
+    wired_hint = (
+        "dispositivo alimentato a filo 230V (senza batteria, focus su sacchetti/filtri/accessori)"
+        if is_wired_device(item)
+        else "dispositivo a batteria (focus su sostituzione pacco batteria, connettore/attacco e reset errore)"
+    )
 
     prompt = f"""
     Sei un tecnico specializzato nella riparazione di elettrodomestici. Scrivi in italiano tecnico chiaro e concreto per {item['marca']} {item['modello']} ({item['categoria']} - {wired_hint}).
@@ -112,7 +150,9 @@ def call_gemini_ai(item):
         res = requests.post(url, json=payload, timeout=25)
         res.raise_for_status()
         data = res.json()
-        raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+        raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        if raw_text.startswith("```"):
+            raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.DOTALL).strip()
         return json.loads(raw_text)
     except Exception as e:
         print(f"[AVVISO AI] Fallback attivato per {item['id']}: {e}")
@@ -282,14 +322,14 @@ def build_affiliate_links(item, suffix=""):
     q_eby_kit = urllib.parse.quote_plus(item["query_ebay"].replace("+", " "))
 
     tag_suffix = f"-{suffix}" if suffix else ""
-    amz_batt_url = f"https://www.amazon.it/s?k={q_primary}&tag={AMAZON_TAG}"
+    amz_batt_url = f"[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=){q_primary}&tag={AMAZON_TAG}"
     eby_batt_url = (
-        f"https://www.ebay.it/sch/i.html?_nkw={q_primary}"
+        f"[https://www.ebay.it/sch/i.html?_nkw=](https://www.ebay.it/sch/i.html?_nkw=){q_primary}"
         f"&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={item['id']}-pri{tag_suffix}&toolid=10001&mkevt=1"
     )
-    amz_kit_url = f"https://www.amazon.it/s?k={q_amz_kit}&tag={AMAZON_TAG}"
+    amz_kit_url = f"[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=){q_amz_kit}&tag={AMAZON_TAG}"
     eby_kit_url = (
-        f"https://www.ebay.it/sch/i.html?_nkw={q_eby_kit}"
+        f"[https://www.ebay.it/sch/i.html?_nkw=](https://www.ebay.it/sch/i.html?_nkw=){q_eby_kit}"
         f"&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={item['id']}-kit{tag_suffix}&toolid=10001&mkevt=1"
     )
     return amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url
@@ -301,10 +341,10 @@ def get_head_assets(title, desc, canonical_url, extra_head=""):
     <title>{title}</title>
     <meta name="description" content="{desc}">
     <link rel="canonical" href="{canonical_url}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+    <link href="[https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
     <script>
         tailwind.config = {{
             theme: {{
@@ -362,7 +402,7 @@ def get_footer(brands_list):
             <div class="mb-6 pb-6 border-b border-slate-800/80 space-y-4">
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categorie Principali</p>
-                    <div class="text-xs text-slate-300 leading-relaxed">{cat_links}</div>
+                    <div class="text-xs text-slate-300 leading-relaxed">{cat_links} &middot; <a href="/mappa-completa.html" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Indice Completo Modelli e Guide</a></div>
                 </div>
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Archivio Ricambi per Marca</p>
@@ -385,7 +425,10 @@ def get_footer(brands_list):
             </div>
             <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
                 <p>&copy; {datetime.now().year} {NOME_PORTALE} — Tutti i marchi citati appartengono ai rispettivi proprietari.</p>
-                <a href="/" class="text-emerald-400 hover:text-emerald-300 font-medium">Torna all'indice dei modelli &uarr;</a>
+                <div class="flex items-center gap-4">
+                    <a href="/mappa-completa.html" class="text-slate-400 hover:text-white transition">Mappa Sito HTML</a>
+                    <a href="/" class="text-emerald-400 hover:text-emerald-300 font-medium">Torna all'indice &uarr;</a>
+                </div>
             </div>
         </div>
     </footer>"""
@@ -506,7 +549,7 @@ def generate_model_page(item, db, brands_list, today_str):
         """
 
     schemas_graph = json.dumps({
-        "@context": "https://schema.org",
+        "@context": "[https://schema.org](https://schema.org)",
         "@graph": [
             {
                 "@type": "Product",
@@ -521,7 +564,7 @@ def generate_model_page(item, db, brands_list, today_str):
                     "lowPrice": low_p,
                     "highPrice": high_p,
                     "offerCount": "4",
-                    "availability": "https://schema.org/InStock"
+                    "availability": "[https://schema.org/InStock](https://schema.org/InStock)"
                 }
             },
             {
@@ -738,7 +781,7 @@ def generate_guide_page(item, db, brands_list, today_str):
         desc = f"Come sostituire la batteria ({item['codice_oem_batteria']}) e risolvere i problemi di ricarica o LED lampeggiante su {item['marca']} {item['modello']}."
 
     schemas_graph = json.dumps({
-        "@context": "https://schema.org",
+        "@context": "[https://schema.org](https://schema.org)",
         "@graph": [
             {
                 "@type": "HowTo",
@@ -983,6 +1026,63 @@ def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, today_str
 </html>"""
 
 
+def generate_html_sitemap_page(brands_map, brands_list, today_str):
+    """Genera una mappa HTML completa di tutte le pagine per facilitare la scansione dei motori di ricerca."""
+    title = f"Mappa Completa del Catalogo Ricambi e Guide ({today_str}) - {NOME_PORTALE}"
+    desc = "Indice completo di tutte le schede tecniche OEM, guide di sostituzione batteria e marchi verificati."
+
+    sections_html = ""
+    for b in brands_list:
+        b_data = brands_map[b["slug"]]
+        links_li = ""
+        for it in b_data["items"]:
+            links_li += f"""
+            <li class="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs border-b border-slate-100 last:border-0">
+                <a href="/modello/{it['id']}.html" class="font-semibold text-slate-800 hover:text-emerald-700 transition">
+                    {it['marca']} {it['modello']} <span class="font-mono text-slate-400">({clean_search_term(it['codice_oem_batteria'])})</span>
+                </a>
+                <a href="/guida/sostituzione-batteria-{it['id']}.html" class="text-emerald-700 hover:underline font-medium shrink-0">
+                    Guida sostituzione &rarr;
+                </a>
+            </li>
+            """
+        sections_html += f"""
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+            <div class="flex items-center justify-between pb-3 mb-2 border-b border-slate-200">
+                <h2 class="text-base font-extrabold text-slate-900">
+                    <a href="/marca/{b['slug']}.html" class="hover:text-emerald-700 transition">{b['name']}</a>
+                </h2>
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">{b['count']} modelli</span>
+            </div>
+            <ul>{links_li}</ul>
+        </div>
+        """
+
+    head_html = get_head_assets(title, desc, f"{DOMINIO_SITO}/mappa-completa.html")
+    return f"""<!DOCTYPE html>
+<html lang="it">
+<head>
+    {head_html}
+</head>
+<body class="bg-slate-100/80 text-slate-800 font-sans antialiased">
+    {get_navbar(today_str)}
+
+    <section class="bg-slate-950 text-white border-b border-slate-800 py-10 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto">
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Indice Completo Schede Tecniche e Guide</h1>
+            <p class="text-slate-400 text-sm mt-2">Accesso diretto a tutte le schede compatibilità OEM e alle guide di manutenzione suddivise per costruttore.</p>
+        </div>
+    </section>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-5">
+        {sections_html}
+    </main>
+
+    {get_footer(brands_list)}
+</body>
+</html>"""
+
+
 def generate_index_page(db, brands_list, today_str):
     cards_html = ""
     for item in db:
@@ -1121,7 +1221,7 @@ def ping_indexnow(url_list):
         "urlList": url_list
     }
     try:
-        res = requests.post("https://api.indexnow.org/indexnow", json=payload, timeout=15)
+        res = requests.post("[https://api.indexnow.org/indexnow](https://api.indexnow.org/indexnow)", json=payload, timeout=15)
         print(f"[IndexNow] Ping inviato per {len(url_list)} URL -> HTTP {res.status_code}")
     except Exception as e:
         print(f"[IndexNow] Avviso invio: {e}")
@@ -1159,13 +1259,14 @@ def main():
         reverse=True
     )
 
+    active_ai_model = discover_gemini_model()
     ai_calls = 0
     db_modified = False
 
     for item in db:
         needs_ai = (not item.get("ai_enriched", False)) or (not item.get("guida_passi_ai"))
-        if needs_ai and ai_calls < MAX_AI_CALLS_PER_RUN:
-            ai_res = call_gemini_ai(item)
+        if needs_ai and ai_calls < MAX_AI_CALLS_PER_RUN and active_ai_model:
+            ai_res = call_gemini_ai(item, active_ai_model)
             if (
                 ai_res
                 and "nota_tecnica" in ai_res
@@ -1215,6 +1316,7 @@ def main():
     if db_modified:
         with open(DB_FILE, "w", encoding="utf-8") as f:
             json.dump(db, f, ensure_ascii=False, indent=2)
+        print(f"[AI] Arricchiti con successo {ai_calls} modelli in database.json")
 
     for b_slug, b_data in brands_map.items():
         brand_html = generate_brand_page(b_data, b_data["items"], brands_list, today_str)
@@ -1226,12 +1328,19 @@ def main():
         with open(os.path.join(OUTPUT_DIR, "categoria", f"{c_slug}.html"), "w", encoding="utf-8") as out:
             out.write(cat_html)
 
+    sitemap_html = generate_html_sitemap_page(brands_map, brands_list, today_str)
+    with open(os.path.join(OUTPUT_DIR, "mappa-completa.html"), "w", encoding="utf-8") as out:
+        out.write(sitemap_html)
+
     index_html = generate_index_page(db, brands_list, today_str)
     with open(os.path.join(OUTPUT_DIR, "index.html"), "w", encoding="utf-8") as out:
         out.write(index_html)
 
-    all_urls = [f"{DOMINIO_SITO}/"]
-    urls_xml = [f"<url><loc>{DOMINIO_SITO}/</loc><lastmod>{today_iso}</lastmod><priority>1.0</priority></url>"]
+    all_urls = [f"{DOMINIO_SITO}/", f"{DOMINIO_SITO}/mappa-completa.html"]
+    urls_xml = [
+        f"<url><loc>{DOMINIO_SITO}/</loc><lastmod>{today_iso}</lastmod><priority>1.0</priority></url>",
+        f"<url><loc>{DOMINIO_SITO}/mappa-completa.html</loc><lastmod>{today_iso}</lastmod><priority>0.85</priority></url>"
+    ]
     rss_items = []
 
     for c_slug in CATEGORIES_META.keys():
@@ -1256,7 +1365,7 @@ def main():
         rss_items.append(f"<item><title>{safe_title}</title><link>{page_url}</link><guid>{page_url}</guid><pubDate>{rss_date}</pubDate><description>{safe_desc}</description></item>")
 
     sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="[http://www.sitemaps.org/schemas/sitemap/0.9](http://www.sitemaps.org/schemas/sitemap/0.9)">
 {"".join(urls_xml)}
 </urlset>"""
     with open(os.path.join(OUTPUT_DIR, "sitemap.xml"), "w", encoding="utf-8") as out:
