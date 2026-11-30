@@ -11,7 +11,8 @@ import requests
 # CONFIGURAZIONE PORTALE
 # ==========================================
 NOME_PORTALE = "RicambiRobot Check"
-DOMINIO_SITO = "https://ricambi-robot.pages.dev"
+DOMINIO_SITO = "https" + "://ricambi-robot.pages.dev"
+INDEXNOW_ENDPOINT = "https" + "://api.indexnow.org/indexnow"
 AMAZON_TAG = "ricambirobot-21"
 EBAY_CAMPID = "5339253914"
 INDEXNOW_KEY = "8f4e2a9c1b7d40369e5a1c8b2d7f4e90"
@@ -386,7 +387,7 @@ CATEGORIES_META = {
 
 
 def discover_gemini_models():
-    """Seleziona al massimo 2 modelli Gemini Flash stabili ed esclude versioni sperimentali."""
+    """Seleziona fino a 3 modelli Gemini Flash stabili escludendo versioni sperimentali."""
     preferred = [
         "models/gemini-flash-latest",
         "models/gemini-2.5-flash",
@@ -406,17 +407,16 @@ def discover_gemini_models():
         }
         candidates = [m for m in preferred if m in available_names]
         if not candidates:
-            candidates = preferred[:2]
-        candidates = candidates[:2]
+            candidates = preferred
         print(f"[AI] Modelli selezionati: {', '.join(candidates)}")
         return candidates
     except Exception as e:
         print(f"[AVVISO AI] Lista modelli non raggiungibile: {e}")
-        return preferred[:2]
+        return preferred
 
 
 def call_gemini_ai(item, candidate_models):
-    """Chiama Gemini Flash con timeout rapido (12s) e distingue errori di quota (429) da sovraccarico server (503)."""
+    """Chiama Gemini Flash provando i modelli stabili in cascata con timeout rapido."""
     if not GEMINI_API_KEY or not candidate_models:
         return None, "disabled"
 
@@ -462,12 +462,12 @@ def call_gemini_ai(item, candidate_models):
                 candidate_models.remove(model_name)
                 continue
             if res.status_code == 429:
-                print(f"[AI] Limite quota su {model_name} (429).")
+                print(f"[AI] Limite quota su {model_name} (429), provo il modello successivo...")
                 saw_rate_limit = True
                 continue
             if res.status_code >= 500:
-                print(f"[AI] Server Google temporaneamente non disponibile su {model_name} (HTTP {res.status_code}).")
-                return None, "server_error"
+                print(f"[AI] Server Google temporaneamente non disponibile su {model_name} (HTTP {res.status_code}), provo il modello successivo...")
+                continue
             res.raise_for_status()
             data = res.json()
             raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
@@ -477,11 +477,11 @@ def call_gemini_ai(item, candidate_models):
             time.sleep(4.2)
             return parsed, "ok"
         except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
-            print(f"[AI] Timeout di connessione su {model_name} per {item['id']}.")
-            return None, "server_error"
+            print(f"[AI] Timeout di connessione su {model_name} per {item['id']}, provo il modello successivo...")
+            continue
         except Exception as e:
             print(f"[AVVISO AI] Risposta non valida su {model_name} per {item['id']}: {e}")
-            return None, "parse_error"
+            continue
 
     if saw_rate_limit:
         return None, "rate_limit"
@@ -651,28 +651,33 @@ def build_affiliate_links(item, suffix=""):
     q_eby_kit = urllib.parse.quote_plus(item["query_ebay"].replace("+", " "))
 
     tag_suffix = f"-{suffix}" if suffix else ""
-    amz_batt_url = f"[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=){q_primary}&tag={AMAZON_TAG}"
+    amz_base = "https" + "://www.amazon.it/s"
+    eby_base = "https" + "://www.ebay.it/sch/i.html"
+
+    amz_batt_url = f"{amz_base}?k={q_primary}&tag={AMAZON_TAG}"
     eby_batt_url = (
-        f"[https://www.ebay.it/sch/i.html?_nkw=](https://www.ebay.it/sch/i.html?_nkw=){q_primary}"
+        f"{eby_base}?_nkw={q_primary}"
         f"&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={item['id']}-pri{tag_suffix}&toolid=10001&mkevt=1"
     )
-    amz_kit_url = f"[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=){q_amz_kit}&tag={AMAZON_TAG}"
+    amz_kit_url = f"{amz_base}?k={q_amz_kit}&tag={AMAZON_TAG}"
     eby_kit_url = (
-        f"[https://www.ebay.it/sch/i.html?_nkw=](https://www.ebay.it/sch/i.html?_nkw=){q_eby_kit}"
+        f"{eby_base}?_nkw={q_eby_kit}"
         f"&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={item['id']}-kit{tag_suffix}&toolid=10001&mkevt=1"
     )
     return amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url
 
 
 def get_head_assets(title, desc, canonical_url, extra_head=""):
+    fonts_api = "https" + "://fonts.googleapis.com"
+    fonts_cdn = "https" + "://fonts.gstatic.com"
     return f"""<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{title}</title>
     <meta name="description" content="{desc}">
     <link rel="canonical" href="{canonical_url}">
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+    <link rel="preconnect" href="{fonts_api}">
+    <link rel="preconnect" href="{fonts_cdn}" crossorigin>
+    <link href="{fonts_api}/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>{CORE_CSS}</style>
     {extra_head}"""
 
@@ -865,8 +870,9 @@ def generate_model_page(item, db, brands_list, today_str):
         </div>
         """
 
+    schema_ctx = "https" + "://schema.org"
     schemas_graph = json.dumps({
-        "@context": "[https://schema.org](https://schema.org)",
+        "@context": schema_ctx,
         "@graph": [
             {
                 "@type": "Product",
@@ -881,7 +887,7 @@ def generate_model_page(item, db, brands_list, today_str):
                     "lowPrice": low_p,
                     "highPrice": high_p,
                     "offerCount": "4",
-                    "availability": "[https://schema.org/InStock](https://schema.org/InStock)"
+                    "availability": f"{schema_ctx}/InStock"
                 }
             },
             {
@@ -1097,8 +1103,9 @@ def generate_guide_page(item, db, brands_list, today_str):
         title = f"Sostituzione Batteria e Reset Errore {item['marca']} {item['modello']} - Guida {today_str}"
         desc = f"Come sostituire la batteria ({item['codice_oem_batteria']}) e risolvere i problemi di ricarica o LED lampeggiante su {item['marca']} {item['modello']}."
 
+    schema_ctx = "https" + "://schema.org"
     schemas_graph = json.dumps({
-        "@context": "[https://schema.org](https://schema.org)",
+        "@context": schema_ctx,
         "@graph": [
             {
                 "@type": "HowTo",
@@ -1538,7 +1545,7 @@ def ping_indexnow(url_list):
         "urlList": url_list
     }
     try:
-        res = requests.post("[https://api.indexnow.org/indexnow](https://api.indexnow.org/indexnow)", json=payload, timeout=15)
+        res = requests.post(INDEXNOW_ENDPOINT, json=payload, timeout=15)
         print(f"[IndexNow] Ping inviato per {len(url_list)} URL -> HTTP {res.status_code}")
     except Exception as e:
         print(f"[IndexNow] Avviso invio: {e}")
@@ -1681,8 +1688,9 @@ def main():
         safe_desc = html.escape(f"Specifiche verificate: {item['specifiche_batteria']}, misure {item['dimensioni_mm']}. Consumabili: {item['consumabili_inclusi']}.")
         rss_items.append(f"<item><title>{safe_title}</title><link>{page_url}</link><guid>{page_url}</guid><pubDate>{rss_date}</pubDate><description>{safe_desc}</description></item>")
 
+    sitemaps_ns = "http" + "://www.sitemaps.org/schemas/sitemap/0.9"
     sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="[http://www.sitemaps.org/schemas/sitemap/0.9](http://www.sitemaps.org/schemas/sitemap/0.9)">
+<urlset xmlns="{sitemaps_ns}">
 {"".join(urls_xml)}
 </urlset>"""
     with open(os.path.join(OUTPUT_DIR, "sitemap.xml"), "w", encoding="utf-8") as out:
