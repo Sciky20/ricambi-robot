@@ -16,6 +16,7 @@ AMAZON_TAG = "ricambirobot-21"
 EBAY_CAMPID = "5339253914"
 INDEXNOW_KEY = "8f4e2a9c1b7d40369e5a1c8b2d7f4e90"
 MAX_AI_CALLS_PER_RUN = 15
+MAX_AI_SECONDS = 75
 OUTPUT_DIR = "public"
 DB_FILE = "database.json"
 
@@ -385,7 +386,7 @@ CATEGORIES_META = {
 
 
 def discover_gemini_models():
-    """Restituisce una lista ordinata di modelli Gemini Flash testuali escludendo omni/sperimentali."""
+    """Seleziona al massimo 2 modelli Gemini Flash stabili ed esclude versioni sperimentali."""
     preferred = [
         "models/gemini-flash-latest",
         "models/gemini-2.5-flash",
@@ -395,7 +396,7 @@ def discover_gemini_models():
         return []
     list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
     try:
-        res = requests.get(list_url, timeout=15)
+        res = requests.get(list_url, timeout=10)
         res.raise_for_status()
         models = res.json().get("models", [])
         available_names = {
@@ -404,32 +405,20 @@ def discover_gemini_models():
             if "generateContent" in m.get("supportedGenerationMethods", [])
         }
         candidates = [m for m in preferred if m in available_names]
-        banned_keywords = [
-            "omni", "robotics", "computer", "live", "native", "dialog",
-            "research", "image", "tts", "audio", "lite", "thinking",
-            "exp", "preview", "embedding", "aqa"
-        ]
-        extra = []
-        for name in available_names:
-            nl = name.lower()
-            if "gemini" in nl and "flash" in nl and name not in candidates:
-                if not any(b in nl for b in banned_keywords):
-                    extra.append(name)
-        extra.sort(reverse=True)
-        candidates.extend(extra)
         if not candidates:
-            candidates = preferred
-        print(f"[AI] Modelli candidati selezionati: {', '.join(candidates)}")
+            candidates = preferred[:2]
+        candidates = candidates[:2]
+        print(f"[AI] Modelli selezionati: {', '.join(candidates)}")
         return candidates
     except Exception as e:
-        print(f"[AVVISO AI] Impossibile elencare i modelli disponibili: {e}")
-        return preferred
+        print(f"[AVVISO AI] Lista modelli non raggiungibile: {e}")
+        return preferred[:2]
 
 
 def call_gemini_ai(item, candidate_models):
-    """Chiama Gemini Flash gratis provando in cascata i modelli disponibili e rispettando i limiti RPM."""
+    """Chiama Gemini Flash con timeout rapido (12s) e distingue errori di quota (429) da sovraccarico server (503)."""
     if not GEMINI_API_KEY or not candidate_models:
-        return None, False
+        return None, "disabled"
 
     wired_hint = (
         "dispositivo alimentato a filo 230V (senza batteria, focus su sacchetti/filtri/accessori)"
@@ -463,33 +452,40 @@ def call_gemini_ai(item, candidate_models):
         "generationConfig": {"responseMimeType": "application/json"}
     }
 
-    all_rate_limited = True
+    saw_rate_limit = False
     for model_name in list(candidate_models):
         url = f"https://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent?key={GEMINI_API_KEY}"
         try:
-            res = requests.post(url, json=payload, timeout=25)
+            res = requests.post(url, json=payload, timeout=12)
             if res.status_code == 404:
-                print(f"[AI] Modello {model_name} non trovato (404), rimosso dalla lista.")
+                print(f"[AI] Modello {model_name} non trovato (404), rimosso.")
                 candidate_models.remove(model_name)
-                all_rate_limited = False
                 continue
             if res.status_code == 429:
-                print(f"[AI] Quota/limite raggiunto su {model_name} (429), provo il modello successivo...")
-                time.sleep(2)
+                print(f"[AI] Limite quota su {model_name} (429).")
+                saw_rate_limit = True
                 continue
+            if res.status_code >= 500:
+                print(f"[AI] Server Google temporaneamente non disponibile su {model_name} (HTTP {res.status_code}).")
+                return None, "server_error"
             res.raise_for_status()
             data = res.json()
             raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
             if raw_text.startswith("```"):
                 raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.DOTALL).strip()
             parsed = json.loads(raw_text)
-            time.sleep(4.5)
-            return parsed, False
+            time.sleep(4.2)
+            return parsed, "ok"
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+            print(f"[AI] Timeout di connessione su {model_name} per {item['id']}.")
+            return None, "server_error"
         except Exception as e:
-            all_rate_limited = False
-            print(f"[AVVISO AI] Errore su {model_name} per {item['id']}: {e}")
+            print(f"[AVVISO AI] Risposta non valida su {model_name} per {item['id']}: {e}")
+            return None, "parse_error"
 
-    return None, all_rate_limited
+    if saw_rate_limit:
+        return None, "rate_limit"
+    return None, "server_error"
 
 
 def get_fallback_content(item):
@@ -1582,53 +1578,49 @@ def main():
 
     candidate_ai_models = discover_gemini_models()
     ai_calls = 0
-    ai_quota_exhausted = False
+    ai_stop_reason = ""
+    consecutive_server_errors = 0
+    ai_start_time = time.time()
     db_modified = False
 
     for item in db:
         needs_ai = (not item.get("ai_enriched", False)) or (not item.get("guida_passi_ai"))
-        if needs_ai and ai_calls < MAX_AI_CALLS_PER_RUN and candidate_ai_models and not ai_quota_exhausted:
-            ai_res, rate_limited = call_gemini_ai(item, candidate_ai_models)
-            if rate_limited:
-                ai_quota_exhausted = True
-                print("[AVVISO AI] Quota giornaliera esaurita su tutti i modelli disponibili. Riprovo automaticamente stanotte.")
-            if (
-                ai_res
-                and "nota_tecnica" in ai_res
-                and "faq" in ai_res
-                and "guida_passi" in ai_res
-                and len(ai_res["guida_passi"]) >= 3
-            ):
-                item["nota_tecnica_ai"] = ai_res["nota_tecnica"]
-                item["sintomo_guasto_ai"] = ai_res.get(
-                    "sintomo_guasto",
-                    f"Calo di autonomia o errore di funzionamento su {item['marca']} {item['modello']}."
-                )
-                item["faq_ai"] = ai_res["faq"]
-                item["guida_passi_ai"] = ai_res["guida_passi"]
-                item["ai_enriched"] = True
-                ai_calls += 1
-                db_modified = True
+        if needs_ai and ai_calls < MAX_AI_CALLS_PER_RUN and candidate_ai_models and not ai_stop_reason:
+            if time.time() - ai_start_time > MAX_AI_SECONDS:
+                ai_stop_reason = "Tempo massimo AI raggiunto (75s), riprovo stanotte."
+                print(f"[AVVISO AI] {ai_stop_reason}")
             else:
-                fb = get_fallback_content(item)
-                if not item.get("nota_tecnica_ai"):
-                    item["nota_tecnica_ai"] = fb["nota_tecnica"]
-                if not item.get("sintomo_guasto_ai"):
-                    item["sintomo_guasto_ai"] = fb["sintomo_guasto"]
-                if not item.get("faq_ai"):
-                    item["faq_ai"] = fb["faq"]
-                if not item.get("guida_passi_ai"):
-                    item["guida_passi_ai"] = fb["guida_passi"]
-        else:
-            fb = get_fallback_content(item)
-            if not item.get("nota_tecnica_ai"):
-                item["nota_tecnica_ai"] = fb["nota_tecnica"]
-            if not item.get("sintomo_guasto_ai"):
-                item["sintomo_guasto_ai"] = fb["sintomo_guasto"]
-            if not item.get("faq_ai"):
-                item["faq_ai"] = fb["faq"]
-            if not item.get("guida_passi_ai"):
-                item["guida_passi_ai"] = fb["guida_passi"]
+                ai_res, status = call_gemini_ai(item, candidate_ai_models)
+                if status == "ok" and ai_res and "nota_tecnica" in ai_res and "faq" in ai_res and "guida_passi" in ai_res and len(ai_res["guida_passi"]) >= 3:
+                    consecutive_server_errors = 0
+                    item["nota_tecnica_ai"] = ai_res["nota_tecnica"]
+                    item["sintomo_guasto_ai"] = ai_res.get(
+                        "sintomo_guasto",
+                        f"Calo di autonomia o errore di funzionamento su {item['marca']} {item['modello']}."
+                    )
+                    item["faq_ai"] = ai_res["faq"]
+                    item["guida_passi_ai"] = ai_res["guida_passi"]
+                    item["ai_enriched"] = True
+                    ai_calls += 1
+                    db_modified = True
+                elif status == "rate_limit":
+                    ai_stop_reason = "Quota giornaliera esaurita (429), riprovo stanotte."
+                    print(f"[AVVISO AI] {ai_stop_reason}")
+                elif status == "server_error":
+                    consecutive_server_errors += 1
+                    if consecutive_server_errors >= 2:
+                        ai_stop_reason = "Server Google AI momentaneamente sovraccarichi (503/Timeout), riprovo stanotte."
+                        print(f"[AVVISO AI] {ai_stop_reason}")
+
+        fb = get_fallback_content(item)
+        if not item.get("nota_tecnica_ai"):
+            item["nota_tecnica_ai"] = fb["nota_tecnica"]
+        if not item.get("sintomo_guasto_ai"):
+            item["sintomo_guasto_ai"] = fb["sintomo_guasto"]
+        if not item.get("faq_ai"):
+            item["faq_ai"] = fb["faq"]
+        if not item.get("guida_passi_ai"):
+            item["guida_passi_ai"] = fb["guida_passi"]
 
         page_html = generate_model_page(item, db, brands_list, today_str)
         with open(os.path.join(OUTPUT_DIR, "modello", f"{item['id']}.html"), "w", encoding="utf-8") as out:
