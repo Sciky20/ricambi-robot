@@ -386,6 +386,10 @@ def parse_price_range(price_str):
 
 def get_cat_group(categoria):
     cat_lower = categoria.lower()
+    if "e-bike" in cat_lower or "ebike" in cat_lower or "bici" in cat_lower:
+        return "batterie-ebike"
+    if "caffè" in cat_lower or "caffe" in cat_lower:
+        return "macchine-caffe"
     if "tagliaerba" in cat_lower:
         return "robot-tagliaerba"
     if "scopa" in cat_lower or "lavapavimenti" in cat_lower:
@@ -408,6 +412,16 @@ CATEGORIES_META = {
         "name": "Robot Tagliaerba Automatici",
         "short": "Robot Tagliaerba",
         "desc": "Batterie al litio 18V/20V/25.9V e kit lame in titanio o acciaio inox compatibili per robot rasaerba Worx, Husqvarna, Gardena, Bosch e Parkside."
+    },
+    "batterie-ebike": {
+        "name": "Batterie e Caricabatterie E-Bike",
+        "short": "Batterie E-Bike",
+        "desc": "Specifiche tecniche, attacchi telaio (PowerTube, Hailong, Silverfish, Portapacchi), voltaggio 36V/48V e caricabatterie compatibili per bici elettriche."
+    },
+    "macchine-caffe": {
+        "name": "Ricambi Macchine da Caffè Automatiche",
+        "short": "Macchine Caffè",
+        "desc": "Gruppi infusori, filtri anticalcare, guarnizioni O-ring in silicone e decalcificanti compatibili per macchine da caffè De'Longhi, Philips, Saeco, Gaggia e Krups."
     }
 }
 
@@ -446,14 +460,18 @@ def call_gemini_ai(item, candidate_models):
     if not GEMINI_API_KEY or not candidate_models:
         return None, "disabled"
 
-    wired_hint = (
-        "dispositivo alimentato a filo 230V (senza batteria, focus su sacchetti/filtri/accessori)"
-        if is_wired_device(item)
-        else "dispositivo a batteria (focus su sostituzione pacco batteria, connettore/attacco e reset errore)"
-    )
+    cat_l = item["categoria"].lower()
+    if "caffè" in cat_l or "caffe" in cat_l:
+        device_hint = "macchina da caffè 230V (focus su filtro acqua anticalcare, gruppo infusore/erogatore, guarnizioni O-ring e decalcificazione)"
+    elif "e-bike" in cat_l or "ebike" in cat_l:
+        device_hint = "batteria per bici elettrica e-bike (focus su tensione 36V/48V, slitta telaio/portapacchi, connettore scarica e caricabatterie compatibile)"
+    elif is_wired_device(item):
+        device_hint = "dispositivo alimentato a filo 230V (senza batteria, focus su sacchetti/filtri/accessori)"
+    else:
+        device_hint = "dispositivo a batteria (focus su sostituzione pacco batteria, connettore/attacco e reset errore)"
 
     prompt = f"""
-    Sei un tecnico specializzato nella riparazione di elettrodomestici. Scrivi in italiano tecnico chiaro e concreto per {item['marca']} {item['modello']} ({item['categoria']} - {wired_hint}).
+    Sei un tecnico specializzato nella riparazione di elettrodomestici e mobilità elettrica. Scrivi in italiano tecnico chiaro e concreto per {item['marca']} {item['modello']} ({item['categoria']} - {device_hint}).
     Dati tecnici verificati: Codice OEM {item['codice_oem_batteria']}, specifiche {item['specifiche_batteria']}, misure {item['dimensioni_mm']}, consumabili {item['consumabili_inclusi']}.
     
     Restituisci ESCLUSAMENTE un oggetto JSON valido con questa struttura esatta (nessun markdown attorno):
@@ -520,7 +538,55 @@ def get_fallback_content(item):
     cat_l = item["categoria"].lower()
     wired = is_wired_device(item)
 
-    if wired:
+    if "caffè" in cat_l or "caffe" in cat_l:
+        sintomo = f"Flusso caffè lento a gocce, spia decalcificazione persistente o perdita d'acqua sotto {item['marca']} {item['modello']}."
+        nota = (
+            f"Su {item['marca']} {item['modello']}, la maggior parte dei blocchi idraulici deriva dal calcare o dall'indurimento delle guarnizioni O-ring del gruppo infusore ({item['codice_oem_batteria']}). "
+            f"Sostituire il filtro acqua ogni 2 mesi, lubrificare con grasso alimentare i pistoni dell'infusore ({item['dimensioni_mm']}) e rinnovare {item['consumabili_inclusi']}."
+        )
+        steps = [
+            {
+                "name": "Verifica sigla filtro e gruppo infusore OEM",
+                "text": f"Controlla sull'etichetta del serbatoio o del gruppo erogatore di {item['marca']} {item['modello']} il codice {item['codice_oem_batteria']} per confermare la piena compatibilità."
+            },
+            {
+                "name": "Spegnimento, raffreddamento e apertura sportello",
+                "text": f"Spegni {item['modello']}, stacca la spina 230V, attendi 15 minuti che la caldaia si raffreddi e rimuovi il serbatoio dell'acqua o lo sportello laterale."
+            },
+            {
+                "name": "Sostituzione filtro, guarnizioni O-ring e pulizia",
+                "text": f"Installa il nuovo filtro acqua immerso prima in acqua per eliminare bolle d'aria, sostituisci le guarnizioni usurate ({item['consumabili_inclusi']}) e applica un velo di grasso alimentare."
+            },
+            {
+                "name": "Spurgo circuito e ciclo di risciacquo",
+                "text": "Reinserisci il gruppo infusore fino allo scatto, riaccendi la macchina ed eroga 2 tazze di sola acqua calda per spurgare l'aria dal circuito."
+            }
+        ]
+    elif "e-bike" in cat_l or "ebike" in cat_l:
+        sintomo = f"Spegnimento improvviso del display in salita, crollo rapido delle tacche o mancata ricarica su {item['marca']} {item['modello']}."
+        nota = (
+            f"Prima di acquistare la batteria per {item['marca']} {item['modello']}, verifica tassativamente che il voltaggio ({item['specifiche_batteria']}) e l'ingombro ({item['dimensioni_mm']}) coincidano con l'originale ({item['codice_oem_batteria']}). "
+            f"Non collegare mai un caricabatterie da 48V su un pacco da 36V e controlla il numero di pin sulla slitta di scarica."
+        )
+        steps = [
+            {
+                "name": "Controllo voltaggio (36V/48V), misure e attacco",
+                "text": f"Verifica sull'etichetta del pacco batteria di {item['marca']} {item['modello']} la tensione {item['specifiche_batteria']}, il codice {item['codice_oem_batteria']} e le misure {item['dimensioni_mm']}."
+            },
+            {
+                "name": "Spegnimento display e sblocco serratura telaio",
+                "text": "Spegni il computer di bordo della e-bike, gira la chiave nella serratura del vano batteria e sfila il pacco lungo la slitta senza forzare i contatti."
+            },
+            {
+                "name": "Pulizia pin slitta e inserimento nuova batteria",
+                "text": f"Pulisci i contatti metallici della base da polvere o ossido, inserisci la nuova batteria fino allo scatto della serratura e verifica gli accessori ({item['consumabili_inclusi']})."
+            },
+            {
+                "name": "Prima carica completa con caricabatterie dedicato",
+                "text": "Ricarica la nuova batteria fino al LED verde del caricabatterie compatibile prima della prima uscita per bilanciare le celle del BMS."
+            }
+        ]
+    elif wired:
         sintomo = f"Calo improvviso della potenza di aspirazione, surriscaldamento del motore o fuoriuscita di polvere fine su {item['marca']} {item['modello']}."
         nota = (
             f"Su {item['marca']} {item['modello']} (alimentazione 230V), l'efficienza del motore dipende dalla tenuta dei sacchetti e dei filtri {item['codice_oem_batteria']}. "
@@ -648,11 +714,11 @@ def get_fallback_content(item):
         },
         {
             "q": f"Posso montare ricambi compatibili certificati su {item['modello']}?",
-            "a": "Sì, purché i parametri elettrici e gli attacchi meccanici siano identici all'originale per preservare motore e scheda elettronica."
+            "a": "Sì, purché i parametri tecnici e gli attacchi meccanici siano identici all'originale per preservare sicurezza, tenuta e durata."
         },
         {
             "q": f"Ogni quanto vanno sostituiti i consumabili ({item['consumabili_inclusi']})?",
-            "a": "I filtri HEPA e le spazzole laterali vanno sostituiti ogni 3-4 mesi di utilizzo, mentre rulli, sacchetti e lame vanno rinnovati regolarmente per non sforzare il motore."
+            "a": "I componenti soggetti a usura (filtri, guarnizioni, spazzole o lame) vanno controllati periodicamente e sostituiti ai primi segni di calo prestazioni."
         }
     ]
     return {
@@ -671,6 +737,18 @@ def get_diagnostic_table_rows(item):
     spec = item["specifiche_batteria"]
     cons = item["consumabili_inclusi"]
 
+    if "caffè" in cat_l or "caffe" in cat_l:
+        return [
+            ("Flusso caffè a gocce / Spia decalcificazione", "Filtro acqua intasato o calcare nel circuito idraulico", f"Sostituire filtro acqua ({oem}) e decalcificare"),
+            ("Perdita d'acqua sotto la macchina / Fondi umidi", "Guarnizioni O-ring del gruppo infusore usurate", f"Kit O-ring silicone + grasso alimentare ({cons})"),
+            ("Errore Gruppo Infusore / Rumore sforzo", "Pistone infusore secco o bloccato da residui", f"Pulizia, lubrificazione o cambio gruppo ({oem})")
+        ]
+    if "e-bike" in cat_l or "ebike" in cat_l:
+        return [
+            ("Spegnimento improvviso in salita / Calo tacche", "Celle al litio degradate con calo tensione sotto carico", f"Sostituire pacco batteria {oem} ({spec})"),
+            ("Non ricarica (LED caricabatterie sempre verde)", "Protezione BMS attiva o fusibile/caricatore guasto", f"Verifica caricabatterie e pacco {oem}"),
+            ("Spegnimento sulle buche / Falso contatto", "Slitta telaio allentata o pin scarica ossidati", f"Pulizia pin, controllo serratura e kit ({cons})")
+        ]
     if is_wired_device(item):
         return [
             ("Spia sacchetto / Calo aspirazione", "Sacchetto pieno, microfiltro intasato o guarnizione non in sede", f"Sostituire sacchetti e filtri ({oem})"),
@@ -767,15 +845,17 @@ def get_navbar(today_str):
                     <span class="text-[10px] font-medium uppercase tracking-widest text-emerald-400">Database Tecnico OEM</span>
                 </div>
             </a>
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-2">
                 <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full text-slate-300">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Listino verificato: {today_str}
+                    Aggiornato: {today_str}
                 </span>
-                <a href="/categoria/robot-aspirapolvere.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5 transition">Robot</a>
-                <a href="/categoria/scope-senza-fili.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5 transition">Scope</a>
-                <a href="/categoria/robot-tagliaerba.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5 transition">Tagliaerba</a>
-                <a href="/" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2 rounded-lg transition">
+                <a href="/categoria/robot-aspirapolvere.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">Robot</a>
+                <a href="/categoria/scope-senza-fili.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">Scope</a>
+                <a href="/categoria/robot-tagliaerba.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">Tagliaerba</a>
+                <a href="/categoria/batterie-ebike.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">E-Bike</a>
+                <a href="/categoria/macchine-caffe.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">Caffè</a>
+                <a href="/" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg transition">
                     Catalogo
                 </a>
             </div>
@@ -785,7 +865,7 @@ def get_navbar(today_str):
 
 def get_footer(brands_list):
     brand_links = " &middot; ".join(
-        [f'<a href="/marca/{b["slug"]}.html" class="hover:text-emerald-400 transition">{b["name"]}</a>' for b in brands_list[:15]]
+        [f'<a href="/marca/{b["slug"]}.html" class="hover:text-emerald-400 transition">{b["name"]}</a>' for b in brands_list[:18]]
     )
     cat_links = " &middot; ".join(
         [f'<a href="/categoria/{slug}.html" class="hover:text-emerald-400 transition">{meta["name"]}</a>' for slug, meta in CATEGORIES_META.items()]
@@ -805,11 +885,11 @@ def get_footer(brands_list):
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800/80 text-xs leading-relaxed">
                 <div>
                     <p class="text-white font-bold text-sm mb-2">{NOME_PORTALE} Italia</p>
-                    <p class="text-slate-400">Archivio indipendente di specifiche elettriche, ingombri e codici ricambio OEM per robot aspirapolvere, tagliaerba automatici e scope elettriche.</p>
+                    <p class="text-slate-400">Archivio indipendente di specifiche elettriche, ingombri e codici ricambio OEM per robot aspirapolvere, tagliaerba, scope elettriche, e-bike e macchine da caffè.</p>
                 </div>
                 <div>
                     <p class="text-white font-bold text-sm mb-2">Metodologia di Verifica</p>
-                    <p class="text-slate-400">I parametri di tensione (Volt), capacità (mAh) e compatibilità meccanica sono incrociati con i manuali di servizio ufficiali per prevenire danni alle schede BMS.</p>
+                    <p class="text-slate-400">I parametri di tensione (Volt), capacità (mAh/Ah) e compatibilità meccanica sono incrociati con i manuali di servizio ufficiali per prevenire danni alle schede BMS.</p>
                 </div>
                 <div>
                     <p class="text-white font-bold text-sm mb-2">Informativa Affiliazione</p>
@@ -943,7 +1023,7 @@ def generate_model_page(item, db, brands_list, today_str):
 
     title_prefix = "Ricambi e Consumabili" if wired else "Batteria e Ricambi"
     title = f"{title_prefix} {item['marca']} {item['modello']} ({item['codice_oem_batteria']}) - Scheda {today_str}"
-    desc = f"Compatibilità verificata {item['marca']} {item['modello']}: codice OEM {item['codice_oem_batteria']}, misure {item['dimensioni_mm']}, kit filtri e confronto prezzi."
+    desc = f"Compatibilità verificata {item['marca']} {item['modello']}: codice OEM {item['codice_oem_batteria']}, misure {item['dimensioni_mm']}, kit accessori e confronto prezzi."
     oem_safe = item["codice_oem_batteria"].replace("'", "")
     low_p, high_p = parse_price_range(item["fascia_prezzo_ricambio"])
 
@@ -1075,7 +1155,7 @@ def generate_model_page(item, db, brands_list, today_str):
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <button type="button" onclick="evidenziaRicambio('batteria')" class="flex items-center gap-2 text-left text-xs font-semibold text-white bg-slate-800/90 hover:bg-emerald-600 px-3.5 py-3 rounded-lg border border-slate-700 transition">
                             <span class="text-amber-400">&#9889;</span>
-                            <span>{"Ricambio principale / Sacchetti" if wired else "Autonomia ridotta / Non carica"}</span>
+                            <span>{"Ricambio principale / Filtri" if wired else "Autonomia ridotta / Non carica"}</span>
                         </button>
                         <button type="button" onclick="evidenziaRicambio('kit')" class="flex items-center gap-2 text-left text-xs font-semibold text-white bg-slate-800/90 hover:bg-emerald-600 px-3.5 py-3 rounded-lg border border-slate-700 transition">
                             <span class="text-sky-400">&#128295;</span>
@@ -1177,7 +1257,7 @@ def generate_model_page(item, db, brands_list, today_str):
         }} else if (tipo === 'kit') {{
             boxKit.classList.remove('border-slate-200');
             boxKit.classList.add('border-emerald-500', 'bg-emerald-50/40', 'shadow-md');
-            msg.textContent = 'Ricambio consigliato: kit filtri, spazzole o consumabili per ripristinare la capacità di raccolta.';
+            msg.textContent = 'Ricambio consigliato: kit consumabili e accessori di manutenzione periodica.';
         }} else {{
             boxBatt.classList.remove('border-slate-200');
             boxKit.classList.remove('border-slate-200');
@@ -1199,11 +1279,11 @@ def generate_guide_page(item, db, brands_list, today_str):
     steps = item["guida_passi_ai"]
 
     if wired:
-        title = f"Sostituzione Filtri, Sacchetti e Manutenzione {item['marca']} {item['modello']} - Guida {today_str}"
-        desc = f"Come sostituire filtri, sacchetti ({item['codice_oem_batteria']}) e accessori soggetti a usura su {item['marca']} {item['modello']}."
+        title = f"Sostituzione Filtri, Guarnizioni e Manutenzione {item['marca']} {item['modello']} - Guida {today_str}"
+        desc = f"Come sostituire filtri, guarnizioni ({item['codice_oem_batteria']}) e accessori soggetti a usura su {item['marca']} {item['modello']}."
     else:
         title = f"Sostituzione Batteria e Reset Errore {item['marca']} {item['modello']} - Guida {today_str}"
-        desc = f"Come sostituire la batteria ({item['codice_oem_batteria']}) e risolvere i problemi di ricarica o LED lampeggiante su {item['marca']} {item['modello']}."
+        desc = f"Come sostituire la batteria ({item['codice_oem_batteria']}) e risolvere i problemi di ricarica o blocco su {item['marca']} {item['modello']}."
 
     schema_ctx = "https" + "://schema.org"
     schemas_graph = json.dumps({
@@ -1276,7 +1356,7 @@ def generate_guide_page(item, db, brands_list, today_str):
                     PROCEDURA TECNICA E MANUTENZIONE
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                    {"Sostituzione Filtri, Sacchetti e Ricambi" if wired else "Sostituzione Batteria e Risoluzione Errori"} {item['marca']} {item['modello']}
+                    {"Sostituzione Filtri, Guarnizioni e Ricambi" if wired else "Sostituzione Batteria e Risoluzione Errori"} {item['marca']} {item['modello']}
                 </h1>
                 <p class="text-slate-300 text-sm mt-2 leading-relaxed">
                     {item['sintomo_guasto_ai']} Verifica il codice OEM <span class="font-mono text-emerald-400 font-bold">{item['codice_oem_batteria']}</span> prima di procedere.
@@ -1329,12 +1409,12 @@ def generate_guide_page(item, db, brands_list, today_str):
 
 
 def generate_diagnosis_page(item, db, brands_list, today_str):
-    """Genera pagine ad alto intento di ricerca dedicate a codici errore, LED lampeggianti e diagnosi guasti."""
+    """Genera pagine ad alto intento di ricerca dedicate a codici errore, spie lampeggianti e diagnosi guasti."""
     amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url = build_affiliate_links(item, suffix="diagnosi")
     brand_slug = slugify(item["marca"])
 
     title = f"Codici Errore e Problemi {item['marca']} {item['modello']}: Diagnosi e Ricambi ({today_str})"
-    desc = f"Guida rapida ai codici errore, LED lampeggiante, problemi di carica e perdita potenza su {item['marca']} {item['modello']}. Ricambio OEM {item['codice_oem_batteria']}."
+    desc = f"Guida rapida ai codici errore, spie lampeggianti, problemi di carica o flusso e ricambi OEM {item['codice_oem_batteria']} per {item['marca']} {item['modello']}."
 
     diag_rows = get_diagnostic_table_rows(item)
     rows_html = ""
@@ -1349,12 +1429,12 @@ def generate_diagnosis_page(item, db, brands_list, today_str):
 
     faq_diag = [
         {
-            "q": f"Perché {item['marca']} {item['modello']} lampeggia o si ferma durante il lavoro?",
-            "a": f"{item['sintomo_guasto_ai']} Verifica subito lo stato del componente principale ({item['codice_oem_batteria']}) e la pulizia di {item['consumabili_inclusi']}."
+            "q": f"Perché {item['marca']} {item['modello']} segnala errore o perde prestazioni?",
+            "a": f"{item['sintomo_guasto_ai']} Verifica subito lo stato del componente principale ({item['codice_oem_batteria']}) e la manutenzione di {item['consumabili_inclusi']}."
         },
         {
-            "q": f"Come capisco se devo cambiare la batteria o solo i filtri su {item['modello']}?",
-            "a": "Se il dispositivo si spegne dopo pochi minuti o non completa la carica, serve il ricambio principale OEM; se rimane acceso ma non aspira o lascia residui, basta il kit consumabili."
+            "q": f"Come capisco se devo sostituire il componente principale o solo i consumabili su {item['modello']}?",
+            "a": "Se il problema riguarda autonomia, carica o blocco meccanico centrale serve il ricambio OEM principale; se è solo un calo di resa o manutenzione ordinaria basta il kit consumabili."
         }
     ]
 
@@ -1420,7 +1500,7 @@ def generate_diagnosis_page(item, db, brands_list, today_str):
                     DIAGNOSI GUASTI &amp; CODICI ERRORE
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                    Codici Errore, LED Lampeggiante e Problemi {item['marca']} {item['modello']}
+                    Codici Errore, Spie e Problemi {item['marca']} {item['modello']}
                 </h1>
                 <p class="text-slate-300 text-sm mt-2 leading-relaxed">
                     Identifica subito la causa del blocco su {item['marca']} {item['modello']} e verifica il ricambio OEM corretto (<span class="font-mono text-emerald-400 font-bold">{item['codice_oem_batteria']}</span>).
@@ -1501,7 +1581,7 @@ def generate_legal_page(brands_list, today_str):
 
             <section class="space-y-2">
                 <h2 class="text-base font-extrabold text-slate-900">1. Natura del Servizio</h2>
-                <p><strong>{NOME_PORTALE}</strong> (<code>ricambirobotcheck.it</code>) è un archivio tecnico indipendente dedicato alla consultazione di specifiche elettriche, dimensioni dei vani batteria, codici OEM e procedure di manutenzione per robot aspirapolvere, robot tagliaerba e scope elettriche senza fili. Il portale non effettua vendita diretta di prodotti né gestisce pagamenti o spedizioni.</p>
+                <p><strong>{NOME_PORTALE}</strong> (<code>ricambirobotcheck.it</code>) è un archivio tecnico indipendente dedicato alla consultazione di specifiche elettriche, dimensioni, codici OEM e procedure di manutenzione per robot aspirapolvere, robot tagliaerba, scope elettriche, e-bike e macchine da caffè. Il portale non effettua vendita diretta di prodotti né gestisce pagamenti o spedizioni.</p>
             </section>
 
             <section class="space-y-2 p-4 rounded-xl bg-amber-50/70 border border-amber-200/80">
@@ -1522,7 +1602,7 @@ def generate_legal_page(brands_list, today_str):
 
             <section class="space-y-2">
                 <h2 class="text-base font-extrabold text-slate-900">5. Marchi Registrati ed Esclusione di Responsabilità</h2>
-                <p>Tutti i nomi dei costruttori e dei modelli citati (tra cui iRobot, Roomba, Dyson, Roborock, Dreame, Xiaomi, Worx, Husqvarna, Gardena, Vorwerk, Folletto, Tineco, Rowenta, Samsung, Bosch) appartengono ai rispettivi legittimi proprietari e sono utilizzati esclusivamente a scopo descrittivo per identificare la compatibilità dei ricambi. Prima di installare qualsiasi componente, verificare sempre la corrispondenza del codice OEM e dei parametri elettrici sull'etichetta del proprio apparecchio.</p>
+                <p>Tutti i nomi dei costruttori e dei modelli citati appartengono ai rispettivi legittimi proprietari e sono utilizzati esclusivamente a scopo descrittivo per identificare la compatibilità dei ricambi. Prima di installare qualsiasi componente, verificare sempre la corrispondenza del codice OEM e dei parametri elettrici sull'etichetta del proprio apparecchio.</p>
             </section>
         </div>
     </main>
@@ -1536,7 +1616,7 @@ def generate_brand_page(brand_info, brand_items, brands_list, today_str):
     brand_name = brand_info["name"]
     brand_slug = brand_info["slug"]
     title = f"Batterie e Ricambi Compatibili {brand_name} - Catalogo OEM {today_str}"
-    desc = f"Elenco completo dei modelli {brand_name} verificati: codici OEM, dimensioni vano e kit filtri/spazzole compatibili."
+    desc = f"Elenco completo dei modelli {brand_name} verificati: codici OEM, dimensioni e kit ricambi compatibili."
 
     cards_html = ""
     for item in brand_items:
@@ -1597,7 +1677,7 @@ def generate_brand_page(brand_info, brand_items, brands_list, today_str):
 
 
 def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, today_str):
-    title = f"Batterie e Ricambi Compatibili {cat_meta['name']} - Archivio {today_str}"
+    title = f"{cat_meta['name']} - Archivio Tecnico OEM {today_str}"
     desc = cat_meta["desc"]
 
     cards_html = ""
@@ -1664,7 +1744,7 @@ def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, today_str
 def generate_html_sitemap_page(brands_map, brands_list, today_str):
     """Genera una mappa HTML completa di tutte le schede, guide e pagine diagnosi errori."""
     title = f"Mappa Completa del Catalogo Ricambi, Guide e Codici Errore ({today_str}) - {NOME_PORTALE}"
-    desc = "Indice completo di tutte le schede tecniche OEM, guide di sostituzione batteria e diagnosi codici errore."
+    desc = "Indice completo di tutte le schede tecniche OEM, guide di sostituzione e diagnosi codici errore."
 
     sections_html = ""
     for b in brands_list:
@@ -1750,13 +1830,13 @@ def generate_index_page(db, brands_list, today_str):
 
     head_html = get_head_assets(
         f"{NOME_PORTALE} - Database Compatibilità Batterie e Ricambi OEM ({today_str})",
-        "Verifica subito codice batteria OEM, voltaggio, dimensioni e kit ricambi compatibili per robot aspirapolvere, tagliaerba e scope senza fili.",
+        "Verifica subito codice batteria OEM, voltaggio, dimensioni e kit ricambi compatibili per robot aspirapolvere, tagliaerba, scope senza fili, e-bike e macchine da caffè.",
         f"{DOMINIO_SITO}/",
         extra_head
     )
 
     brand_pills = "".join(
-        [f'<a href="/marca/{b["slug"]}.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">{b["name"]} ({b["count"]})</a>' for b in brands_list[:10]]
+        [f'<a href="/marca/{b["slug"]}.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">{b["name"]} ({b["count"]})</a>' for b in brands_list[:12]]
     )
 
     return f"""<!DOCTYPE html>
@@ -1777,14 +1857,14 @@ def generate_index_page(db, brands_list, today_str):
                 Trova il ricambio compatibile al 100% senza errori di codice.
             </h1>
             <p class="text-slate-400 text-base sm:text-lg mt-4 max-w-2xl mx-auto">
-                Controlla voltaggio, misure del vano e sigla OEM della batteria per robot aspirapolvere, tagliaerba e scope senza fili.
+                Controlla voltaggio, misure e sigla OEM per robot aspirapolvere, tagliaerba, scope senza fili, batterie e-bike e macchine da caffè.
             </p>
 
             <div class="max-w-2xl mx-auto mt-8 relative">
                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <svg width="20" height="20" class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
                 </div>
-                <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="Cerca marca, modello o codice OEM (es. Dyson V11, Dreame L10s, ABL-D1, WR141E)..." class="w-full pl-12 pr-5 py-4 rounded-2xl bg-white text-slate-900 font-medium text-sm sm:text-base shadow-xl">
+                <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="Cerca marca, modello o codice OEM (es. Dyson V11, Bosch PowerTube, De'Longhi Magnifica, WR141E)..." class="w-full pl-12 pr-5 py-4 rounded-2xl bg-white text-slate-900 font-medium text-sm sm:text-base shadow-xl">
             </div>
 
             <div class="flex flex-wrap justify-center gap-2 mt-5 text-xs">
@@ -1797,10 +1877,12 @@ def generate_index_page(db, brands_list, today_str):
     <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div class="flex flex-wrap gap-2" id="catTabs">
-                <button type="button" onclick="setCategory('all', this)" class="cat-btn bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">Tutti ({len(db)})</button>
-                <button type="button" onclick="setCategory('robot-aspirapolvere', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition">Robot Aspirapolvere</button>
-                <button type="button" onclick="setCategory('scope-senza-fili', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition">Scope Senza Fili</button>
-                <button type="button" onclick="setCategory('robot-tagliaerba', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition">Robot Tagliaerba</button>
+                <button type="button" onclick="setCategory('all', this)" class="cat-btn bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">Tutti ({len(db)})</button>
+                <button type="button" onclick="setCategory('robot-aspirapolvere', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Robot Aspirapolvere</button>
+                <button type="button" onclick="setCategory('scope-senza-fili', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Scope Senza Fili</button>
+                <button type="button" onclick="setCategory('robot-tagliaerba', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Robot Tagliaerba</button>
+                <button type="button" onclick="setCategory('batterie-ebike', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Batterie E-Bike</button>
+                <button type="button" onclick="setCategory('macchine-caffe', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Macchine Caffè</button>
             </div>
             <p id="resultsCounter" class="text-xs font-semibold text-slate-500">Visualizzati: {len(db)} modelli</p>
         </div>
@@ -1818,9 +1900,9 @@ def generate_index_page(db, brands_list, today_str):
     function setCategory(cat, btn) {{
         currentCat = cat;
         document.querySelectorAll('.cat-btn').forEach(b => {{
-            b.className = 'cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition';
+            b.className = 'cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition';
         }});
-        btn.className = 'cat-btn bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition';
+        btn.className = 'cat-btn bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition';
         filterModels();
     }}
 
@@ -2028,7 +2110,7 @@ def main():
 <channel>
 <title>{html.escape(NOME_PORTALE)}</title>
 <link>{DOMINIO_SITO}/</link>
-<description>Aggiornamenti tecnici e compatibilità ricambi robot e aspirapolvere.</description>
+<description>Aggiornamenti tecnici e compatibilità ricambi robot, aspirapolvere, e-bike e macchine da caffè.</description>
 {"".join(rss_items)}
 </channel>
 </rss>"""
@@ -2044,6 +2126,9 @@ def main():
 
     with open(os.path.join(OUTPUT_DIR, GOOGLE_VERIFICATION_FILE), "w", encoding="utf-8") as out:
         out.write(GOOGLE_VERIFICATION_CONTENT)
+
+    with open(os.path.join(OUTPUT_DIR, "_redirects"), "w", encoding="utf-8") as out:
+        out.write("[https://ricambi-robot.pages.dev/](https://ricambi-robot.pages.dev/)* [https://ricambirobotcheck.it/:splat](https://ricambirobotcheck.it/:splat) 301\n")
 
     ping_indexnow(all_urls)
 
