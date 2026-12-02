@@ -16,6 +16,8 @@ INDEXNOW_ENDPOINT = "https" + "://api.indexnow.org/indexnow"
 AMAZON_TAG = "ricambirobot-21"
 EBAY_CAMPID = "5339253914"
 INDEXNOW_KEY = "8f4e2a9c1b7d40369e5a1c8b2d7f4e90"
+GOOGLE_VERIFICATION_FILE = "googleaa05bdfc8c121b7f.html"
+GOOGLE_VERIFICATION_CONTENT = "google-site-verification: googleaa05bdfc8c121b7f.html"
 MAX_AI_CALLS_PER_RUN = 15
 MAX_AI_SECONDS = 75
 OUTPUT_DIR = "public"
@@ -2039,6 +2041,9 @@ def main():
 
     with open(os.path.join(OUTPUT_DIR, f"{INDEXNOW_KEY}.txt"), "w", encoding="utf-8") as out:
         out.write(INDEXNOW_KEY)
+
+    with open(os.path.join(OUTPUT_DIR, GOOGLE_VERIFICATION_FILE), "w", encoding="utf-8") as out:
+        out.write(GOOGLE_VERIFICATION_CONTENT)
 
     ping_indexnow(all_urls)
 
