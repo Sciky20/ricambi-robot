@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RicambiRobot Check - Database Compatibilità Batterie e Ricambi OEM (02/12/2026)</title>
-    <meta name="description" content="Verifica subito codice batteria OEM, voltaggio, dimensioni e kit ricambi compatibili per robot aspirapolvere, tagliaerba e scope senza fili.">
+    <meta name="description" content="Verifica subito codice batteria OEM, voltaggio, dimensioni e kit ricambi compatibili per robot aspirapolvere, tagliaerba, scope senza fili, e-bike e macchine da caffè.">
     <link rel="canonical" href="https://ricambirobotcheck.it/">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -356,15 +356,17 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
                     <span class="text-[10px] font-medium uppercase tracking-widest text-emerald-400">Database Tecnico OEM</span>
                 </div>
             </a>
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-2">
                 <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full text-slate-300">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Listino verificato: 02/12/2026
+                    Aggiornato: 02/12/2026
                 </span>
-                <a href="/categoria/robot-aspirapolvere.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5 transition">Robot</a>
-                <a href="/categoria/scope-senza-fili.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5 transition">Scope</a>
-                <a href="/categoria/robot-tagliaerba.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5 transition">Tagliaerba</a>
-                <a href="/" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2 rounded-lg transition">
+                <a href="/categoria/robot-aspirapolvere.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">Robot</a>
+                <a href="/categoria/scope-senza-fili.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">Scope</a>
+                <a href="/categoria/robot-tagliaerba.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">Tagliaerba</a>
+                <a href="/categoria/batterie-ebike.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">E-Bike</a>
+                <a href="/categoria/macchine-caffe.html" class="hidden sm:inline-block text-xs font-medium text-slate-300 hover:text-white px-2 py-1.5 transition">Caffè</a>
+                <a href="/" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg transition">
                     Catalogo
                 </a>
             </div>
@@ -381,19 +383,19 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
                 Trova il ricambio compatibile al 100% senza errori di codice.
             </h1>
             <p class="text-slate-400 text-base sm:text-lg mt-4 max-w-2xl mx-auto">
-                Controlla voltaggio, misure del vano e sigla OEM della batteria per robot aspirapolvere, tagliaerba e scope senza fili.
+                Controlla voltaggio, misure e sigla OEM per robot aspirapolvere, tagliaerba, scope senza fili, batterie e-bike e macchine da caffè.
             </p>
 
             <div class="max-w-2xl mx-auto mt-8 relative">
                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <svg width="20" height="20" class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
                 </div>
-                <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="Cerca marca, modello o codice OEM (es. Dyson V11, Dreame L10s, ABL-D1, WR141E)..." class="w-full pl-12 pr-5 py-4 rounded-2xl bg-white text-slate-900 font-medium text-sm sm:text-base shadow-xl">
+                <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="Cerca marca, modello o codice OEM (es. Dyson V11, Bosch PowerTube, De'Longhi Magnifica, WR141E)..." class="w-full pl-12 pr-5 py-4 rounded-2xl bg-white text-slate-900 font-medium text-sm sm:text-base shadow-xl">
             </div>
 
             <div class="flex flex-wrap justify-center gap-2 mt-5 text-xs">
                 <span class="text-slate-500 py-1 font-medium">Cataloghi per marca:</span>
-                <a href="/marca/dreame.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Dreame (22)</a><a href="/marca/dyson.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Dyson (16)</a><a href="/marca/roborock.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Roborock (15)</a><a href="/marca/irobot-roomba.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">iRobot Roomba (14)</a><a href="/marca/xiaomi.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Xiaomi (12)</a><a href="/marca/ecovacs-deebot.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Ecovacs Deebot (12)</a><a href="/marca/rowenta.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Rowenta (10)</a><a href="/marca/vorwerk-folletto.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Vorwerk Folletto (9)</a><a href="/marca/bosch.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Bosch (9)</a><a href="/marca/husqvarna-automower.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Husqvarna Automower (8)</a>
+                <a href="/marca/dreame.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Dreame (22)</a><a href="/marca/dyson.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Dyson (16)</a><a href="/marca/roborock.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Roborock (15)</a><a href="/marca/irobot-roomba.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">iRobot Roomba (14)</a><a href="/marca/xiaomi.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Xiaomi (12)</a><a href="/marca/ecovacs-deebot.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Ecovacs Deebot (12)</a><a href="/marca/rowenta.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Rowenta (10)</a><a href="/marca/vorwerk-folletto.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Vorwerk Folletto (9)</a><a href="/marca/bosch.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Bosch (9)</a><a href="/marca/husqvarna-automower.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Husqvarna Automower (8)</a><a href="/marca/tineco.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Tineco (8)</a><a href="/marca/worx-landroid.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">Worx Landroid (7)</a>
             </div>
         </div>
     </section>
@@ -401,10 +403,12 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
     <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div class="flex flex-wrap gap-2" id="catTabs">
-                <button type="button" onclick="setCategory('all', this)" class="cat-btn bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">Tutti (245)</button>
-                <button type="button" onclick="setCategory('robot-aspirapolvere', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition">Robot Aspirapolvere</button>
-                <button type="button" onclick="setCategory('scope-senza-fili', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition">Scope Senza Fili</button>
-                <button type="button" onclick="setCategory('robot-tagliaerba', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition">Robot Tagliaerba</button>
+                <button type="button" onclick="setCategory('all', this)" class="cat-btn bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">Tutti (245)</button>
+                <button type="button" onclick="setCategory('robot-aspirapolvere', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Robot Aspirapolvere</button>
+                <button type="button" onclick="setCategory('scope-senza-fili', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Scope Senza Fili</button>
+                <button type="button" onclick="setCategory('robot-tagliaerba', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Robot Tagliaerba</button>
+                <button type="button" onclick="setCategory('batterie-ebike', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Batterie E-Bike</button>
+                <button type="button" onclick="setCategory('macchine-caffe', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Macchine Caffè</button>
             </div>
             <p id="resultsCounter" class="text-xs font-semibold text-slate-500">Visualizzati: 245 modelli</p>
         </div>
@@ -5564,21 +5568,21 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
             <div class="mb-6 pb-6 border-b border-slate-800/80 space-y-4">
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categorie Principali</p>
-                    <div class="text-xs text-slate-300 leading-relaxed"><a href="/categoria/robot-aspirapolvere.html" class="hover:text-emerald-400 transition">Robot Aspirapolvere e Lavapavimenti</a> &middot; <a href="/categoria/scope-senza-fili.html" class="hover:text-emerald-400 transition">Scope Elettriche e Lavapavimenti Senza Fili</a> &middot; <a href="/categoria/robot-tagliaerba.html" class="hover:text-emerald-400 transition">Robot Tagliaerba Automatici</a> &middot; <a href="/mappa-completa.html" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Indice Completo Modelli, Guide e Diagnosi Errori</a></div>
+                    <div class="text-xs text-slate-300 leading-relaxed"><a href="/categoria/robot-aspirapolvere.html" class="hover:text-emerald-400 transition">Robot Aspirapolvere e Lavapavimenti</a> &middot; <a href="/categoria/scope-senza-fili.html" class="hover:text-emerald-400 transition">Scope Elettriche e Lavapavimenti Senza Fili</a> &middot; <a href="/categoria/robot-tagliaerba.html" class="hover:text-emerald-400 transition">Robot Tagliaerba Automatici</a> &middot; <a href="/categoria/batterie-ebike.html" class="hover:text-emerald-400 transition">Batterie e Caricabatterie E-Bike</a> &middot; <a href="/categoria/macchine-caffe.html" class="hover:text-emerald-400 transition">Ricambi Macchine da Caffè Automatiche</a> &middot; <a href="/mappa-completa.html" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Indice Completo Modelli, Guide e Diagnosi Errori</a></div>
                 </div>
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Archivio Ricambi per Marca</p>
-                    <div class="text-xs text-slate-400 leading-relaxed"><a href="/marca/dreame.html" class="hover:text-emerald-400 transition">Dreame</a> &middot; <a href="/marca/dyson.html" class="hover:text-emerald-400 transition">Dyson</a> &middot; <a href="/marca/roborock.html" class="hover:text-emerald-400 transition">Roborock</a> &middot; <a href="/marca/irobot-roomba.html" class="hover:text-emerald-400 transition">iRobot Roomba</a> &middot; <a href="/marca/xiaomi.html" class="hover:text-emerald-400 transition">Xiaomi</a> &middot; <a href="/marca/ecovacs-deebot.html" class="hover:text-emerald-400 transition">Ecovacs Deebot</a> &middot; <a href="/marca/rowenta.html" class="hover:text-emerald-400 transition">Rowenta</a> &middot; <a href="/marca/vorwerk-folletto.html" class="hover:text-emerald-400 transition">Vorwerk Folletto</a> &middot; <a href="/marca/bosch.html" class="hover:text-emerald-400 transition">Bosch</a> &middot; <a href="/marca/husqvarna-automower.html" class="hover:text-emerald-400 transition">Husqvarna Automower</a> &middot; <a href="/marca/tineco.html" class="hover:text-emerald-400 transition">Tineco</a> &middot; <a href="/marca/worx-landroid.html" class="hover:text-emerald-400 transition">Worx Landroid</a> &middot; <a href="/marca/parkside-lidl.html" class="hover:text-emerald-400 transition">Parkside (Lidl)</a> &middot; <a href="/marca/hoover.html" class="hover:text-emerald-400 transition">Hoover</a> &middot; <a href="/marca/eufy-robovac.html" class="hover:text-emerald-400 transition">Eufy RoboVac</a></div>
+                    <div class="text-xs text-slate-400 leading-relaxed"><a href="/marca/dreame.html" class="hover:text-emerald-400 transition">Dreame</a> &middot; <a href="/marca/dyson.html" class="hover:text-emerald-400 transition">Dyson</a> &middot; <a href="/marca/roborock.html" class="hover:text-emerald-400 transition">Roborock</a> &middot; <a href="/marca/irobot-roomba.html" class="hover:text-emerald-400 transition">iRobot Roomba</a> &middot; <a href="/marca/xiaomi.html" class="hover:text-emerald-400 transition">Xiaomi</a> &middot; <a href="/marca/ecovacs-deebot.html" class="hover:text-emerald-400 transition">Ecovacs Deebot</a> &middot; <a href="/marca/rowenta.html" class="hover:text-emerald-400 transition">Rowenta</a> &middot; <a href="/marca/vorwerk-folletto.html" class="hover:text-emerald-400 transition">Vorwerk Folletto</a> &middot; <a href="/marca/bosch.html" class="hover:text-emerald-400 transition">Bosch</a> &middot; <a href="/marca/husqvarna-automower.html" class="hover:text-emerald-400 transition">Husqvarna Automower</a> &middot; <a href="/marca/tineco.html" class="hover:text-emerald-400 transition">Tineco</a> &middot; <a href="/marca/worx-landroid.html" class="hover:text-emerald-400 transition">Worx Landroid</a> &middot; <a href="/marca/parkside-lidl.html" class="hover:text-emerald-400 transition">Parkside (Lidl)</a> &middot; <a href="/marca/hoover.html" class="hover:text-emerald-400 transition">Hoover</a> &middot; <a href="/marca/eufy-robovac.html" class="hover:text-emerald-400 transition">Eufy RoboVac</a> &middot; <a href="/marca/karcher.html" class="hover:text-emerald-400 transition">Karcher</a> &middot; <a href="/marca/ambrogio-robot.html" class="hover:text-emerald-400 transition">Ambrogio Robot</a> &middot; <a href="/marca/cecotec-conga.html" class="hover:text-emerald-400 transition">Cecotec Conga</a></div>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800/80 text-xs leading-relaxed">
                 <div>
                     <p class="text-white font-bold text-sm mb-2">RicambiRobot Check Italia</p>
-                    <p class="text-slate-400">Archivio indipendente di specifiche elettriche, ingombri e codici ricambio OEM per robot aspirapolvere, tagliaerba automatici e scope elettriche.</p>
+                    <p class="text-slate-400">Archivio indipendente di specifiche elettriche, ingombri e codici ricambio OEM per robot aspirapolvere, tagliaerba, scope elettriche, e-bike e macchine da caffè.</p>
                 </div>
                 <div>
                     <p class="text-white font-bold text-sm mb-2">Metodologia di Verifica</p>
-                    <p class="text-slate-400">I parametri di tensione (Volt), capacità (mAh) e compatibilità meccanica sono incrociati con i manuali di servizio ufficiali per prevenire danni alle schede BMS.</p>
+                    <p class="text-slate-400">I parametri di tensione (Volt), capacità (mAh/Ah) e compatibilità meccanica sono incrociati con i manuali di servizio ufficiali per prevenire danni alle schede BMS.</p>
                 </div>
                 <div>
                     <p class="text-white font-bold text-sm mb-2">Informativa Affiliazione</p>
@@ -5602,9 +5606,9 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
     function setCategory(cat, btn) {
         currentCat = cat;
         document.querySelectorAll('.cat-btn').forEach(b => {
-            b.className = 'cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition';
+            b.className = 'cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition';
         });
-        btn.className = 'cat-btn bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition';
+        btn.className = 'cat-btn bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition';
         filterModels();
     }
 
