@@ -8,7 +8,7 @@ from datetime import datetime
 import requests
 
 # ==========================================
-# CONFIGURAZIONE PORTALE (v3.2)
+# CONFIGURAZIONE PORTALE (v3.3)
 # ==========================================
 NOME_PORTALE = "RicambiRobot Check"
 DOMINIO_SITO = "https" + "://ricambirobotcheck.it"
@@ -18,6 +18,7 @@ EBAY_CAMPID = "5339253914"
 INDEXNOW_KEY = "8f4e2a9c1b7d40369e5a1c8b2d7f4e90"
 GOOGLE_VERIFICATION_FILE = "googleaa05bdfc8c121b7f.html"
 GOOGLE_VERIFICATION_CONTENT = "google-site-verification: googleaa05bdfc8c121b7f.html"
+CONTACT_EMAIL = "redazione@ricambirobotcheck.it"
 MAX_AI_CALLS_PER_RUN = 15
 MAX_AI_SECONDS = 75
 OUTPUT_DIR = "public"
@@ -66,7 +67,7 @@ ul { padding: 0; list-style: none; }
 .whitespace-nowrap { white-space: nowrap; }
 .pointer-events-none { pointer-events: none; }
 .shrink-0 { flex-shrink: 0; }
-.flex-1 { flex: 1 1 0%; }
+.flex-1 { flex-1: 1 1 0%; flex: 1 1 0%; }
 
 .flex-col { flex-direction: column; }
 .flex-wrap { flex-wrap: wrap; }
@@ -139,6 +140,7 @@ ul { padding: 0; list-style: none; }
 .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
 .py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
 .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+.pt-1 { padding-top: 0.25rem; }
 .pt-3 { padding-top: 0.75rem; }
 .pt-3\.5 { padding-top: 0.875rem; }
 .pt-6 { padding-top: 1.5rem; }
@@ -257,6 +259,7 @@ ul { padding: 0; list-style: none; }
 .text-emerald-400 { color: #34d399; }
 .text-emerald-600 { color: #059669; }
 .text-emerald-700 { color: #047857; }
+.text-emerald-800 { color: #065f46; }
 .text-emerald-900 { color: #064e3b; }
 .text-emerald-950 { color: #022c22; }
 .text-teal-700 { color: #0f766e; }
@@ -424,6 +427,27 @@ def clean_search_term(text):
     return text.split("/")[0].split("(")[0].strip()
 
 
+def extract_oem_codes(oem_str):
+    """Estrae i codici ricambio OEM reali escludendo unità elettriche o note descrittive."""
+    codes = []
+    seen = set()
+    normalized = re.sub(r"\b([A-Za-z]{2}\d{4})/(\d{2})\b", r"\1-\2", str(oem_str))
+    cleaned_full = re.sub(r"\([^)]*\)", "", normalized)
+    for raw_part in cleaned_full.split("/"):
+        part = raw_part.strip()
+        if not part or len(part) < 4:
+            continue
+        if re.match(r"^\d+(?:[.,]\d+)?\s*(?:mah|ah|v|w|wh|pin|celle)$", part, re.IGNORECASE):
+            continue
+        if any(w in part.lower() for w in ["guarnizione", "tipo ", "click-in", "a viti", "xt60"]):
+            continue
+        c_slug = slugify(part)
+        if len(c_slug) >= 4 and c_slug not in seen:
+            seen.add(c_slug)
+            codes.append({"code": part, "slug": c_slug})
+    return codes
+
+
 def is_wired_device(item):
     spec = item.get("specifiche_batteria", "").lower()
     return ("230v" in spec) or ("a filo" in spec)
@@ -442,7 +466,6 @@ def parse_price_range(price_str):
 
 
 def extract_capacity_mah(spec_str):
-    """Estrae la capacità nominale in mAh da stringhe tipo '5200mAh' o '13.4Ah'."""
     m_mah = re.search(r"(\d{3,5})\s*mAh", spec_str, re.IGNORECASE)
     if m_mah:
         return int(m_mah.group(1))
@@ -740,7 +763,6 @@ def get_oem_vs_compatible_table(item):
 
 
 def discover_gemini_models():
-    """Seleziona fino a 3 modelli Gemini Flash stabili escludendo versioni sperimentali."""
     preferred = [
         "models/gemini-flash-latest",
         "models/gemini-2.5-flash",
@@ -769,7 +791,6 @@ def discover_gemini_models():
 
 
 def call_gemini_ai(item, candidate_models):
-    """Chiama Gemini Flash provando i modelli stabili in cascata con timeout rapido."""
     if not GEMINI_API_KEY or not candidate_models:
         return None, "disabled"
 
@@ -846,7 +867,6 @@ def call_gemini_ai(item, candidate_models):
 
 
 def get_fallback_content(item):
-    """Contenuto tecnico differenziato per architettura dispositivo se l'API AI non ha ancora elaborato il modello."""
     marca_l = item["marca"].lower()
     cat_l = item["categoria"].lower()
     wired = is_wired_device(item)
@@ -1043,7 +1063,6 @@ def get_fallback_content(item):
 
 
 def get_diagnostic_table_rows(item):
-    """Genera una tabella diagnostica mirata per marca/categoria del dispositivo."""
     marca_l = item["marca"].lower()
     cat_l = item["categoria"].lower()
     oem = item["codice_oem_batteria"]
@@ -1137,6 +1156,12 @@ def get_head_assets(title, desc, canonical_url, extra_head=""):
     <title>{title}</title>
     <meta name="description" content="{desc}">
     <link rel="canonical" href="{canonical_url}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:site_name" content="{NOME_PORTALE}">
+    <meta property="og:title" content="{title}">
+    <meta property="og:description" content="{desc}">
+    <meta property="og:url" content="{canonical_url}">
     <link rel="preconnect" href="{fonts_api}">
     <link rel="preconnect" href="{fonts_cdn}" crossorigin>
     <link href="{fonts_api}/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1176,9 +1201,12 @@ def get_navbar(today_str):
     </header>"""
 
 
-def get_footer(brands_list):
+def get_footer(brands_list, oem_list):
     brand_links = " &middot; ".join(
-        [f'<a href="/marca/{b["slug"]}.html" class="hover:text-emerald-400 transition">{b["name"]}</a>' for b in brands_list[:18]]
+        [f'<a href="/marca/{b["slug"]}.html" class="hover:text-emerald-400 transition">{html.escape(b["name"])}</a>' for b in brands_list[:18]]
+    )
+    oem_links = " &middot; ".join(
+        [f'<a href="/codice/{o["slug"]}.html" class="font-mono hover:text-emerald-400 transition">{html.escape(o["code"])}</a>' for o in oem_list[:20]]
     )
     cat_links = " &middot; ".join(
         [f'<a href="/categoria/{slug}.html" class="hover:text-emerald-400 transition">{meta["name"]}</a>' for slug, meta in CATEGORIES_META.items()]
@@ -1188,11 +1216,15 @@ def get_footer(brands_list):
             <div class="mb-6 pb-6 border-b border-slate-800/80 space-y-4">
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categorie Principali</p>
-                    <div class="text-xs text-slate-300 leading-relaxed">{cat_links} &middot; <a href="/mappa-completa.html" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Indice Completo Modelli, Guide e Diagnosi Errori</a></div>
+                    <div class="text-xs text-slate-300 leading-relaxed">{cat_links} &middot; <a href="/mappa-completa.html" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Indice Completo Modelli, Codici OEM e Diagnosi</a></div>
                 </div>
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Archivio Ricambi per Marca</p>
                     <div class="text-xs text-slate-400 leading-relaxed">{brand_links}</div>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Codici Ricambio OEM Più Cercati</p>
+                    <div class="text-xs text-slate-400 leading-relaxed">{oem_links}</div>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800/80 text-xs leading-relaxed">
@@ -1237,7 +1269,6 @@ def get_mobile_sticky_bar(item, amz_batt_url, amz_kit_url):
 
 
 def get_prepurchase_check_box(item, btn_suffix="box"):
-    """Box di verifica pre-acquisto con pulsante Copia Codice OEM in 1 clic."""
     oem_clean_js = clean_search_term(item["codice_oem_batteria"]).replace("'", "\\'")
     btn_id = f"copyBtn_{btn_suffix}"
     return f"""<div class="mb-5 p-4 rounded-xl bg-emerald-50/70 border border-emerald-300">
@@ -1318,8 +1349,8 @@ def get_affiliate_buttons_block(item, amz_batt_url, eby_batt_url, amz_kit_url, e
 
 
 def get_editorial_trust_box(item, today_str):
-    """Box di validazione tecnica editoriale + segnalazione modello."""
     subj = urllib.parse.quote(f"Segnalazione scheda {item['marca']} {item['modello']}")
+    body = urllib.parse.quote(f"Modello: {item['marca']} {item['modello']}\nCodice OEM attuale: {item['codice_oem_batteria']}\nSegnalazione: ")
     return f"""<div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-start gap-3">
             <div class="w-9 h-9 shrink-0 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center font-extrabold text-sm">
@@ -1332,7 +1363,7 @@ def get_editorial_trust_box(item, today_str):
                 </p>
             </div>
         </div>
-        <a href="/metodo-di-verifica.html#segnala" title="{subj}" class="shrink-0 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-lg transition text-center">
+        <a href="mailto:{CONTACT_EMAIL}?subject={subj}&body={body}" class="shrink-0 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-lg transition text-center">
             Segnala un dato
         </a>
     </div>"""
@@ -1357,7 +1388,7 @@ def get_related_grid(item, db):
     return related_html
 
 
-def generate_model_page(item, db, brands_list, today_str):
+def generate_model_page(item, db, brands_list, oem_list, today_str):
     amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url = build_affiliate_links(item)
     brand_slug = slugify(item["marca"])
     cat_slug = get_cat_group(item["categoria"])
@@ -1369,6 +1400,14 @@ def generate_model_page(item, db, brands_list, today_str):
     oem_safe = item["codice_oem_batteria"].replace("'", "")
     oem_clean_js = clean_search_term(item["codice_oem_batteria"]).replace("'", "\\'")
     low_p, high_p = parse_price_range(item["fascia_prezzo_ricambio"])
+
+    extracted_codes = extract_oem_codes(item["codice_oem_batteria"])
+    oem_pills_html = ""
+    if extracted_codes:
+        links_c = " &middot; ".join(
+            [f'<a href="/codice/{c["slug"]}.html" class="underline hover:text-emerald-900">{html.escape(c["code"])}</a>' for c in extracted_codes]
+        )
+        oem_pills_html = f'<p class="text-[11px] text-slate-500 mt-1.5">Archivio codice: {links_c}</p>'
 
     related_html = get_related_grid(item, db)
 
@@ -1484,6 +1523,7 @@ def generate_model_page(item, db, brands_list, today_str):
                             </button>
                         </div>
                         <p class="font-mono text-sm font-bold text-emerald-700 mt-1 break-words">{html.escape(item['codice_oem_batteria'])}</p>
+                        {oem_pills_html}
                     </div>
                     <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Specifiche Tecniche</p>
@@ -1596,7 +1636,7 @@ def generate_model_page(item, db, brands_list, today_str):
         </div>
     </main>
 
-    {get_footer(brands_list)}
+    {get_footer(brands_list, oem_list)}
     {get_mobile_sticky_bar(item, amz_batt_url, amz_kit_url)}
     {COPY_OEM_SCRIPT}
 
@@ -1631,7 +1671,183 @@ def generate_model_page(item, db, brands_list, today_str):
 </html>"""
 
 
-def generate_guide_page(item, db, brands_list, today_str):
+def generate_oem_page(oem_entry, brands_list, oem_list, today_str):
+    """Genera una landing page dedicata a un singolo codice OEM con tutti i modelli compatibili."""
+    code_str = oem_entry["code"]
+    code_slug = oem_entry["slug"]
+    items = oem_entry["items"]
+    rep = items[0]
+    wired = is_wired_device(rep)
+
+    brands_names = sorted(list({it["marca"] for it in items}))
+    brands_joined = ", ".join(brands_names)
+    item_type = "Ricambio / Filtro" if wired else "Batteria / Ricambio"
+
+    title = f"Codice OEM {code_str}: Compatibilità Modelli {brands_joined} e Prezzi ({today_str})"
+    desc = f"Elenco completo dei {len(items)} modelli compatibili con il codice ricambio {code_str} ({rep['specifiche_batteria']}, {rep['dimensioni_mm']}) per {brands_joined}."
+
+    q_code = urllib.parse.quote_plus(f"{code_str} {brands_names[0]} ricambio")
+    amz_url = f"[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=){q_code}&tag={AMAZON_TAG}"
+    eby_url = (
+        f"[https://www.ebay.it/sch/i.html?_nkw=](https://www.ebay.it/sch/i.html?_nkw=){q_code}"
+        f"&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid=oem-{code_slug}&toolid=10001&mkevt=1"
+    )
+    code_js = code_str.replace("'", "\\'")
+
+    rows_html = ""
+    for it in items:
+        rows_html += f"""
+        <tr>
+            <td class="py-3 px-4 font-bold text-slate-900 text-xs sm:text-sm">
+                <a href="/modello/{it['id']}.html" class="hover:text-emerald-700 transition">{html.escape(it['marca'])} {html.escape(it['modello'])}</a>
+            </td>
+            <td class="py-3 px-4 text-slate-600 text-xs">{html.escape(it['categoria'])}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-700">{html.escape(it['dimensioni_mm'])}</td>
+            <td class="py-3 px-4 text-right text-xs">
+                <a href="/modello/{it['id']}.html" class="font-bold text-emerald-700 hover:underline">Scheda &rarr;</a>
+            </td>
+        </tr>
+        """
+
+    schema_ctx = "https" + "://schema.org"
+    schemas_graph = json.dumps({
+        "@context": schema_ctx,
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Mappa Codici OEM", "item": f"{DOMINIO_SITO}/mappa-completa.html"},
+                    {"@type": "ListItem", "position": 3, "name": f"Codice {code_str}", "item": f"{DOMINIO_SITO}/codice/{code_slug}.html"}
+                ]
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": f"Quali modelli sono compatibili con il codice ricambio {code_str}?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": f"Il codice OEM {code_str} ({rep['specifiche_batteria']}) è verificato per {len(items)} modelli tra cui {', '.join([x['marca'] + ' ' + x['modello'] for x in items[:4]])}."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": f"Quali sono le dimensioni e le specifiche tecniche del ricambio {code_str}?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": f"Specifiche nominali: {rep['specifiche_batteria']}. Dimensioni dell'alloggiamento: {rep['dimensioni_mm']}."
+                        }
+                    }
+                ]
+            }
+        ]
+    }, ensure_ascii=False)
+
+    head_html = get_head_assets(
+        html.escape(title),
+        html.escape(desc),
+        f"{DOMINIO_SITO}/codice/{code_slug}.html",
+        f'<script type="application/ld+json">{schemas_graph}</script>'
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="it">
+<head>
+    {head_html}
+</head>
+<body class="bg-slate-100/80 text-slate-800 antialiased pb-16 sm:pb-0">
+    {get_navbar(today_str)}
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        <nav class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-5 overflow-x-auto whitespace-nowrap">
+            <a href="/" class="hover:text-slate-900">Catalogo</a>
+            <span>/</span>
+            <a href="/mappa-completa.html#codici-oem" class="hover:text-emerald-700">Codici OEM</a>
+            <span>/</span>
+            <span class="font-mono text-slate-900 font-bold">{html.escape(code_str)}</span>
+        </nav>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 px-6 py-7 text-white border-b border-slate-800">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="inline-flex items-center gap-1.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full">
+                        SCHEDA CODICE RICAMBIO OEM
+                    </span>
+                    <span class="text-xs font-medium text-slate-300 bg-slate-800/80 px-2.5 py-1 rounded-full">{len(items)} dispositivi compatibili</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    {item_type} Codice OEM <span class="font-mono text-emerald-400">{html.escape(code_str)}</span>
+                </h1>
+                <p class="text-slate-300 text-sm mt-2 max-w-2xl leading-relaxed">
+                    Verifica compatibilità incrociata, specifiche elettriche e offerte disponibili per la sigla originale <strong>{html.escape(code_str)}</strong> ({html.escape(brands_joined)}).
+                </p>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-7">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sigla OEM</p>
+                            <button type="button" id="copyBtn_oem" onclick="copyOemCode('{code_js}', 'copyBtn_oem')" class="text-[10px] font-bold bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 px-2 py-0.5 rounded transition">
+                                Copia
+                            </button>
+                        </div>
+                        <p class="font-mono text-sm font-bold text-emerald-700 mt-1 break-words">{html.escape(code_str)}</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Specifiche di Riferimento</p>
+                        <p class="text-xs font-bold text-slate-900 mt-1">{html.escape(rep['specifiche_batteria'])}</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dimensioni / Misure</p>
+                        <p class="font-mono text-xs font-bold text-slate-900 mt-1">{html.escape(rep['dimensioni_mm'])}</p>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-xl border-2 border-slate-200 bg-white mb-7">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">Confronta Ricambio {html.escape(code_str)}</h2>
+                        <span class="text-xs text-slate-500">Fascia stimata: {html.escape(rep['fascia_prezzo_ricambio'])}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <a href="{amz_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm py-3.5 px-5 rounded-xl shadow-sm transition">
+                            <span>Cerca {html.escape(code_str)} su Amazon.it &rarr;</span>
+                        </a>
+                        <a href="{eby_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm py-3.5 px-5 rounded-xl shadow-sm transition">
+                            <span>Confronta {html.escape(code_str)} su eBay.it &rarr;</span>
+                        </a>
+                    </div>
+                </div>
+
+                <h2 class="text-lg font-extrabold text-slate-900 mb-3">Dispositivi Compatibili Verificati con {html.escape(code_str)}</h2>
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                            <tr>
+                                <th class="py-3 px-4 font-bold">Marca e Modello</th>
+                                <th class="py-3 px-4 font-bold">Categoria</th>
+                                <th class="py-3 px-4 font-bold">Misure</th>
+                                <th class="py-3 px-4 font-bold">Dettagli</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            {rows_html}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {get_footer(brands_list, oem_list)}
+    {COPY_OEM_SCRIPT}
+</body>
+</html>"""
+
+
+def generate_guide_page(item, db, brands_list, oem_list, today_str):
     amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url = build_affiliate_links(item, suffix="guida")
     brand_slug = slugify(item["marca"])
     wired = is_wired_device(item)
@@ -1761,15 +1977,14 @@ def generate_guide_page(item, db, brands_list, today_str):
         </div>
     </main>
 
-    {get_footer(brands_list)}
+    {get_footer(brands_list, oem_list)}
     {get_mobile_sticky_bar(item, amz_batt_url, amz_kit_url)}
     {COPY_OEM_SCRIPT}
 </body>
 </html>"""
 
 
-def generate_diagnosis_page(item, db, brands_list, today_str):
-    """Genera pagine ad alto intento di ricerca dedicate a codici errore, spie lampeggianti e diagnosi guasti."""
+def generate_diagnosis_page(item, db, brands_list, oem_list, today_str):
     amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url = build_affiliate_links(item, suffix="diagnosi")
     brand_slug = slugify(item["marca"])
 
@@ -1911,15 +2126,14 @@ def generate_diagnosis_page(item, db, brands_list, today_str):
         </div>
     </main>
 
-    {get_footer(brands_list)}
+    {get_footer(brands_list, oem_list)}
     {get_mobile_sticky_bar(item, amz_batt_url, amz_kit_url)}
     {COPY_OEM_SCRIPT}
 </body>
 </html>"""
 
 
-def generate_methodology_page(brands_list, total_models, today_str):
-    """Pagina E-E-A-T dedicata al protocollo di verifica tecnica e segnalazione nuovi modelli."""
+def generate_methodology_page(brands_list, oem_list, total_models, today_str):
     title = f"Protocollo di Verifica Tecnica e Standard OEM - {NOME_PORTALE}"
     desc = "Come verifichiamo codici batteria OEM, voltaggio, tolleranze meccaniche e compatibilità BMS per robot aspirapolvere, tagliaerba, e-bike e macchine da caffè."
     head_html = get_head_assets(title, desc, f"{DOMINIO_SITO}/metodo-di-verifica.html")
@@ -1964,18 +2178,17 @@ def generate_methodology_page(brands_list, total_models, today_str):
             <section id="segnala" class="p-5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
                 <h2 class="text-base font-extrabold text-emerald-950">Segnala una Correzione o Richiedi un Modello</h2>
                 <p class="text-xs sm:text-sm text-slate-700">Hai trovato una variante di codice OEM sulla targhetta del tuo dispositivo oppure vuoi che aggiungiamo un nuovo modello al database? Scrivici indicando <strong>Marca, Modello esatto e sigla stampata sul ricambio originale</strong>:</p>
-                <p class="font-mono text-xs sm:text-sm font-bold text-emerald-800 pt-1">redazione@ricambirobotcheck.it</p>
+                <p class="pt-1"><a href="mailto:{CONTACT_EMAIL}" class="font-mono text-xs sm:text-sm font-bold text-emerald-800 underline">{CONTACT_EMAIL}</a></p>
             </section>
         </div>
     </main>
 
-    {get_footer(brands_list)}
+    {get_footer(brands_list, oem_list)}
 </body>
 </html>"""
 
 
-def generate_legal_page(brands_list, today_str):
-    """Genera la pagina Privacy, Cookie e Note Legali richiesta per Amazon Associates e GDPR."""
+def generate_legal_page(brands_list, oem_list, today_str):
     title = f"Privacy Policy, Cookie e Note Legali - {NOME_PORTALE}"
     desc = "Informativa sulla privacy, cookie tecnici e trasparenza sull'affiliazione commerciale Amazon e eBay di RicambiRobot Check."
     head_html = get_head_assets(title, desc, f"{DOMINIO_SITO}/privacy-e-note-legali.html")
@@ -2009,12 +2222,12 @@ def generate_legal_page(brands_list, today_str):
 
             <section class="space-y-2">
                 <h2 class="text-base font-extrabold text-slate-900">3. Trattamento dei Dati Personali (GDPR - Reg. UE 2016/679)</h2>
-                <p>La navigazione su <code>ricambirobotcheck.it</code> avviene senza richiesta di registrazione, moduli di contatto o raccolta diretta di dati anagrafici. L'infrastruttura di distribuzione (Cloudflare Pages) elabora esclusivamente i dati tecnici di connessione (indirizzo IP anonimizzato, user-agent, orario della richiesta) strettamente necessari per garantire la sicurezza, la protezione contro attacchi informatici e la corretta erogazione delle pagine web.</p>
+                <p>La navigazione su <code>ricambirobotcheck.it</code> avviene senza richiesta di registrazione o moduli di contatto. L'infrastruttura di distribuzione (Cloudflare Pages) elabora esclusivamente i dati tecnici di connessione strettamente necessari per garantire la sicurezza e la corretta erogazione delle pagine web.</p>
             </section>
 
             <section class="space-y-2">
                 <h2 class="text-base font-extrabold text-slate-900">4. Cookie Policy</h2>
-                <p>Questo sito non installa cookie di profilazione proprietari né banner pubblicitari invasivi. Quando l'utente clicca volontariamente su un pulsante esterno verso <strong>Amazon.it</strong> o <strong>eBay.it</strong>, la piattaforma di destinazione può utilizzare cookie tecnici di attribuzione secondo le rispettive informative sulla privacy consultabili sui siti dei venditori.</p>
+                <p>Questo sito non installa cookie di profilazione proprietari né banner pubblicitari invasivi. Quando l'utente clicca volontariamente su un pulsante esterno verso <strong>Amazon.it</strong> o <strong>eBay.it</strong>, la piattaforma di destinazione può utilizzare cookie tecnici di attribuzione secondo le rispettive informative sulla privacy.</p>
             </section>
 
             <section class="space-y-2">
@@ -2024,12 +2237,12 @@ def generate_legal_page(brands_list, today_str):
         </div>
     </main>
 
-    {get_footer(brands_list)}
+    {get_footer(brands_list, oem_list)}
 </body>
 </html>"""
 
 
-def generate_brand_page(brand_info, brand_items, brands_list, today_str):
+def generate_brand_page(brand_info, brand_items, brands_list, oem_list, today_str):
     brand_name = brand_info["name"]
     brand_slug = brand_info["slug"]
     title = f"Batterie e Ricambi Compatibili {brand_name} - Catalogo OEM {today_str}"
@@ -2088,12 +2301,12 @@ def generate_brand_page(brand_info, brand_items, brands_list, today_str):
         </div>
     </main>
 
-    {get_footer(brands_list)}
+    {get_footer(brands_list, oem_list)}
 </body>
 </html>"""
 
 
-def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, today_str):
+def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, oem_list, today_str):
     title = f"{cat_meta['name']} - Archivio Tecnico OEM {today_str}"
     desc = cat_meta["desc"]
 
@@ -2153,15 +2366,18 @@ def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, today_str
         </div>
     </main>
 
-    {get_footer(brands_list)}
+    {get_footer(brands_list, oem_list)}
 </body>
 </html>"""
 
 
-def generate_html_sitemap_page(brands_map, brands_list, today_str):
-    """Genera una mappa HTML completa di tutte le schede, guide e pagine diagnosi errori."""
-    title = f"Mappa Completa del Catalogo Ricambi, Guide e Codici Errore ({today_str}) - {NOME_PORTALE}"
-    desc = "Indice completo di tutte le schede tecniche OEM, guide di sostituzione e diagnosi codici errore."
+def generate_html_sitemap_page(brands_map, brands_list, oem_list, today_str):
+    title = f"Mappa Completa del Catalogo Ricambi, Codici OEM e Guide ({today_str}) - {NOME_PORTALE}"
+    desc = "Indice completo di tutte le schede tecniche OEM, codici ricambio, guide di sostituzione e diagnosi codici errore."
+
+    oem_badges = "".join(
+        [f'<a href="/codice/{o["slug"]}.html" class="font-mono text-xs bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200 px-2.5 py-1 rounded-lg transition">{html.escape(o["code"])} ({o["count"]})</a>' for o in oem_list]
+    )
 
     sections_html = ""
     for b in brands_list:
@@ -2202,21 +2418,29 @@ def generate_html_sitemap_page(brands_map, brands_list, today_str):
 
     <section class="bg-slate-950 text-white border-b border-slate-800 py-10 px-4 sm:px-6">
         <div class="max-w-5xl mx-auto">
-            <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Indice Completo Schede Tecniche, Guide e Codici Errore</h1>
-            <p class="text-slate-400 text-sm mt-2">Accesso diretto a tutte le schede compatibilità OEM, diagnosi guasti e guide di manutenzione suddivise per costruttore.</p>
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Indice Completo Schede Tecniche, Codici OEM e Guide</h1>
+            <p class="text-slate-400 text-sm mt-2">Accesso diretto a tutte le schede compatibilità OEM, codici batteria/filtro e guide di manutenzione.</p>
         </div>
     </section>
 
     <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-5">
+        <div id="codici-oem" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+                <h2 class="text-base font-extrabold text-slate-900">Archivio Codici Ricambio OEM ({len(oem_list)} sigle)</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                {oem_badges}
+            </div>
+        </div>
         {sections_html}
     </main>
 
-    {get_footer(brands_list)}
+    {get_footer(brands_list, oem_list)}
 </body>
 </html>"""
 
 
-def generate_index_page(db, brands_list, today_str):
+def generate_index_page(db, brands_list, oem_list, today_str):
     cards_html = ""
     for item in db:
         cat_group = get_cat_group(item["categoria"])
@@ -2249,7 +2473,17 @@ def generate_index_page(db, brands_list, today_str):
         </a>
         """
 
-    extra_head = f"""<link rel="alternate" type="application/rss+xml" title="{NOME_PORTALE} RSS Feed" href="{DOMINIO_SITO}/feed.xml">"""
+    schema_ctx = "https" + "://schema.org"
+    website_schema = json.dumps({
+        "@context": schema_ctx,
+        "@type": "WebSite",
+        "name": NOME_PORTALE,
+        "url": f"{DOMINIO_SITO}/",
+        "inLanguage": "it-IT"
+    }, ensure_ascii=False)
+
+    extra_head = f"""<link rel="alternate" type="application/rss+xml" title="{NOME_PORTALE} RSS Feed" href="{DOMINIO_SITO}/feed.xml">
+    <script type="application/ld+json">{website_schema}</script>"""
 
     head_html = get_head_assets(
         f"{NOME_PORTALE} - Database Compatibilità Batterie e Ricambi OEM ({today_str})",
@@ -2339,7 +2573,7 @@ def generate_index_page(db, brands_list, today_str):
         </div>
     </main>
 
-    {get_footer(brands_list)}
+    {get_footer(brands_list, oem_list)}
 
     <script>
     let currentCat = 'all';
@@ -2382,7 +2616,7 @@ def ping_indexnow(url_list):
         "host": host,
         "key": INDEXNOW_KEY,
         "keyLocation": f"{DOMINIO_SITO}/{INDEXNOW_KEY}.txt",
-        "urlList": url_list
+        "urlList": url_list[:10000]
     }
     try:
         res = requests.post(INDEXNOW_ENDPOINT, json=payload, timeout=15)
@@ -2397,6 +2631,7 @@ def main():
     os.makedirs(os.path.join(OUTPUT_DIR, "diagnosi"), exist_ok=True)
     os.makedirs(os.path.join(OUTPUT_DIR, "marca"), exist_ok=True)
     os.makedirs(os.path.join(OUTPUT_DIR, "categoria"), exist_ok=True)
+    os.makedirs(os.path.join(OUTPUT_DIR, "codice"), exist_ok=True)
 
     today_str = datetime.now().strftime("%d/%m/%Y")
     today_iso = datetime.now().strftime("%Y-%m-%d")
@@ -2407,6 +2642,7 @@ def main():
 
     brands_map = {}
     cats_map = {k: [] for k in CATEGORIES_META.keys()}
+    oem_map = {}
 
     for item in db:
         b_name = item["marca"]
@@ -2418,10 +2654,22 @@ def main():
         c_slug = get_cat_group(item["categoria"])
         cats_map[c_slug].append(item)
 
+        for c_info in extract_oem_codes(item["codice_oem_batteria"]):
+            o_slug = c_info["slug"]
+            if o_slug not in oem_map:
+                oem_map[o_slug] = {"code": c_info["code"], "slug": o_slug, "items": []}
+            if item not in oem_map[o_slug]["items"]:
+                oem_map[o_slug]["items"].append(item)
+
     brands_list = sorted(
         [{"name": v["name"], "slug": v["slug"], "count": len(v["items"])} for v in brands_map.values()],
         key=lambda x: x["count"],
         reverse=True
+    )
+
+    oem_list = sorted(
+        [{"code": v["code"], "slug": v["slug"], "count": len(v["items"])} for v in oem_map.values()],
+        key=lambda x: (-x["count"], x["code"])
     )
 
     candidate_ai_models = discover_gemini_models()
@@ -2470,15 +2718,15 @@ def main():
         if not item.get("guida_passi_ai"):
             item["guida_passi_ai"] = fb["guida_passi"]
 
-        page_html = generate_model_page(item, db, brands_list, today_str)
+        page_html = generate_model_page(item, db, brands_list, oem_list, today_str)
         with open(os.path.join(OUTPUT_DIR, "modello", f"{item['id']}.html"), "w", encoding="utf-8") as out:
             out.write(page_html)
 
-        guide_html = generate_guide_page(item, db, brands_list, today_str)
+        guide_html = generate_guide_page(item, db, brands_list, oem_list, today_str)
         with open(os.path.join(OUTPUT_DIR, "guida", f"sostituzione-batteria-{item['id']}.html"), "w", encoding="utf-8") as out:
             out.write(guide_html)
 
-        diag_html = generate_diagnosis_page(item, db, brands_list, today_str)
+        diag_html = generate_diagnosis_page(item, db, brands_list, oem_list, today_str)
         with open(os.path.join(OUTPUT_DIR, "diagnosi", f"errori-{item['id']}.html"), "w", encoding="utf-8") as out:
             out.write(diag_html)
 
@@ -2488,28 +2736,33 @@ def main():
         print(f"[AI] Arricchiti con successo {ai_calls} modelli in database.json")
 
     for b_slug, b_data in brands_map.items():
-        brand_html = generate_brand_page(b_data, b_data["items"], brands_list, today_str)
+        brand_html = generate_brand_page(b_data, b_data["items"], brands_list, oem_list, today_str)
         with open(os.path.join(OUTPUT_DIR, "marca", f"{b_slug}.html"), "w", encoding="utf-8") as out:
             out.write(brand_html)
 
     for c_slug, c_meta in CATEGORIES_META.items():
-        cat_html = generate_category_page(c_slug, c_meta, cats_map[c_slug], brands_list, today_str)
+        cat_html = generate_category_page(c_slug, c_meta, cats_map[c_slug], brands_list, oem_list, today_str)
         with open(os.path.join(OUTPUT_DIR, "categoria", f"{c_slug}.html"), "w", encoding="utf-8") as out:
             out.write(cat_html)
 
-    method_html = generate_methodology_page(brands_list, len(db), today_str)
+    for o_slug, o_data in oem_map.items():
+        oem_html = generate_oem_page(o_data, brands_list, oem_list, today_str)
+        with open(os.path.join(OUTPUT_DIR, "codice", f"{o_slug}.html"), "w", encoding="utf-8") as out:
+            out.write(oem_html)
+
+    method_html = generate_methodology_page(brands_list, oem_list, len(db), today_str)
     with open(os.path.join(OUTPUT_DIR, "metodo-di-verifica.html"), "w", encoding="utf-8") as out:
         out.write(method_html)
 
-    legal_html = generate_legal_page(brands_list, today_str)
+    legal_html = generate_legal_page(brands_list, oem_list, today_str)
     with open(os.path.join(OUTPUT_DIR, "privacy-e-note-legali.html"), "w", encoding="utf-8") as out:
         out.write(legal_html)
 
-    sitemap_html = generate_html_sitemap_page(brands_map, brands_list, today_str)
+    sitemap_html = generate_html_sitemap_page(brands_map, brands_list, oem_list, today_str)
     with open(os.path.join(OUTPUT_DIR, "mappa-completa.html"), "w", encoding="utf-8") as out:
         out.write(sitemap_html)
 
-    index_html = generate_index_page(db, brands_list, today_str)
+    index_html = generate_index_page(db, brands_list, oem_list, today_str)
     with open(os.path.join(OUTPUT_DIR, "index.html"), "w", encoding="utf-8") as out:
         out.write(index_html)
 
@@ -2536,6 +2789,11 @@ def main():
         b_url = f"{DOMINIO_SITO}/marca/{b['slug']}.html"
         all_urls.append(b_url)
         urls_xml.append(f"<url><loc>{b_url}</loc><lastmod>{today_iso}</lastmod><priority>0.85</priority></url>")
+
+    for o in oem_list:
+        o_url = f"{DOMINIO_SITO}/codice/{o['slug']}.html"
+        all_urls.append(o_url)
+        urls_xml.append(f"<url><loc>{o_url}</loc><lastmod>{today_iso}</lastmod><priority>0.8</priority></url>")
 
     for item in db:
         page_url = f"{DOMINIO_SITO}/modello/{item['id']}.html"
@@ -2585,7 +2843,7 @@ def main():
 
     ping_indexnow(all_urls)
 
-    print(f"Portale generato con successo: {len(all_urls)} pagine totali indicizzabili.")
+    print(f"Portale generato con successo: {len(all_urls)} pagine totali indicizzabili ({len(oem_list)} pagine codice OEM).")
 
 
 if __name__ == "__main__":
