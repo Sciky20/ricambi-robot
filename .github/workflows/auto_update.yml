@@ -46,7 +46,7 @@ jobs:
           git add database.json theme_config.json EVOLUTION_LOG.md
           git add -f public/ || true
           if ! git diff --staged --quiet; then
-            git commit -m "AutoPilot: espansione catalogo, SEO e verifica integrita [skip ci]"
+            git commit -m "AutoPilot: espansione catalogo, SEO e verifica integrita"
             git pull --rebase origin main || true
             git push
           fi
