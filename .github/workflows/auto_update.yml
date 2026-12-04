@@ -1,9 +1,9 @@
-name: Aggiornamento Notturno Portale pSEO
+name: Aggiornamento Autonomo RicambiRobot
 
 on:
   schedule:
-    - cron: '0 3 * * *' # Si avvia da solo ogni notte alle 03:00 UTC
-  workflow_dispatch:     # Ti permette di avviarlo anche con un clic manuale
+    - cron: '0 3 * * *'
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -12,10 +12,10 @@ permissions:
   contents: write
 
 jobs:
-  build_and_update:
+  build-and-evolve:
     runs-on: ubuntu-latest
     steps:
-      - name: Scarica i file del repository
+      - name: Scarica repository
         uses: actions/checkout@v4
 
       - name: Configura Python
@@ -24,16 +24,26 @@ jobs:
           python-version: '3.11'
 
       - name: Installa dipendenze
-        run: pip install -r requirements.txt
+        run: pip install requests
 
-      - name: Esegui il generatore del portale con AI
+      - name: 1. Auto-Pilot Pre-Build (Riparazione, Nuovi Modelli e SEO)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python auto_pilot.py
+
+      - name: 2. Genera Sito Completo e Sitemap
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python build_site.py
 
-      - name: Salva le pagine generate e aggiorna il sito
+      - name: 3. Auto-Pilot Post-Build (Controllo Qualita e Link)
+        run: python auto_pilot.py --post-build
+
+      - name: Salva Evoluzione nel Repository
         run: |
-          git config --global user.name "pSEO AutoBot"
-          git config --global user.email "bot@noreply.github.com"
-          git add database.json public/
-          git diff --staged --quiet || (git commit -m "Auto-update schede e sitemap " && git push)
+          git config user.name "RicambiRobot AutoPilot"
+          git config user.email "redazione@ricambirobotcheck.it"
+          git add database.json theme_config.json EVOLUTION_LOG.md
+          git add -f public/ || true
+          git diff --staged --quiet || git commit -m "AutoPilot: espansione catalogo, SEO e verifica integrita"
+          git push
