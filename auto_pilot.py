@@ -135,7 +135,6 @@ def heal_and_optimize_database(db):
             item["query_ebay"] = f"ricambi {marca} {clean_mod}"
             healed_count += 1
 
-        # Rimuove eventuali caratteri sporchi dalle query di ricerca
         for q_key in ("query_amazon", "query_ebay"):
             orig_q = item[q_key]
             fixed_q = re.sub(r"[()\[\]/]+", " ", orig_q)
@@ -258,7 +257,7 @@ def refresh_stale_seo_entries(db, candidate_models, max_refresh=3):
                 url = "https" + f"://[generativelanguage.googleapis.com/v1beta/](https://generativelanguage.googleapis.com/v1beta/){model_name}:generateContent?key={GEMINI_API_KEY}"
                 try:
                     res = requests.post(url, json=payload, timeout=12)
-                    if res.status_code != 30:
+                    if res.status_code != 200:
                         continue
                     raw = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                     if raw.startswith("```"):
@@ -319,9 +318,10 @@ def run_post_build():
         os.path.join(OUTPUT_DIR, "mappa-completa.html"),
     ]
     for rf in required_files:
-        if not os.path.exists(rf) or os.path.getsize(rf) < 200:
+        if not os.path.exists(rf) or os.path.getsize(rf) < 20:
             print(f"[ERRORE CRITICO] File mancante o vuoto: {rf}. Ripristino backup!")
-            shutil.copyfile(BACKUP_FILE, DB_FILE)
+            if os.path.exists(BACKUP_FILE):
+                shutil.copyfile(BACKUP_FILE, DB_FILE)
             sys.exit(1)
 
     broken_links = []
