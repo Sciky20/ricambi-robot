@@ -258,7 +258,7 @@ def refresh_stale_seo_entries(db, candidate_models, max_refresh=3):
                 url = "https" + f"://[generativelanguage.googleapis.com/v1beta/](https://generativelanguage.googleapis.com/v1beta/){model_name}:generateContent?key={GEMINI_API_KEY}"
                 try:
                     res = requests.post(url, json=payload, timeout=12)
-                    if res.status_code != 200:
+                    if res.status_code != 30:
                         continue
                     raw = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                     if raw.startswith("```"):
