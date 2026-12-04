@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
 *, *::before, *::after { box-sizing: border-box; }
-html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -56,7 +56,7 @@ ul { padding: 0; list-style: none; }
 .whitespace-nowrap { white-space: nowrap; }
 .pointer-events-none { pointer-events: none; }
 .shrink-0 { flex-shrink: 0; }
-.flex-1 { flex-1: 1 1 0%; flex: 1 1 0%; }
+.flex-1 { flex: 1 1 0%; }
 
 .flex-col { flex-direction: column; }
 .flex-wrap { flex-wrap: wrap; }
@@ -152,6 +152,7 @@ ul { padding: 0; list-style: none; }
 .mt-5 { margin-top: 1.25rem; }
 .mt-6 { margin-top: 1.5rem; }
 .mt-8 { margin-top: 2rem; }
+.mt-10 { margin-top: 2.5rem; }
 .mt-16 { margin-top: 4rem; }
 .mb-1 { margin-bottom: 0.25rem; }
 .mb-1\.5 { margin-bottom: 0.375rem; }
@@ -315,6 +316,7 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
 .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
 .hover\:bg-slate-700:hover { background-color: #334155; }
 .hover\:bg-slate-900:hover { background-color: #0f172a; }
+.hover\:bg-emerald-50:hover { background-color: #ecfdf5; }
 .hover\:bg-emerald-600:hover { background-color: #059669; }
 .hover\:bg-emerald-700:hover { background-color: #047857; }
 .hover\:bg-amber-100:hover { background-color: #fef3c7; }
@@ -382,7 +384,7 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
                 </div>
                 <div>
                     <span class="font-extrabold text-lg tracking-tight text-white block leading-none">RicambiRobot Check</span>
-                    <span class="text-[10px] font-medium uppercase tracking-widest text-emerald-400">Database Tecnico OEM</span>
+                    <span class="text-[10px] font-medium uppercase tracking-widest text-emerald-400">Ricambi Originali e Compatibili</span>
                 </div>
             </a>
             <div class="flex items-center gap-1.5 sm:gap-2">
@@ -423,7 +425,7 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
                     Batteria / Ricambio Codice OEM <span class="font-mono text-emerald-400">140055192540</span>
                 </h1>
                 <p class="text-slate-300 text-sm mt-2 max-w-2xl leading-relaxed">
-                    Verifica compatibilità incrociata, specifiche elettriche e offerte disponibili per la sigla originale <strong>140055192540</strong> (Electrolux).
+                    Verifica compatibilità incrociata, specifiche elettriche e prezzi disponibili per la sigla originale <strong>140055192540</strong> (Electrolux).
                 </p>
             </div>
 
@@ -450,7 +452,7 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
 
                 <div class="p-5 rounded-xl border-2 border-slate-200 bg-white mb-7">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <h2 class="text-base font-extrabold text-slate-900">Confronta Ricambio 140055192540</h2>
+                        <h2 class="text-base font-extrabold text-slate-900">Confronta Prezzo Ricambio 140055192540</h2>
                         <span class="text-xs text-slate-500">Fascia stimata: 22€ - 42€</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -499,7 +501,7 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
             <div class="mb-6 pb-6 border-b border-slate-800/80 space-y-4">
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Categorie Principali</p>
-                    <div class="text-xs text-slate-300 leading-relaxed"><a href="/categoria/robot-aspirapolvere.html" class="hover:text-emerald-400 transition">Robot Aspirapolvere e Lavapavimenti</a> &middot; <a href="/categoria/scope-senza-fili.html" class="hover:text-emerald-400 transition">Scope Elettriche e Lavapavimenti Senza Fili</a> &middot; <a href="/categoria/robot-tagliaerba.html" class="hover:text-emerald-400 transition">Robot Tagliaerba Automatici</a> &middot; <a href="/categoria/batterie-ebike.html" class="hover:text-emerald-400 transition">Batterie e Caricabatterie E-Bike</a> &middot; <a href="/categoria/macchine-caffe.html" class="hover:text-emerald-400 transition">Ricambi Macchine da Caffè Automatiche</a> &middot; <a href="/mappa-completa.html" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Indice Completo Modelli, Codici OEM e Diagnosi</a></div>
+                    <div class="text-xs text-slate-300 leading-relaxed"><a href="/categoria/robot-aspirapolvere.html" class="hover:text-emerald-400 transition">Ricambi Robot Aspirapolvere e Lavapavimenti Originali e Compatibili</a> &middot; <a href="/categoria/scope-senza-fili.html" class="hover:text-emerald-400 transition">Batterie e Ricambi Scope Elettriche Senza Fili</a> &middot; <a href="/categoria/robot-tagliaerba.html" class="hover:text-emerald-400 transition">Batterie e Lame Robot Tagliaerba Automatici</a> &middot; <a href="/categoria/batterie-ebike.html" class="hover:text-emerald-400 transition">Batterie e Caricabatterie E-Bike 36V / 48V</a> &middot; <a href="/categoria/macchine-caffe.html" class="hover:text-emerald-400 transition">Ricambi Macchine da Caffè Automatiche e Manuali</a> &middot; <a href="/mappa-completa.html" class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Indice Completo Modelli, Codici OEM e Diagnosi</a></div>
                 </div>
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Archivio Ricambi per Marca</p>
@@ -513,7 +515,7 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800/80 text-xs leading-relaxed">
                 <div>
                     <p class="text-white font-bold text-sm mb-2">RicambiRobot Check Italia</p>
-                    <p class="text-slate-400">Archivio indipendente di specifiche elettriche, ingombri e codici ricambio OEM per robot aspirapolvere, tagliaerba, scope elettriche, e-bike e macchine da caffè.</p>
+                    <p class="text-slate-400">Archivio indipendente di specifiche elettriche, ingombri e codici ricambio OEM originali e compatibili per robot aspirapolvere, tagliaerba, scope elettriche, e-bike e macchine da caffè.</p>
                 </div>
                 <div>
                     <p class="text-white font-bold text-sm mb-2">Protocollo di Verifica Tecnica</p>
