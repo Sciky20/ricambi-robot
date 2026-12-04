@@ -3200,33 +3200,7 @@
     "faq_ai": []
   },
   {
-    "id": "dreame-x40-ultra",
-    "marca": "Dreame",
-    "modello": "X40 Ultra Complete",
-    "categoria": "Robot Aspirapolvere",
-    "codice_oem_batteria": "P2150-4S2P-XWD / 6400mAh",
-    "specifiche_batteria": "14.4V Li-Ion 6400mAh (4S2P)",
-    "dimensioni_mm": "135 x 74 x 40 mm",
-    "consumabili_inclusi": "Filtri HEPA, panni rotanti mocio, spazzola TriCut, sacchetti polvere 3.2L",
-    "fascia_prezzo_ricambio": "39€ - 58€",
-    "query_amazon": "ricambi Dreame X40 Ultra filtri panni spazzola sacchetti",
-    "query_ebay": "ricambi Dreame X40 Ultra filtri panni"
-  },
-  {
-    "id": "dreame-l20-ultra",
-    "marca": "Dreame",
-    "modello": "L20 Ultra",
-    "categoria": "Robot Aspirapolvere",
-    "codice_oem_batteria": "P2150-4S2P-XWD / 6400mAh",
-    "specifiche_batteria": "14.4V Li-Ion 6400mAh (4S2P)",
-    "dimensioni_mm": "135 x 74 x 40 mm",
-    "consumabili_inclusi": "Filtri HEPA, dischi panni lavaggio, spazzola centrale in gomma, sacchetti base",
-    "fascia_prezzo_ricambio": "38€ - 56€",
-    "query_amazon": "ricambi Dreame L20 Ultra filtri panni spazzola sacchetti",
-    "query_ebay": "ricambi Dreame L20 Ultra filtri panni"
-  },
-  {
-    "id": "dreame-l10s-pro-ultra-heat",
+    "id": "dreame-l10s-pro-ultra-heat-201",
     "marca": "Dreame",
     "modello": "L10s Pro Ultra Heat",
     "categoria": "Robot Aspirapolvere",
@@ -3278,7 +3252,7 @@
     "query_ebay": "ricambi Roborock Qrevo MaxV"
   },
   {
-    "id": "roborock-s8-maxv-ultra",
+    "id": "roborock-s8-maxv-ultra-205",
     "marca": "Roborock",
     "modello": "S8 MaxV Ultra",
     "categoria": "Robot Aspirapolvere",
@@ -3304,7 +3278,7 @@
     "query_ebay": "ricambi Roborock Q8 Max"
   },
   {
-    "id": "irobot-roomba-combo-j9-plus",
+    "id": "irobot-roomba-combo-j9-plus-207",
     "marca": "iRobot Roomba",
     "modello": "Combo j9+",
     "categoria": "Robot Aspirapolvere",
@@ -3343,7 +3317,7 @@
     "query_ebay": "ricambi Roomba Combo i5"
   },
   {
-    "id": "ecovacs-deebot-t30-pro-omni",
+    "id": "ecovacs-deebot-t30-pro-omni-210",
     "marca": "Ecovacs Deebot",
     "modello": "T30 Pro Omni",
     "categoria": "Robot Aspirapolvere",
@@ -3356,7 +3330,7 @@
     "query_ebay": "ricambi Ecovacs Deebot T30 Pro Omni"
   },
   {
-    "id": "ecovacs-deebot-t20-omni",
+    "id": "ecovacs-deebot-t20-omni-211",
     "marca": "Ecovacs Deebot",
     "modello": "T20 Omni",
     "categoria": "Robot Aspirapolvere",
@@ -3369,7 +3343,7 @@
     "query_ebay": "ricambi Ecovacs Deebot T20 Omni"
   },
   {
-    "id": "ecovacs-deebot-x2-omni",
+    "id": "ecovacs-deebot-x2-omni-212",
     "marca": "Ecovacs Deebot",
     "modello": "X2 Omni",
     "categoria": "Robot Aspirapolvere",
@@ -3382,7 +3356,7 @@
     "query_ebay": "ricambi Ecovacs Deebot X2 Omni"
   },
   {
-    "id": "xiaomi-robot-vacuum-x20-plus",
+    "id": "xiaomi-robot-vacuum-x20-plus-213",
     "marca": "Xiaomi",
     "modello": "Robot Vacuum X20+",
     "categoria": "Robot Aspirapolvere",
@@ -3395,7 +3369,7 @@
     "query_ebay": "ricambi Xiaomi Robot Vacuum X20 Plus"
   },
   {
-    "id": "xiaomi-robot-vacuum-x10-plus",
+    "id": "xiaomi-robot-vacuum-x10-plus-214",
     "marca": "Xiaomi",
     "modello": "Robot Vacuum X10+",
     "categoria": "Robot Aspirapolvere",
@@ -3408,7 +3382,7 @@
     "query_ebay": "ricambi Xiaomi Robot Vacuum X10 Plus"
   },
   {
-    "id": "narwal-freo-x-ultra",
+    "id": "narwal-freo-x-ultra-215",
     "marca": "Narwal",
     "modello": "Freo X Ultra",
     "categoria": "Robot Aspirapolvere",
@@ -3434,7 +3408,7 @@
     "query_ebay": "ricambi Narwal Freo Z Ultra"
   },
   {
-    "id": "dyson-gen5detect-absolute",
+    "id": "dyson-gen5detect-absolute-217",
     "marca": "Dyson",
     "modello": "Gen5detect Absolute",
     "categoria": "Scopa Senza Fili",
@@ -3460,7 +3434,7 @@
     "query_ebay": "ricambi Dyson V15s Submarine rullo filtro"
   },
   {
-    "id": "dyson-v12-detect-slim",
+    "id": "dyson-v12-detect-slim-219",
     "marca": "Dyson",
     "modello": "V12 Detect Slim",
     "categoria": "Scopa Senza Fili",
@@ -3486,7 +3460,7 @@
     "query_ebay": "batteria Dyson V8 SV10 filtri"
   },
   {
-    "id": "tineco-floor-one-s7-pro",
+    "id": "tineco-floor-one-s7-pro-221",
     "marca": "Tineco",
     "modello": "Floor One S7 Pro",
     "categoria": "Scopa Lavapavimenti Senza Fili",
@@ -3499,7 +3473,7 @@
     "query_ebay": "ricambi Tineco Floor One S7 Pro"
   },
   {
-    "id": "tineco-floor-one-s5",
+    "id": "tineco-floor-one-s5-222",
     "marca": "Tineco",
     "modello": "Floor One S5 / S5 Pro 2",
     "categoria": "Scopa Lavapavimenti Senza Fili",
@@ -3629,7 +3603,7 @@
     "query_ebay": "ricambi Folletto VK7s sacchetti panni"
   },
   {
-    "id": "worx-landroid-vision-m600-wr206e",
+    "id": "worx-landroid-vision-m600-wr206e-232",
     "marca": "Worx Landroid",
     "modello": "Vision M600 (WR206E)",
     "categoria": "Robot Tagliaerba",
@@ -3655,7 +3629,7 @@
     "query_ebay": "batteria lame Worx Landroid WR167E"
   },
   {
-    "id": "worx-landroid-l1000-wr147e",
+    "id": "worx-landroid-l1000-wr147e-234",
     "marca": "Worx Landroid",
     "modello": "L1000 (WR147E)",
     "categoria": "Robot Tagliaerba",
@@ -4188,19 +4162,6 @@
     "query_ebay": "ricambi Dreame X50 Ultra filtri panni"
   },
   {
-    "id": "dreame-l40-ultra",
-    "marca": "Dreame",
-    "modello": "L40 Ultra",
-    "categoria": "Robot Aspirapolvere",
-    "codice_oem_batteria": "P2150-4S2P-XWD / 5200mAh",
-    "specifiche_batteria": "14.4V Li-Ion 5200mAh (4S2P)",
-    "dimensioni_mm": "135 x 74 x 40 mm",
-    "consumabili_inclusi": "Filtri HEPA, panni rotanti, spazzola TriCut antigroviglio, sacchetti polvere 3.2L",
-    "fascia_prezzo_ricambio": "36€ - 55€",
-    "query_amazon": "ricambi Dreame L40 Ultra filtri panni spazzola TriCut sacchetti",
-    "query_ebay": "ricambi Dreame L40 Ultra filtri panni"
-  },
-  {
     "id": "dreame-l10s-ultra-gen2",
     "marca": "Dreame",
     "modello": "L10s Ultra Gen 2",
@@ -4240,7 +4201,7 @@
     "query_ebay": "ricambi Roborock Qrevo Curv"
   },
   {
-    "id": "roborock-q7-max-plus",
+    "id": "roborock-q7-max-plus-278",
     "marca": "Roborock",
     "modello": "Q7 Max / Q7 Max+",
     "categoria": "Robot Aspirapolvere",
@@ -4266,20 +4227,7 @@
     "query_ebay": "ricambi Roomba Combo 10 Max"
   },
   {
-    "id": "irobot-roomba-i7-plus",
-    "marca": "iRobot Roomba",
-    "modello": "i7 / i7+ (7150 / 7550)",
-    "categoria": "Robot Aspirapolvere",
-    "codice_oem_batteria": "ABL-D1 / 4624864",
-    "specifiche_batteria": "14.4V Li-Ion 1800mAh - 3200mAh",
-    "dimensioni_mm": "139 x 53 x 46 mm",
-    "consumabili_inclusi": "Rulli in gomma verde multisuperficie, filtri HEPA, spazzole laterali 3 bracci, sacchetti Clean Base",
-    "fascia_prezzo_ricambio": "28€ - 45€",
-    "query_amazon": "batteria ABL-D1 ricambi iRobot Roomba i7 Plus filtri spazzole",
-    "query_ebay": "batteria ricambi Roomba i7 Plus"
-  },
-  {
-    "id": "irobot-roomba-e5-e6",
+    "id": "irobot-roomba-e5-e6-280",
     "marca": "iRobot Roomba",
     "modello": "e5 / e6 (5150 / 6198)",
     "categoria": "Robot Aspirapolvere",
@@ -4357,7 +4305,7 @@
     "query_ebay": "ricambi EZVIZ RE4 Plus RE5 Plus"
   },
   {
-    "id": "lefant-m210-m210p",
+    "id": "lefant-m210-m210p-286",
     "marca": "Lefant",
     "modello": "M210 / M210P / M210 Pro",
     "categoria": "Robot Aspirapolvere",
@@ -4448,7 +4396,7 @@
     "query_ebay": "ricambi Dreame H13 Pro"
   },
   {
-    "id": "samsung-bespoke-jet-ai",
+    "id": "samsung-bespoke-jet-ai-293",
     "marca": "Samsung",
     "modello": "Bespoke Jet AI / Bespoke Jet Plus (VS20A95973B)",
     "categoria": "Scopa Senza Fili",
@@ -4500,7 +4448,7 @@
     "query_ebay": "batteria filtro Bosch Unlimited 7"
   },
   {
-    "id": "worx-landroid-s300-wr130e",
+    "id": "worx-landroid-s300-wr130e-297",
     "marca": "Worx Landroid",
     "modello": "S300 (WR130E)",
     "categoria": "Robot Tagliaerba",
@@ -4526,7 +4474,7 @@
     "query_ebay": "batteria lame Worx Landroid WR165E"
   },
   {
-    "id": "mammotion-luba-2-awd",
+    "id": "mammotion-luba-2-awd-299",
     "marca": "Mammotion",
     "modello": "Luba 2 AWD (3000 / 5000 / 1000X)",
     "categoria": "Robot Tagliaerba",
@@ -4539,7 +4487,7 @@
     "query_ebay": "lame ricambio Mammotion Luba 2"
   },
   {
-    "id": "segway-navimow-i105e-i108e",
+    "id": "segway-navimow-i105e-i108e-300",
     "marca": "Segway Navimow",
     "modello": "i105E / i108E",
     "categoria": "Robot Tagliaerba",
@@ -4565,7 +4513,7 @@
     "query_ebay": "lame ricambio Ecovacs GOAT G1"
   },
   {
-    "id": "dreame-roboticmower-a1",
+    "id": "dreame-roboticmower-a1-302",
     "marca": "Dreame",
     "modello": "Roboticmower A1 / A1 Pro",
     "categoria": "Robot Tagliaerba",
@@ -4578,7 +4526,7 @@
     "query_ebay": "lame ricambio Dreame Roboticmower A1"
   },
   {
-    "id": "husqvarna-automower-aspire-r4",
+    "id": "husqvarna-automower-aspire-r4-303",
     "marca": "Husqvarna Automower",
     "modello": "Aspire R4",
     "categoria": "Robot Tagliaerba",
@@ -4811,6 +4759,4 @@
     "query_amazon": "ricambi Lavazza A Modo Mio Jolie Desea guarnizione valvola serbatoio decalcificante",
     "query_ebay": "ricambi Lavazza A Modo Mio Jolie Desea"
   }
- 
-  
 ]
