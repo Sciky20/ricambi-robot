@@ -45,5 +45,8 @@ jobs:
           git config user.email "redazione@ricambirobotcheck.it"
           git add database.json theme_config.json EVOLUTION_LOG.md
           git add -f public/ || true
-          git diff --staged --quiet || git commit -m "AutoPilot: espansione catalogo, SEO e verifica integrita"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "AutoPilot: espansione catalogo, SEO e verifica integrita [skip ci]"
+            git pull --rebase origin main || true
+            git push
+          fi
