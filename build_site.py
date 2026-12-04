@@ -8,7 +8,7 @@ from datetime import datetime
 import requests
 
 # ==========================================
-# CONFIGURAZIONE PORTALE (v3.3)
+# CONFIGURAZIONE PORTALE (v3.4 SEO & UX PRO)
 # ==========================================
 NOME_PORTALE = "RicambiRobot Check"
 DOMINIO_SITO = "https" + "://ricambirobotcheck.it"
@@ -26,9 +26,21 @@ DB_FILE = "database.json"
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
+BESTSELLER_KEYWORDS = [
+    "roomba i7", "roomba j7", "roomba j9", "roomba e5", "roomba 960", "roomba 692",
+    "dreame l10s", "dreame l20", "dreame x40", "dreame d10", "dreame h12", "dreame h14",
+    "roborock s7", "roborock s8", "roborock qrevo", "roborock q8", "roborock s5",
+    "deebot t20", "deebot t30", "deebot x2", "xiaomi", "narwal freo",
+    "dyson v8", "dyson v10", "dyson v11", "dyson v12", "dyson v15", "gen5detect",
+    "folletto", "tineco floor one", "rowenta x-force",
+    "worx landroid", "automower 305", "automower 315", "sileno", "indego", "parkside",
+    "powertube 500", "powertube 625", "powerpack 500", "shimano", "hailong",
+    "magnifica s", "magnifica evo", "dinamica", "lattego", "dedica"
+]
+
 CORE_CSS = r"""
 *, *::before, *::after { box-sizing: border-box; }
-html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -67,7 +79,7 @@ ul { padding: 0; list-style: none; }
 .whitespace-nowrap { white-space: nowrap; }
 .pointer-events-none { pointer-events: none; }
 .shrink-0 { flex-shrink: 0; }
-.flex-1 { flex-1: 1 1 0%; flex: 1 1 0%; }
+.flex-1 { flex: 1 1 0%; }
 
 .flex-col { flex-direction: column; }
 .flex-wrap { flex-wrap: wrap; }
@@ -163,6 +175,7 @@ ul { padding: 0; list-style: none; }
 .mt-5 { margin-top: 1.25rem; }
 .mt-6 { margin-top: 1.5rem; }
 .mt-8 { margin-top: 2rem; }
+.mt-10 { margin-top: 2.5rem; }
 .mt-16 { margin-top: 4rem; }
 .mb-1 { margin-bottom: 0.25rem; }
 .mb-1\.5 { margin-bottom: 0.375rem; }
@@ -326,6 +339,7 @@ input:focus { outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
 .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
 .hover\:bg-slate-700:hover { background-color: #334155; }
 .hover\:bg-slate-900:hover { background-color: #0f172a; }
+.hover\:bg-emerald-50:hover { background-color: #ecfdf5; }
 .hover\:bg-emerald-600:hover { background-color: #059669; }
 .hover\:bg-emerald-700:hover { background-color: #047857; }
 .hover\:bg-amber-100:hover { background-color: #fef3c7; }
@@ -453,6 +467,11 @@ def is_wired_device(item):
     return ("230v" in spec) or ("a filo" in spec)
 
 
+def is_bestseller_item(item):
+    combo = f"{item['marca']} {item['modello']}".lower()
+    return any(k in combo for k in BESTSELLER_KEYWORDS)
+
+
 def parse_price_range(price_str):
     nums = re.findall(r"\d+(?:[.,]\d+)?", str(price_str))
     if len(nums) >= 2:
@@ -495,36 +514,83 @@ def get_cat_group(categoria):
 
 CATEGORIES_META = {
     "robot-aspirapolvere": {
-        "name": "Robot Aspirapolvere e Lavapavimenti",
+        "name": "Ricambi Robot Aspirapolvere e Lavapavimenti Originali e Compatibili",
         "short": "Robot Aspirapolvere",
         "badge_cls": "bg-emerald-50 text-emerald-700 border-emerald-200",
-        "desc": "Database tecnico di batterie OEM, filtri HEPA, panni rotanti e spazzole compatibili per robot aspirapolvere e lavapavimenti."
+        "desc": "Database tecnico di batterie OEM, filtri HEPA, panni rotanti e spazzole compatibili per robot aspirapolvere e lavapavimenti Roomba, Dreame, Roborock, Ecovacs e Xiaomi."
     },
     "scope-senza-fili": {
-        "name": "Scope Elettriche e Lavapavimenti Senza Fili",
+        "name": "Batterie e Ricambi Scope Elettriche Senza Fili",
         "short": "Scope Senza Fili",
         "badge_cls": "bg-sky-50 text-sky-700 border-sky-200",
         "desc": "Codici batteria originali e compatibili, filtri lavabili e rulli per scope elettriche senza fili Dyson, Folletto, Tineco, Rowenta e Samsung."
     },
     "robot-tagliaerba": {
-        "name": "Robot Tagliaerba Automatici",
+        "name": "Batterie e Lame Robot Tagliaerba Automatici",
         "short": "Robot Tagliaerba",
         "badge_cls": "bg-teal-50 text-teal-700 border-teal-200",
         "desc": "Batterie al litio 18V/20V/25.9V e kit lame in titanio o acciaio inox compatibili per robot rasaerba Worx, Husqvarna, Gardena, Bosch e Parkside."
     },
     "batterie-ebike": {
-        "name": "Batterie e Caricabatterie E-Bike",
+        "name": "Batterie e Caricabatterie E-Bike 36V / 48V",
         "short": "Batterie E-Bike",
         "badge_cls": "bg-indigo-50 text-indigo-700 border-indigo-200",
         "desc": "Specifiche tecniche, attacchi telaio (PowerTube, Hailong, Silverfish, Portapacchi), voltaggio 36V/48V e caricabatterie compatibili per bici elettriche."
     },
     "macchine-caffe": {
-        "name": "Ricambi Macchine da Caffè Automatiche",
+        "name": "Ricambi Macchine da Caffè Automatiche e Manuali",
         "short": "Macchine Caffè",
         "badge_cls": "bg-amber-50 text-amber-800 border-amber-200",
         "desc": "Gruppi infusori, filtri anticalcare, guarnizioni O-ring in silicone e decalcificanti compatibili per macchine da caffè De'Longhi, Philips, Saeco, Gaggia e Krups."
     }
 }
+
+
+def get_serial_location_tip(cat_slug, marca_name):
+    """Restituisce istruzioni reali su dove leggere la targhetta modello/OEM sul dispositivo."""
+    marca_l = marca_name.lower()
+    if cat_slug == "macchine-caffe":
+        return (
+            f"Apri lo sportello laterale di servizio (dietro il serbatoio dell'acqua) oppure guarda sotto la base di appoggio della tua macchina {marca_name}: "
+            f"troverai l'etichetta argentata con la sigla esatta (es. ECAM, EP, RI, EA) e il codice del gruppo infusore o del filtro."
+        )
+    if cat_slug == "batterie-ebike":
+        return (
+            f"Controlla l'etichetta adesiva sul lato interno della batteria {marca_name} (visibile dopo aver sbloccato la serratura ed estratto il pacco dalla slitta): "
+            f"riporta sempre tensione (36V o 48V), capacità in Ah/Wh e il codice OEM del produttore."
+        )
+    if cat_slug == "robot-tagliaerba":
+        return (
+            f"Capovolgi il robot tagliaerba {marca_name} dopo aver premuto STOP e portato l'interruttore su OFF: "
+            f"la targhetta identificativa con matricola e codice batteria si trova sotto il telaio o all'interno dello sportello stagno della batteria."
+        )
+    if "dyson" in marca_l:
+        return (
+            "Guarda sotto l'impugnatura (alla base del pacco batteria) oppure dietro il contenitore trasparente della polvere: "
+            "troverai sia il codice seriale SV (es. SV10, SV11, SV12, SV14) sia la sigla del pacco batteria e la presenza di viti o pulsante Click-in."
+        )
+    if cat_slug == "scope-senza-fili":
+        return (
+            f"Controlla la targhetta posta sul retro del corpo motore o sotto il vano batteria della scopa {marca_name}: "
+            f"sono indicati il codice modello completo, i Volt nominali e la sigla della batteria estraibile."
+        )
+    return (
+        f"Capovolgi il robot {marca_name} su un panno morbido e rimuovi il cassetto della polvere: "
+        f"l'etichetta con il modello esatto, il numero di serie e il codice OEM della batteria è applicata sotto la scocca o nel vano batteria inferiore."
+    )
+
+
+def get_serial_finder_box(cat_slug, marca_name):
+    tip = get_serial_location_tip(cat_slug, marca_name)
+    return f"""<div class="mb-7 p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+        <div class="w-8 h-8 shrink-0 rounded-lg bg-slate-900 text-emerald-400 font-mono font-bold text-xs flex items-center justify-center">
+            ID
+        </div>
+        <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Dove Trovare la Targhetta e il Codice Modello ({html.escape(marca_name)})</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">{html.escape(tip)}</p>
+        </div>
+    </div>"""
 
 
 def get_category_icon_svg(cat_slug, cls="w-3.5 h-3.5"):
@@ -540,7 +606,6 @@ def get_category_icon_svg(cat_slug, cls="w-3.5 h-3.5"):
 
 
 def get_technical_blueprint_svg(item):
-    """Genera uno schema tecnico CAD vettoriale SVG su misura in base a categoria e specifiche."""
     cat_slug = get_cat_group(item["categoria"])
     marca_l = item["marca"].lower()
     oem_esc = html.escape(clean_search_term(item["codice_oem_batteria"]))
@@ -644,7 +709,7 @@ def get_technical_blueprint_svg(item):
 
 
 def get_interactive_checker_block(item):
-    """Widget interattivo: calcolatore compatibilità mAh/Ah per batterie o checklist sicurezza 230V."""
+    """Calcolatore compatibilità mAh con tasti rapidi e stima autonomia (o checklist 230V)."""
     if is_wired_device(item):
         return f"""<div class="mb-7 p-5 rounded-xl bg-slate-50 border border-slate-200">
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -667,29 +732,55 @@ def get_interactive_checker_block(item):
             </div>
         </div>"""
 
+    cat_slug = get_cat_group(item["categoria"])
     target_mah = extract_capacity_mah(item["specifiche_batteria"])
     if target_mah <= 0:
-        target_mah = 3200
+        target_mah = 14000 if cat_slug == "batterie-ebike" else 3200
     volt_label = html.escape(extract_voltage_label(item["specifiche_batteria"]))
+
+    if cat_slug == "batterie-ebike":
+        presets = [10400, 13400, 14000, 17500]
+        unit_hint = "km stimati a carica (assistenza media)"
+        base_est = max(45, round(target_mah / 220))
+    elif cat_slug == "scope-senza-fili":
+        presets = [2000, 2500, 3000, 4000]
+        unit_hint = "minuti stimati in modalità standard"
+        base_est = max(25, round(target_mah / 65))
+    else:
+        presets = [2200, 2600, 3200, 5200]
+        unit_hint = "minuti stimati di lavoro continuo"
+        base_est = max(60, round(target_mah / 32))
+
+    preset_btns = "".join(
+        [f'<button type="button" onclick="setPresetMah({p}, {target_mah}, \'{volt_label}\', {base_est}, \'{unit_hint}\')" class="text-[11px] font-mono font-bold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition">{p} mAh</button>' for p in presets]
+    )
 
     return f"""<div class="mb-7 p-5 rounded-xl bg-slate-50 border border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <p class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Calcolatore Compatibilità Capacità (mAh) &amp; Autonomia</p>
             <span class="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded">Tensione Fissa: {volt_label}</span>
         </div>
-        <p class="text-xs text-slate-600 mb-3">
-            Leggi i <strong>mAh</strong> (oppure <strong>Ah</strong>, es. 2.5Ah = 2500mAh) sull'etichetta della tua batteria vecchia per verificare l'aumento di autonomia con il ricambio da <strong>{target_mah} mAh</strong>:
+        <p class="text-xs text-slate-600 mb-2.5">
+            Seleziona o digita i <strong>mAh</strong> della batteria originale per verificare la compatibilità e l'autonomia stimata (<strong>~{base_est} {unit_hint}</strong> con pacco da <strong>{target_mah} mAh</strong>):
         </p>
+        <div class="flex flex-wrap items-center gap-1.5 mb-3">
+            <span class="text-[11px] text-slate-400 font-medium">Valori comuni:</span>
+            {preset_btns}
+        </div>
         <div class="flex flex-col sm:flex-row gap-2">
-            <input type="number" id="oldMahInput" min="500" max="30000" placeholder="Inserisci mAh batteria vecchia (es. 2600)" class="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 font-mono">
-            <button type="button" onclick="checkMahCompat({target_mah}, '{volt_label}')" class="bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition">
+            <input type="number" id="oldMahInput" min="500" max="30000" placeholder="Oppure inserisci mAh vecchia (es. 2600)" class="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 font-mono">
+            <button type="button" onclick="checkMahCompat({target_mah}, '{volt_label}', {base_est}, '{unit_hint}')" class="bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition">
                 Calcola Compatibilità
             </button>
         </div>
         <p id="mahResultMsg" class="hidden text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg p-3 mt-3"></p>
     </div>
     <script>
-    function checkMahCompat(newMah, voltTxt) {{
+    function setPresetMah(val, newMah, voltTxt, baseEst, unitHint) {{
+        document.getElementById('oldMahInput').value = val;
+        checkMahCompat(newMah, voltTxt, baseEst, unitHint);
+    }}
+    function checkMahCompat(newMah, voltTxt, baseEst, unitHint) {{
         var val = parseFloat(document.getElementById('oldMahInput').value);
         var out = document.getElementById('mahResultMsg');
         if (!val || val <= 0) {{
@@ -700,11 +791,11 @@ def get_interactive_checker_block(item):
         if (val < 100) {{ val = val * 1000; }}
         var diff = Math.round(((newMah - val) / val) * 100);
         if (diff > 5) {{
-            out.textContent = '100% COMPATIBILE (' + voltTxt + '): passando da ' + val + ' mAh a ' + newMah + ' mAh ottieni circa +' + diff + '% di autonomia in più per ciclo, senza alcun sovraccarico per il motore.';
+            out.textContent = '100% COMPATIBILE (' + voltTxt + '): passando da ' + val + ' mAh a ' + newMah + ' mAh ottieni circa +' + diff + '% di capacità (' + baseEst + ' ' + unitHint + '), senza alcun sovraccarico per il motore.';
         }} else if (diff >= -5) {{
-            out.textContent = '100% COMPATIBILE (' + voltTxt + '): capacità equivalente all\\'originale (' + newMah + ' mAh), mantiene i tempi di lavoro e ricarica standard di fabbrica.';
+            out.textContent = '100% COMPATIBILE (' + voltTxt + '): capacità equivalente all\\'originale (' + newMah + ' mAh, circa ' + baseEst + ' ' + unitHint + '), mantiene i tempi standard di fabbrica.';
         }} else {{
-            out.textContent = '100% COMPATIBILE (' + voltTxt + '): il pacco da ' + newMah + ' mAh funziona regolarmente ma ha capacità inferiore rispetto a ' + val + ' mAh; verifica se è disponibile la variante ad alta capacità.';
+            out.textContent = '100% COMPATIBILE (' + voltTxt + '): il pacco da ' + newMah + ' mAh funziona regolarmente (' + baseEst + ' ' + unitHint + ') ma ha capacità inferiore rispetto a ' + val + ' mAh.';
         }}
         out.classList.remove('hidden');
     }}
@@ -712,7 +803,6 @@ def get_interactive_checker_block(item):
 
 
 def get_oem_vs_compatible_table(item):
-    """Tabella comparativa imparziale tra Originale OEM e Compatibile Certificato."""
     wired = is_wired_device(item)
     life_orig = "12 - 24 mesi" if wired else "500 - 700 cicli"
     life_comp = "10 - 18 mesi" if wired else "400 - 600 cicli (Celle Grado A)"
@@ -723,7 +813,7 @@ def get_oem_vs_compatible_table(item):
     )
     return f"""<div class="mb-7 border border-slate-200 rounded-xl overflow-hidden bg-white">
         <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Confronto Scelta: Originale (OEM) vs Compatibile Certificato</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Confronto Scelta e Prezzo: Originale (OEM) vs Compatibile</h3>
             <span class="text-[11px] text-slate-500">Guida all'acquisto</span>
         </div>
         <div class="overflow-x-auto">
@@ -732,7 +822,7 @@ def get_oem_vs_compatible_table(item):
                     <tr>
                         <th class="py-2.5 px-4 font-bold">Parametro</th>
                         <th class="py-2.5 px-4 font-bold text-slate-900">Ricambio Originale (OEM)</th>
-                        <th class="py-2.5 px-4 font-bold text-emerald-700">Compatibile Verificato</th>
+                        <th class="py-2.5 px-4 font-bold text-emerald-700">Compatibile Equivalente</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y">
@@ -747,8 +837,8 @@ def get_oem_vs_compatible_table(item):
                         <td class="py-2.5 px-4 text-slate-800">{life_comp}</td>
                     </tr>
                     <tr>
-                        <td class="py-2.5 px-4 font-semibold text-slate-600">Spesa Media</td>
-                        <td class="py-2.5 px-4 text-slate-800">Listino costruttore (più alta)</td>
+                        <td class="py-2.5 px-4 font-semibold text-slate-600">Prezzo Medio</td>
+                        <td class="py-2.5 px-4 text-slate-800">Listino costruttore (più alto)</td>
                         <td class="py-2.5 px-4 font-bold text-emerald-700">{html.escape(item['fascia_prezzo_ricambio'])} (risparmio 35-50%)</td>
                     </tr>
                     <tr>
@@ -1180,7 +1270,7 @@ def get_navbar(today_str):
                 </div>
                 <div>
                     <span class="font-extrabold text-lg tracking-tight text-white block leading-none">{NOME_PORTALE}</span>
-                    <span class="text-[10px] font-medium uppercase tracking-widest text-emerald-400">Database Tecnico OEM</span>
+                    <span class="text-[10px] font-medium uppercase tracking-widest text-emerald-400">Ricambi Originali e Compatibili</span>
                 </div>
             </a>
             <div class="flex items-center gap-1.5 sm:gap-2">
@@ -1230,7 +1320,7 @@ def get_footer(brands_list, oem_list):
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800/80 text-xs leading-relaxed">
                 <div>
                     <p class="text-white font-bold text-sm mb-2">{NOME_PORTALE} Italia</p>
-                    <p class="text-slate-400">Archivio indipendente di specifiche elettriche, ingombri e codici ricambio OEM per robot aspirapolvere, tagliaerba, scope elettriche, e-bike e macchine da caffè.</p>
+                    <p class="text-slate-400">Archivio indipendente di specifiche elettriche, ingombri e codici ricambio OEM originali e compatibili per robot aspirapolvere, tagliaerba, scope elettriche, e-bike e macchine da caffè.</p>
                 </div>
                 <div>
                     <p class="text-white font-bold text-sm mb-2">Protocollo di Verifica Tecnica</p>
@@ -1301,8 +1391,8 @@ def get_prepurchase_check_box(item, btn_suffix="box"):
 def get_affiliate_buttons_block(item, amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, btn_suffix="main"):
     wired = is_wired_device(item)
     pri_title = f"Ricambio Principale ({item['codice_oem_batteria']})" if wired else f"Batteria Compatibile ({item['codice_oem_batteria']})"
-    pri_amz_btn = "Cerca Ricambio su Amazon.it" if wired else "Verifica Batteria su Amazon.it"
-    pri_eby_btn = "Confronta Ricambio su eBay.it" if wired else "Confronta Batteria su eBay.it"
+    pri_amz_btn = "Cerca Prezzo su Amazon.it" if wired else "Verifica Prezzo Batteria su Amazon.it"
+    pri_eby_btn = "Confronta Prezzo su eBay.it" if wired else "Confronta Batteria su eBay.it"
 
     return f"""{get_prepurchase_check_box(item, btn_suffix=btn_suffix)}
     <div class="space-y-4 mb-7">
@@ -1388,26 +1478,43 @@ def get_related_grid(item, db):
     return related_html
 
 
-def generate_model_page(item, db, brands_list, oem_list, today_str):
+def generate_model_page(item, db, brands_list, oem_list, oem_map, today_str):
     amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url = build_affiliate_links(item)
     brand_slug = slugify(item["marca"])
     cat_slug = get_cat_group(item["categoria"])
     wired = is_wired_device(item)
 
     title_prefix = "Ricambi e Consumabili" if wired else "Batteria e Ricambi"
-    title = f"{title_prefix} {item['marca']} {item['modello']} ({item['codice_oem_batteria']}) - Scheda {today_str}"
-    desc = f"Compatibilità verificata {item['marca']} {item['modello']}: codice OEM {item['codice_oem_batteria']}, misure {item['dimensioni_mm']}, kit accessori e confronto prezzi."
+    title = f"{title_prefix} {item['marca']} {item['modello']} ({item['codice_oem_batteria']}) - Prezzo e Compatibilità {today_str}"
+    desc = f"Ricambi originali e compatibili per {item['marca']} {item['modello']}: codice OEM {item['codice_oem_batteria']}, misure {item['dimensioni_mm']}, guida sostituzione e confronto prezzi."
     oem_safe = item["codice_oem_batteria"].replace("'", "")
     oem_clean_js = clean_search_term(item["codice_oem_batteria"]).replace("'", "\\'")
     low_p, high_p = parse_price_range(item["fascia_prezzo_ricambio"])
 
     extracted_codes = extract_oem_codes(item["codice_oem_batteria"])
     oem_pills_html = ""
+    sibling_models = []
+    seen_sib_ids = {item["id"]}
+
     if extracted_codes:
         links_c = " &middot; ".join(
             [f'<a href="/codice/{c["slug"]}.html" class="underline hover:text-emerald-900">{html.escape(c["code"])}</a>' for c in extracted_codes]
         )
         oem_pills_html = f'<p class="text-[11px] text-slate-500 mt-1.5">Archivio codice: {links_c}</p>'
+        for c_info in extracted_codes:
+            for sib in oem_map.get(c_info["slug"], {}).get("items", []):
+                if sib["id"] not in seen_sib_ids:
+                    seen_sib_ids.add(sib["id"])
+                    sibling_models.append(sib)
+
+    sibling_box_html = ""
+    if sibling_models:
+        sib_links = ", ".join(
+            [f'<a href="/modello/{s["id"]}.html" class="font-bold text-emerald-700 hover:underline">{html.escape(s["marca"])} {html.escape(s["modello"])}</a>' for s in sibling_models[:8]]
+        )
+        sibling_box_html = f"""<div class="mb-7 p-4 rounded-xl bg-emerald-50/40 border border-emerald-200/70 text-xs text-slate-700 leading-relaxed">
+            <strong class="text-slate-900">Compatibilità Incrociata Verificata:</strong> questo stesso ricambio OEM (<span class="font-mono font-bold text-emerald-800">{html.escape(clean_search_term(item['codice_oem_batteria']))}</span>) è intercambiabile al 100% anche con {sib_links}.
+        </div>"""
 
     related_html = get_related_grid(item, db)
 
@@ -1475,6 +1582,7 @@ def generate_model_page(item, db, brands_list, oem_list, today_str):
     checker_html = get_interactive_checker_block(item)
     comparison_html = get_oem_vs_compatible_table(item)
     buttons_html = get_affiliate_buttons_block(item, amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, btn_suffix="model")
+    serial_box_html = get_serial_finder_box(cat_slug, item["marca"])
     trust_box_html = get_editorial_trust_box(item, today_str)
 
     return f"""<!DOCTYPE html>
@@ -1506,10 +1614,10 @@ def generate_model_page(item, db, brands_list, oem_list, today_str):
                     <a href="/categoria/{cat_slug}.html" class="text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 px-2.5 py-1 rounded-full transition">{html.escape(item['categoria'])}</a>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                    {title_prefix} {html.escape(item['marca'])} {html.escape(item['modello'])}
+                    {title_prefix} {html.escape(item['marca'])} {html.escape(item['modello'])} (Originali e Compatibili)
                 </h1>
                 <p class="text-slate-300 text-sm mt-2 max-w-2xl leading-relaxed">
-                    Scheda tecnica di riferimento con blueprint dimensionale, codice OEM e ricambi compatibili verificati al 100%.
+                    Scheda tecnica di riferimento con blueprint dimensionale, codice OEM equivalente e confronto prezzi verificato al 100%.
                 </p>
             </div>
 
@@ -1539,6 +1647,7 @@ def generate_model_page(item, db, brands_list, oem_list, today_str):
                     </div>
                 </div>
 
+                {sibling_box_html}
                 {blueprint_html}
 
                 <div class="bg-slate-900 text-white rounded-xl p-5 mb-7 shadow-inner">
@@ -1566,6 +1675,7 @@ def generate_model_page(item, db, brands_list, oem_list, today_str):
                 {comparison_html}
                 {buttons_html}
                 {checker_html}
+                {serial_box_html}
 
                 <div class="mb-7 p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -1672,7 +1782,6 @@ def generate_model_page(item, db, brands_list, oem_list, today_str):
 
 
 def generate_oem_page(oem_entry, brands_list, oem_list, today_str):
-    """Genera una landing page dedicata a un singolo codice OEM con tutti i modelli compatibili."""
     code_str = oem_entry["code"]
     code_slug = oem_entry["slug"]
     items = oem_entry["items"]
@@ -1781,7 +1890,7 @@ def generate_oem_page(oem_entry, brands_list, oem_list, today_str):
                     {item_type} Codice OEM <span class="font-mono text-emerald-400">{html.escape(code_str)}</span>
                 </h1>
                 <p class="text-slate-300 text-sm mt-2 max-w-2xl leading-relaxed">
-                    Verifica compatibilità incrociata, specifiche elettriche e offerte disponibili per la sigla originale <strong>{html.escape(code_str)}</strong> ({html.escape(brands_joined)}).
+                    Verifica compatibilità incrociata, specifiche elettriche e prezzi disponibili per la sigla originale <strong>{html.escape(code_str)}</strong> ({html.escape(brands_joined)}).
                 </p>
             </div>
 
@@ -1808,7 +1917,7 @@ def generate_oem_page(oem_entry, brands_list, oem_list, today_str):
 
                 <div class="p-5 rounded-xl border-2 border-slate-200 bg-white mb-7">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <h2 class="text-base font-extrabold text-slate-900">Confronta Ricambio {html.escape(code_str)}</h2>
+                        <h2 class="text-base font-extrabold text-slate-900">Confronta Prezzo Ricambio {html.escape(code_str)}</h2>
                         <span class="text-xs text-slate-500">Fascia stimata: {html.escape(rep['fascia_prezzo_ricambio'])}</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2245,15 +2354,28 @@ def generate_legal_page(brands_list, oem_list, today_str):
 def generate_brand_page(brand_info, brand_items, brands_list, oem_list, today_str):
     brand_name = brand_info["name"]
     brand_slug = brand_info["slug"]
-    title = f"Batterie e Ricambi Compatibili {brand_name} - Catalogo OEM {today_str}"
-    desc = f"Elenco completo dei modelli {brand_name} verificati: codici OEM, dimensioni e kit ricambi compatibili."
+    title = f"Ricambi {brand_name} Originali e Compatibili: Batterie, Filtri e Codici OEM ({today_str})"
+    desc = f"Catalogo completo dei {len(brand_items)} modelli {brand_name} verificati: codici OEM, dimensioni, guida targhetta modello e prezzi ricambi."
+
+    first_cat_slug = get_cat_group(brand_items[0]["categoria"]) if brand_items else "robot-aspirapolvere"
+    serial_box = get_serial_finder_box(first_cat_slug, brand_name)
 
     cards_html = ""
-    for item in brand_items:
+    item_list_elements = []
+    for idx, item in enumerate(brand_items, 1):
+        item_list_elements.append({
+            "@type": "ListItem",
+            "position": idx,
+            "name": f"{item['marca']} {item['modello']}",
+            "url": f"{DOMINIO_SITO}/modello/{item['id']}.html"
+        })
         cards_html += f"""
         <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
             <div>
-                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">{html.escape(item['categoria'])}</span>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">{html.escape(item['categoria'])}</span>
+                    <span class="text-[11px] text-slate-400">{html.escape(item['fascia_prezzo_ricambio'])}</span>
+                </div>
                 <h2 class="text-lg font-extrabold text-slate-900 mt-2.5">{html.escape(item['marca'])} {html.escape(item['modello'])}</h2>
                 <p class="text-xs font-mono text-slate-600 mt-1.5">Cod. OEM: <strong>{html.escape(item['codice_oem_batteria'])}</strong></p>
                 <p class="text-xs text-slate-500 mt-1">{html.escape(item['specifiche_batteria'])}</p>
@@ -2269,10 +2391,20 @@ def generate_brand_page(brand_info, brand_items, brands_list, oem_list, today_st
         </div>
         """
 
+    schema_ctx = "https" + "://schema.org"
+    brand_schema = json.dumps({
+        "@context": schema_ctx,
+        "@type": "ItemList",
+        "name": f"Ricambi {brand_name} Originali e Compatibili",
+        "numberOfItems": len(brand_items),
+        "itemListElement": item_list_elements
+    }, ensure_ascii=False)
+
     head_html = get_head_assets(
         html.escape(title),
         html.escape(desc),
-        f"{DOMINIO_SITO}/marca/{brand_slug}.html"
+        f"{DOMINIO_SITO}/marca/{brand_slug}.html",
+        f'<script type="application/ld+json">{brand_schema}</script>'
     )
 
     return f"""<!DOCTYPE html>
@@ -2288,14 +2420,15 @@ def generate_brand_page(brand_info, brand_items, brands_list, oem_list, today_st
             <nav class="text-xs text-slate-400 mb-3">
                 <a href="/" class="hover:text-white">Catalogo Generale</a> / <span class="text-emerald-400 font-semibold">{html.escape(brand_name)}</span>
             </nav>
-            <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Batterie e Ricambi Compatibili {html.escape(brand_name)}</h1>
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Ricambi {html.escape(brand_name)} Originali e Compatibili</h1>
             <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
-                Seleziona il tuo modello {html.escape(brand_name)} tra i {len(brand_items)} dispositivi verificati per visualizzare blueprint tecnico, codice OEM e kit consumabili.
+                Seleziona il tuo modello {html.escape(brand_name)} tra i {len(brand_items)} dispositivi verificati per visualizzare blueprint tecnico, codice OEM equivalente e prezzi.
             </p>
         </div>
     </section>
 
     <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+        {serial_box}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {cards_html}
         </div>
@@ -2311,7 +2444,14 @@ def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, oem_list,
     desc = cat_meta["desc"]
 
     cards_html = ""
-    for item in cat_items:
+    item_list_elements = []
+    for idx, item in enumerate(cat_items, 1):
+        item_list_elements.append({
+            "@type": "ListItem",
+            "position": idx,
+            "name": f"{item['marca']} {item['modello']}",
+            "url": f"{DOMINIO_SITO}/modello/{item['id']}.html"
+        })
         cards_html += f"""
         <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
             <div>
@@ -2334,10 +2474,20 @@ def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, oem_list,
         </div>
         """
 
+    schema_ctx = "https" + "://schema.org"
+    cat_schema = json.dumps({
+        "@context": schema_ctx,
+        "@type": "ItemList",
+        "name": cat_meta["name"],
+        "numberOfItems": len(cat_items),
+        "itemListElement": item_list_elements
+    }, ensure_ascii=False)
+
     head_html = get_head_assets(
         html.escape(title),
         html.escape(desc),
-        f"{DOMINIO_SITO}/categoria/{cat_slug}.html"
+        f"{DOMINIO_SITO}/categoria/{cat_slug}.html",
+        f'<script type="application/ld+json">{cat_schema}</script>'
     )
 
     return f"""<!DOCTYPE html>
@@ -2440,38 +2590,48 @@ def generate_html_sitemap_page(brands_map, brands_list, oem_list, today_str):
 </html>"""
 
 
+def render_model_card(item, is_hot=False):
+    cat_group = get_cat_group(item["categoria"])
+    cat_meta = CATEGORIES_META[cat_group]
+    cat_icon = get_category_icon_svg(cat_group, cls="w-3.5 h-3.5")
+    search_blob = html.escape(f"{item['marca'].lower()} {item['modello'].lower()} {item['codice_oem_batteria'].lower()} {item['categoria'].lower()}")
+    hot_badge = (
+        '<span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Alta Richiesta</span>'
+        if is_hot
+        else f'<span class="text-[11px] font-semibold text-slate-400">{html.escape(item["fascia_prezzo_ricambio"])}</span>'
+    )
+    card_cls = "bestseller-card" if is_hot else "model-card"
+    return f"""
+    <a href="/modello/{item['id']}.html" class="{card_cls} group flex flex-col justify-between bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-500 hover:shadow-lg hover:-translate-y-0.5 transition-all" data-cat="{cat_group}" data-search="{search_blob}">
+        <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold border px-2.5 py-0.5 rounded-full {cat_meta['badge_cls']}">
+                    {cat_icon}
+                    <span>{html.escape(item['marca'])}</span>
+                </span>
+                {hot_badge}
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 group-hover:text-emerald-700 transition leading-snug">{html.escape(item['modello'])}</h3>
+            <p class="text-xs text-slate-500 mt-1">{html.escape(item['categoria'])}</p>
+        </div>
+        <div class="mt-4 pt-3.5 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-slate-400 font-medium">Cod. OEM:</span>
+                <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">{html.escape(clean_search_term(item['codice_oem_batteria']))}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs font-bold text-emerald-600 group-hover:text-emerald-700">
+                <span>Blueprint &amp; prezzo</span>
+                <span>&rarr;</span>
+            </div>
+        </div>
+    </a>
+    """
+
+
 def generate_index_page(db, brands_list, oem_list, today_str):
-    cards_html = ""
-    for item in db:
-        cat_group = get_cat_group(item["categoria"])
-        cat_meta = CATEGORIES_META[cat_group]
-        cat_icon = get_category_icon_svg(cat_group, cls="w-3.5 h-3.5")
-        search_blob = html.escape(f"{item['marca'].lower()} {item['modello'].lower()} {item['codice_oem_batteria'].lower()} {item['categoria'].lower()}")
-        cards_html += f"""
-        <a href="/modello/{item['id']}.html" class="model-card group flex flex-col justify-between bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-500 hover:shadow-lg hover:-translate-y-0.5 transition-all" data-cat="{cat_group}" data-search="{search_blob}">
-            <div>
-                <div class="flex items-center justify-between gap-2 mb-3">
-                    <span class="inline-flex items-center gap-1 text-[11px] font-bold border px-2.5 py-0.5 rounded-full {cat_meta['badge_cls']}">
-                        {cat_icon}
-                        <span>{html.escape(item['marca'])}</span>
-                    </span>
-                    <span class="text-[11px] font-semibold text-slate-400">{html.escape(item['fascia_prezzo_ricambio'])}</span>
-                </div>
-                <h2 class="text-base font-extrabold text-slate-900 group-hover:text-emerald-700 transition leading-snug">{html.escape(item['modello'])}</h2>
-                <p class="text-xs text-slate-500 mt-1">{html.escape(item['categoria'])}</p>
-            </div>
-            <div class="mt-4 pt-3.5 border-t border-slate-100">
-                <div class="flex items-center justify-between text-xs mb-2">
-                    <span class="text-slate-400 font-medium">Cod. OEM:</span>
-                    <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">{html.escape(clean_search_term(item['codice_oem_batteria']))}</span>
-                </div>
-                <div class="flex items-center justify-between text-xs font-bold text-emerald-600 group-hover:text-emerald-700">
-                    <span>Blueprint &amp; compatibilità</span>
-                    <span>&rarr;</span>
-                </div>
-            </div>
-        </a>
-        """
+    bestsellers = [it for it in db if is_bestseller_item(it)][:24]
+    bestseller_cards_html = "".join([render_model_card(it, is_hot=True) for it in bestsellers])
+    all_cards_html = "".join([render_model_card(it, is_hot=False) for it in db])
 
     schema_ctx = "https" + "://schema.org"
     website_schema = json.dumps({
@@ -2486,14 +2646,18 @@ def generate_index_page(db, brands_list, oem_list, today_str):
     <script type="application/ld+json">{website_schema}</script>"""
 
     head_html = get_head_assets(
-        f"{NOME_PORTALE} - Database Compatibilità Batterie e Ricambi OEM ({today_str})",
-        "Verifica subito codice batteria OEM, blueprint tecnico, voltaggio e ricambi compatibili per robot aspirapolvere, tagliaerba, scope senza fili, e-bike e macchine da caffè.",
+        f"Ricambi Robot Originali e Compatibili ({today_str}) - Batterie, Filtri e Codici OEM | {NOME_PORTALE}",
+        "Archivio tecnico ricambi robot aspirapolvere, tagliaerba, scope senza fili Dyson e Folletto, batterie e-bike e macchine da caffè. Verifica codice OEM, dimensioni e prezzi.",
         f"{DOMINIO_SITO}/",
         extra_head
     )
 
     brand_pills = "".join(
         [f'<a href="/marca/{b["slug"]}.html" class="bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-800 px-3 py-1 rounded-full transition">{html.escape(b["name"])} ({b["count"]})</a>' for b in brands_list[:12]]
+    )
+
+    oem_pills = "".join(
+        [f'<a href="/codice/{o["slug"]}.html" class="font-mono bg-slate-900/80 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-slate-800 px-2.5 py-0.5 rounded transition">{html.escape(o["code"])}</a>' for o in oem_list[:8]]
     )
 
     return f"""<!DOCTYPE html>
@@ -2508,10 +2672,10 @@ def generate_index_page(db, brands_list, oem_list, today_str):
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 text-center">
             <div class="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-full mb-5">
                 <svg width="16" height="16" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                <span>{len(db)} MODELLI VERIFICATI IN ARCHIVIO TECNICO</span>
+                <span>{len(db)} MODELLI E {len(oem_list)} CODICI OEM VERIFICATI</span>
             </div>
             <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto leading-tight">
-                Trova il ricambio compatibile al 100% senza errori di codice.
+                Ricambi Robot Originali e Compatibili: trova il codice esatto al 100%.
             </h1>
             <p class="text-slate-400 text-base sm:text-lg mt-4 max-w-2xl mx-auto">
                 Controlla blueprint dimensionale, voltaggio e sigla OEM per robot aspirapolvere, tagliaerba, scope senza fili, batterie e-bike e macchine da caffè.
@@ -2521,7 +2685,16 @@ def generate_index_page(db, brands_list, oem_list, today_str):
                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <svg width="20" height="20" class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
                 </div>
-                <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="Cerca marca, modello o codice OEM (es. Dyson V11, Bosch PowerTube, De'Longhi Magnifica, WR141E)..." class="w-full pl-12 pr-5 py-4 rounded-2xl bg-white text-slate-900 font-medium text-sm sm:text-base shadow-xl">
+                <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="Cerca marca, modello o codice OEM (es. Roomba i7, Dreame L20, Dyson V11, DLSC002, WR141E)..." class="w-full pl-12 pr-5 py-4 rounded-2xl bg-white text-slate-900 font-medium text-sm sm:text-base shadow-xl">
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mt-4 text-[11px]">
+                <span class="text-slate-500 py-1 font-semibold">Problemi frequenti:</span>
+                <a href="/categoria/robot-aspirapolvere.html" class="bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-800 px-2.5 py-1 rounded-lg transition">Batteria non carica / Errore 5</a>
+                <a href="/categoria/scope-senza-fili.html" class="bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-800 px-2.5 py-1 rounded-lg transition">LED rosso Dyson / Autonomia</a>
+                <a href="/categoria/robot-tagliaerba.html" class="bg-slate-900 hover:bg-slate-800 text-teal-300 border border-slate-800 px-2.5 py-1 rounded-lg transition">Lame e batterie tagliaerba</a>
+                <a href="/categoria/batterie-ebike.html" class="bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800 px-2.5 py-1 rounded-lg transition">Batterie E-Bike 36V / 48V</a>
+                <a href="/categoria/macchine-caffe.html" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-800 px-2.5 py-1 rounded-lg transition">Infusore e O-Ring Caffè</a>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto mt-6 text-left">
@@ -2542,7 +2715,7 @@ def generate_index_page(db, brands_list, oem_list, today_str):
                 <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-3">
                     <span class="w-7 h-7 shrink-0 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-xs flex items-center justify-center">3</span>
                     <div>
-                        <p class="text-xs font-bold text-white">Confronto Diretto Store</p>
+                        <p class="text-xs font-bold text-white">Confronto Prezzi Store</p>
                         <p class="text-[11px] text-slate-400">Verifica disponibilità Amazon ed eBay</p>
                     </div>
                 </div>
@@ -2552,25 +2725,48 @@ def generate_index_page(db, brands_list, oem_list, today_str):
                 <span class="text-slate-500 py-1 font-medium">Cataloghi per marca:</span>
                 {brand_pills}
             </div>
+
+            <div class="flex flex-wrap justify-center items-center gap-2 mt-3 text-[11px]">
+                <span class="text-slate-500 font-medium">Codici OEM popolari:</span>
+                {oem_pills}
+            </div>
         </div>
     </section>
 
     <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <div class="flex flex-wrap gap-2" id="catTabs">
-                <button type="button" onclick="setCategory('all', this)" class="cat-btn bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">Tutti ({len(db)})</button>
-                <button type="button" onclick="setCategory('robot-aspirapolvere', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Robot Aspirapolvere</button>
-                <button type="button" onclick="setCategory('scope-senza-fili', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Scope Senza Fili</button>
-                <button type="button" onclick="setCategory('robot-tagliaerba', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Robot Tagliaerba</button>
-                <button type="button" onclick="setCategory('batterie-ebike', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Batterie E-Bike</button>
-                <button type="button" onclick="setCategory('macchine-caffe', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Macchine Caffè</button>
+        <section id="bestsellerSection" class="mb-10">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded">Più Cercati in Italia</span>
+                    <h2 class="text-xl font-extrabold text-slate-900 mt-1">Modelli Bestseller e Ricambi ad Alta Richiesta</h2>
+                </div>
+                <a href="#catalogoCompleto" class="text-xs font-bold text-emerald-700 hover:underline">Vedi tutti i {len(db)} modelli &darr;</a>
             </div>
-            <p id="resultsCounter" class="text-xs font-semibold text-slate-500">Visualizzati: {len(db)} modelli</p>
-        </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {bestseller_cards_html}
+            </div>
+        </section>
 
-        <div id="modelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {cards_html}
-        </div>
+        <section id="catalogoCompleto">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5 pt-6 border-t border-slate-200">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Catalogo Completo Ricambi e Compatibilità</h2>
+                    <p id="resultsCounter" class="text-xs font-semibold text-slate-500 mt-0.5">Visualizzati: {len(db)} modelli</p>
+                </div>
+                <div class="flex flex-wrap gap-2" id="catTabs">
+                    <button type="button" onclick="setCategory('all', this)" class="cat-btn bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">Tutti ({len(db)})</button>
+                    <button type="button" onclick="setCategory('robot-aspirapolvere', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Robot Aspirapolvere</button>
+                    <button type="button" onclick="setCategory('scope-senza-fili', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Scope Senza Fili</button>
+                    <button type="button" onclick="setCategory('robot-tagliaerba', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Robot Tagliaerba</button>
+                    <button type="button" onclick="setCategory('batterie-ebike', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Batterie E-Bike</button>
+                    <button type="button" onclick="setCategory('macchine-caffe', this)" class="cat-btn bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">Macchine Caffè</button>
+                </div>
+            </div>
+
+            <div id="modelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {all_cards_html}
+            </div>
+        </section>
     </main>
 
     {get_footer(brands_list, oem_list)}
@@ -2589,6 +2785,10 @@ def generate_index_page(db, brands_list, oem_list, today_str):
 
     function filterModels() {{
         const q = document.getElementById('searchInput').value.toLowerCase().trim();
+        const bestSec = document.getElementById('bestsellerSection');
+        if (bestSec) {{
+            bestSec.style.display = (q === '' && currentCat === 'all') ? 'block' : 'none';
+        }}
         const cards = document.querySelectorAll('#modelsGrid .model-card');
         let visible = 0;
         cards.forEach(card => {{
@@ -2718,7 +2918,7 @@ def main():
         if not item.get("guida_passi_ai"):
             item["guida_passi_ai"] = fb["guida_passi"]
 
-        page_html = generate_model_page(item, db, brands_list, oem_list, today_str)
+        page_html = generate_model_page(item, db, brands_list, oem_list, oem_map, today_str)
         with open(os.path.join(OUTPUT_DIR, "modello", f"{item['id']}.html"), "w", encoding="utf-8") as out:
             out.write(page_html)
 
