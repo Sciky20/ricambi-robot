@@ -8,7 +8,7 @@ from datetime import datetime
 import requests
 
 # ==========================================
-# AUTO-PILOT: MANUTENZIONE, SEO & CRESCITA
+# AUTO-PILOT v4.3: MANUTENZIONE, SEO & CRESCITA
 # ==========================================
 DB_FILE = "database.json"
 BACKUP_FILE = "database.backup.json"
@@ -18,11 +18,30 @@ OUTPUT_DIR = "public"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 CATEGORIES_POOL = [
-    ("Robot Aspirapolvere", "robot aspirapolvere e lavapavimenti con base autosvuotante usciti tra 2023 e 2026 (es. Dreame, Roborock, Ecovacs, Narwal, Eureka, Mova, Xiaomi)"),
-    ("Scopa Senza Fili", "scope elettriche e lavapavimenti senza fili molto vendute in Italia (es. Dyson, Tineco, Dreame, Bissell, Shark, Rowenta, Hoover)"),
-    ("Robot Tagliaerba", "robot tagliaerba automatici con o senza filo perimetrale (es. Worx Landroid, Husqvarna, Gardena, Segway Navimow, Mammotion, Dreame, Stiga, Bosch)"),
-    ("Batterie E-Bike", "batterie per bici elettriche e-bike 36V o 48V molto diffuse in Europa (es. Bosch, Shimano, Yamaha, Bafang, Engwe, Fiido, Nilox, Fantic)"),
-    ("Ricambi Macchine da Caffè", "macchine da caffè automatiche o manuali diffuse in Italia (es. De'Longhi, Philips, Saeco, Gaggia, Krups, Siemens, Melitta)")
+    (
+        "Robot Aspirapolvere",
+        "robot aspirapolvere e lavapavimenti con base autosvuotante usciti tra 2023 e 2026 (es. Dreame, Roborock, Ecovacs, Narwal, Eureka, Mova, Xiaomi, iRobot Roomba)"
+    ),
+    (
+        "Scopa Senza Fili",
+        "scope elettriche e lavapavimenti senza fili molto vendute in Italia (es. Dyson, Tineco, Dreame, Bissell, Shark, Rowenta, Samsung Jet, Hoover)"
+    ),
+    (
+        "Lavavetri e Pulitori a Vapore",
+        "lavavetri elettrici a batteria, lavapavimenti a vapore e smacchiatori portatili molto diffusi in Italia (es. Kärcher WV, Polti Vaporetto, Bissell SpotClean, Ariete, Vileda, Bosch GlassVAC)"
+    ),
+    (
+        "Robot Tagliaerba",
+        "robot tagliaerba automatici con o senza filo perimetrale (es. Worx Landroid, Husqvarna Automower, Gardena Sileno, Segway Navimow, Mammotion, Dreame, Stiga, Bosch Indego)"
+    ),
+    (
+        "Batterie E-Bike",
+        "batterie per bici elettriche e-bike 36V o 48V molto diffuse in Europa (es. Bosch PowerTube/PowerPack, Shimano Steps, Yamaha, Bafang, Engwe, Fiido, Nilox, Fantic, Eleglide)"
+    ),
+    (
+        "Ricambi Macchine da Caffè",
+        "macchine da caffè automatiche o manuali diffuse in Italia (es. De'Longhi Magnifica/Dinamica/Dedica, Philips LatteGo, Saeco, Gaggia, Krups, Siemens, Melitta)"
+    )
 ]
 
 
@@ -37,7 +56,7 @@ def get_seasonal_profile():
         return {
             "stagione": "Primavera / Estate",
             "focus_categoria": "robot-tagliaerba",
-            "banner_seo": "Speciale Manutenzione Stagionale: preparazione robot tagliaerba, batterie e-bike e pulizia approfondita.",
+            "banner_seo": "Speciale Manutenzione Stagionale: preparazione robot tagliaerba, lavavetri, batterie e-bike e pulizia approfondita.",
             "keyword_boost": "manutenzione stagionale primavera estate autonomia massima"
         }
     if month in (7, 8):
@@ -50,7 +69,7 @@ def get_seasonal_profile():
     return {
         "stagione": "Autunno / Inverno",
         "focus_categoria": "robot-aspirapolvere",
-        "banner_seo": "Speciale Casa & Caffè: filtri HEPA, panni rotanti, batterie robot aspirapolvere e kit guarnizioni macchine da caffè.",
+        "banner_seo": "Speciale Casa & Caffè: filtri HEPA, panni rotanti, batterie robot aspirapolvere, lavavetri e guarnizioni macchine da caffè.",
         "keyword_boost": "manutenzione invernale prestazioni pari al nuovo ricambi certificati"
     }
 
@@ -149,18 +168,19 @@ def heal_and_optimize_database(db):
 
 
 def expand_catalog_with_ai(db, candidate_models, target_new=8):
-    """Chiede a Gemini AI nuovi modelli reali non ancora presenti nel database."""
+    """Chiede a Gemini AI nuovi modelli reali con sigle specifiche molto cercate in Italia."""
     if not GEMINI_API_KEY or not candidate_models:
         return db, []
 
     day_idx = datetime.now().timetuple().tm_yday % len(CATEGORIES_POOL)
     cat_name, cat_desc = CATEGORIES_POOL[day_idx]
     existing_for_cat = [f"{x['marca']} {x['modello']}" for x in db if x["categoria"].lower() == cat_name.lower()]
-    existing_sample = ", ".join(existing_for_cat[-45:])
+    existing_sample = ", ".join(existing_for_cat[-50:])
 
     prompt = f"""
     Sei un esperto di ricambi tecnici e manutenzione elettrodomestici in Italia.
     Genera esattamente {target_new} NUOVI modelli reali e molto venduti appartenenti alla categoria "{cat_name}" ({cat_desc}).
+    Privilegia sigle commerciali precise che gli utenti cercano su Google (es. modello esatto o serie con codice sottovariante).
     NON ripetere nessuno di questi modelli già presenti: {existing_sample}.
 
     Restituisci ESCLUSAMENTE un array JSON valido di oggetti con queste chiavi esatte (nessun testo extra o markdown):
@@ -173,7 +193,7 @@ def expand_catalog_with_ai(db, candidate_models, target_new=8):
         "codice_oem_batteria": "Codice OEM reale o sigla ricambio principale",
         "specifiche_batteria": "Voltaggio e mAh/Ah reali (oppure '230V AC - Componente' se a filo)",
         "dimensioni_mm": "Misure reali in mm (es. 135 x 74 x 40 mm)",
-        "consumabili_inclusi": "Lista filtri, panni, spazzole, lame o guarnizioni compatibili",
+        "consumabili_inclusi": "Lista filtri, panni, spazzole, labbri tergivetro, lame o guarnizioni compatibili",
         "fascia_prezzo_ricambio": "Fascia prezzo media in Euro (es. 29€ - 49€)",
         "query_amazon": "ricambi Marca Modello parole chiave pulite",
         "query_ebay": "ricambi Marca Modello"
@@ -230,7 +250,7 @@ def expand_catalog_with_ai(db, candidate_models, target_new=8):
 
 
 def refresh_stale_seo_entries(db, candidate_models, max_refresh=3):
-    """Rigenera periodicamente i testi SEO dei modelli più vecchi per migliorare le parole chiave."""
+    """Rigenera periodicamente i testi SEO dei modelli più vecchi per intercettare ricerche reali."""
     if not GEMINI_API_KEY or not candidate_models:
         return db, 0
 
@@ -242,7 +262,7 @@ def refresh_stale_seo_entries(db, candidate_models, max_refresh=3):
         if item.get("ai_enriched") and not item.get("seo_v2_refreshed"):
             prompt = f"""
             Ottimizza i testi tecnici SEO in italiano per {item['marca']} {item['modello']} ({item['categoria']}, codice OEM {item['codice_oem_batteria']}).
-            Integra naturalmente parole chiave di ricerca reale ({seasonal['keyword_boost']}, prezzo, compatibilità, sostituzione).
+            Integra naturalmente parole chiave di ricerca reale ({seasonal['keyword_boost']}, prezzo, compatibilità, sostituzione, sigle varianti).
             Restituisci SOLO un JSON valido:
             {{
               "nota_tecnica": "Paragrafo tecnico di 65 parole chiaro e autorevole.",
@@ -310,12 +330,17 @@ def run_pre_build():
 
 
 def run_post_build():
-    print("[AutoPilot] Avvio fase POST-BUILD (Controllo Qualità HTML & Link Interni)...")
+    print("[AutoPilot] Avvio fase POST-BUILD (Controllo Qualità HTML, Sitemap Index & Link Interni)...")
     required_files = [
         os.path.join(OUTPUT_DIR, "index.html"),
         os.path.join(OUTPUT_DIR, "sitemap.xml"),
+        os.path.join(OUTPUT_DIR, "sitemap-pagine.xml"),
+        os.path.join(OUTPUT_DIR, "sitemap-codici-oem.xml"),
+        os.path.join(OUTPUT_DIR, "sitemap-modelli.xml"),
+        os.path.join(OUTPUT_DIR, "sitemap-diagnosi-guide.xml"),
         os.path.join(OUTPUT_DIR, "robots.txt"),
         os.path.join(OUTPUT_DIR, "mappa-completa.html"),
+        os.path.join(OUTPUT_DIR, "404.html"),
     ]
     for rf in required_files:
         if not os.path.exists(rf) or os.path.getsize(rf) < 20:
@@ -345,7 +370,7 @@ def run_post_build():
     if broken_links:
         print(f"[AVVISO QA] Rilevati {len(broken_links)} link interni non validi: {broken_links[:5]}")
     else:
-        print(f"[QA OK] Verificate {checked_pages} pagine HTML: 0 link interni rotti.")
+        print(f"[QA OK] Verificate {checked_pages} pagine HTML e 5 Sitemap XML: 0 link interni rotti.")
 
     state = {}
     if os.path.exists(".autopilot_state.json"):
