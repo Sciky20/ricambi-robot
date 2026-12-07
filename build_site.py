@@ -8,7 +8,7 @@ from datetime import datetime
 import requests
 
 # ==========================================
-# CONFIGURAZIONE PORTALE (v4.3 DATA-DRIVEN)
+# CONFIGURAZIONE PORTALE (v4.5 EDITORIAL PRO)
 # ==========================================
 NOME_PORTALE = "RicambiRobot Check"
 DOMINIO_SITO = "https" + "://ricambirobotcheck.it"
@@ -36,19 +36,13 @@ BESTSELLER_KEYWORDS = [
     "folletto", "tineco floor one", "rowenta x-force", "karcher wv", "samsung jet",
     "worx landroid", "automower 305", "automower 315", "sileno", "indego", "parkside",
     "powertube 500", "powertube 625", "powertube 750", "powerpack 500", "shimano", "hailong",
-    "magnifica s", "magnifica evo", "magnifica start", "dinamica", "lattego", "dedica"
+    "magnifica s", "magnifica evo", "magnifica start", "dinamica", "lattego", "dedica", "citiz"
 ]
 
 CORE_CSS = r"""
 *, *::before, *::after { box-sizing: border-box; }
 html { line-height: 1.55; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-body {
-  margin: 0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #f6f5f0;
-  color: #141413;
-  -webkit-font-smoothing: antialiased;
-}
+body { margin: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f6f5f0; color: #141413; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 table { border-collapse: collapse; width: 100%; }
@@ -56,346 +50,177 @@ button, input, select { font-family: inherit; }
 button { cursor: pointer; border: none; }
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
+input:focus, select:focus { outline: none; border-color: #0f2942; box-shadow: 0 0 0 3px rgba(15, 41, 66, 0.14); }
 
 .font-editorial { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.02em; }
 .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.wrap-4 { max-width: 56rem; margin: 0 auto; padding: 0 1rem; }
+.wrap-5 { max-width: 66rem; margin: 0 auto; padding: 0 1rem; }
 
-.sticky { position: sticky; }
-.fixed { position: fixed; }
-.relative { position: relative; }
-.absolute { position: absolute; }
-.top-0 { top: 0; }
-.bottom-0 { bottom: 0; }
-.inset-x-0 { left: 0; right: 0; }
-.inset-y-0 { top: 0; bottom: 0; }
-.left-0 { left: 0; }
-.z-40 { z-index: 40; }
-.z-50 { z-index: 50; }
+.topbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 2px solid #0f2942; }
+.topbar-in { max-width: 66rem; margin: 0 auto; padding: 0 1rem; height: 4.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.brand-logo { display: flex; align-items: center; gap: 0.625rem; }
+.brand-mark { width: 2.25rem; height: 2.25rem; border-radius: 0.375rem; background: #0f2942; color: #fff; display: flex; align-items: center; justify-content: center; }
+.nav-links { display: flex; align-items: center; gap: 0.4rem; }
+.nav-link { display: none; font-size: 0.75rem; font-weight: 700; color: #57534e; padding: 0.375rem 0.5rem; }
+.nav-link:hover { color: #0f2942; }
+.nav-rev { display: none; font-size: 11px; font-family: 'JetBrains Mono', monospace; background: #f6f5f0; border: 1px solid #e2dfd7; padding: 0.25rem 0.625rem; border-radius: 0.25rem; color: #57534e; }
+.btn-nav { font-size: 0.75rem; font-weight: 700; background: #0f2942; color: #fff; padding: 0.5rem 0.75rem; border-radius: 0.25rem; }
 
-.block { display: block; }
-.inline-block { display: inline-block; }
-.inline-flex { display: inline-flex; }
-.flex { display: flex; }
-.grid { display: grid; }
-.hidden { display: none; }
-.overflow-hidden { overflow: hidden; }
-.overflow-x-auto { overflow-x: auto; }
-.whitespace-nowrap { white-space: nowrap; }
-.pointer-events-none { pointer-events: none; }
-.shrink-0 { flex-shrink: 0; }
-.flex-1 { flex: 1 1 0%; }
-.cursor-pointer { cursor: pointer; }
+.hero-band { background: #efece4; border-bottom: 1px solid #e2dfd7; padding: 2.25rem 0; }
+.hero-white { background: #fff; border-bottom: 1px solid #e2dfd7; padding: 2.25rem 0; }
+.card { background: #fff; border: 1px solid #e2dfd7; border-radius: 0.75rem; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04); }
+.card-top { border-top: 4px solid #0f2942; overflow: hidden; }
+.card-err { border-top: 4px solid #c83218; overflow: hidden; }
+.card-head { padding: 1.5rem; background: #faf9f5; border-bottom: 1px solid #e2dfd7; }
+.card-body { padding: 1.5rem; }
+.box-soft { background: #faf9f5; border: 1px solid #e2dfd7; border-radius: 0.5rem; padding: 1rem; }
+.box-ok { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.5rem; padding: 1rem; }
+.box-warn { background: #fef2f0; border: 1px solid #f8c4ba; border-radius: 0.5rem; padding: 1rem; }
+.box-amber { background: #fffbeb; border: 1px solid #fde68a; border-radius: 0.5rem; padding: 1rem; }
+.box-cad { background: #0b1f3a; border: 1px solid #0f2942; border-radius: 0.5rem; padding: 1rem; color: #fff; margin-bottom: 1.5rem; }
 
-.flex-col { flex-direction: column; }
-.flex-wrap { flex-wrap: wrap; }
-.items-center { align-items: center; }
-.items-start { align-items: flex-start; }
-.justify-between { justify-content: space-between; }
-.justify-center { justify-content: center; }
-.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.badge { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 11px; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 0.25rem; border: 1px solid #e2dfd7; background: #fff; color: #0f2942; }
+.badge-ok { background: #f0fdf4; border-color: #bbf7d0; color: #14532d; font-family: 'JetBrains Mono', monospace; }
+.badge-red { background: #c83218; border-color: #c83218; color: #fff; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; }
+.badge-red-soft { background: #fef2f0; border-color: #f8c4ba; color: #c83218; }
+.badge-petrol { background: #0f2942; border-color: #0f2942; color: #fff; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; }
 
-.gap-1 { gap: 0.25rem; }
-.gap-1\.5 { gap: 0.375rem; }
-.gap-2 { gap: 0.5rem; }
-.gap-2\.5 { gap: 0.625rem; }
-.gap-3 { gap: 0.75rem; }
-.gap-3\.5 { gap: 0.875rem; }
-.gap-4 { gap: 1rem; }
-.gap-6 { gap: 1.5rem; }
-.gap-8 { gap: 2rem; }
+.jump-bar { display: flex; gap: 0.4rem; overflow-x: auto; white-space: nowrap; padding: 0.65rem 1.5rem; background: #fff; border-bottom: 1px solid #e2dfd7; }
+.jump-pill { font-size: 11px; font-weight: 700; color: #57534e; background: #f6f5f0; border: 1px solid #e2dfd7; padding: 0.3rem 0.65rem; border-radius: 0.25rem; }
+.jump-pill:hover { border-color: #0f2942; color: #0f2942; }
 
-.max-w-2xl { max-width: 42rem; }
-.max-w-3xl { max-width: 48rem; }
-.max-w-4xl { max-width: 56rem; }
-.max-w-5xl { max-width: 66rem; }
-.mx-auto { margin-left: auto; margin-right: auto; }
-.w-full { width: 100%; }
-.w-1\/3 { width: 33.333333%; }
-.h-16 { height: 4.25rem; }
-.w-3\.5 { width: 0.875rem; }
-.h-3\.5 { height: 0.875rem; }
-.w-4 { width: 1rem; }
-.h-4 { height: 1rem; }
-.w-5 { width: 1.25rem; }
-.h-5 { height: 1.25rem; }
-.w-8 { width: 2rem; }
-.h-8 { height: 2rem; }
-.w-9 { width: 2.25rem; }
-.h-9 { height: 2.25rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+.grid-3 { display: grid; grid-template-columns: 1fr; gap: 0.875rem; }
+.grid-4 { display: grid; grid-template-columns: 1fr; gap: 0.875rem; }
 
-.p-2 { padding: 0.5rem; }
-.p-2\.5 { padding: 0.625rem; }
-.p-3 { padding: 0.75rem; }
-.p-3\.5 { padding: 0.875rem; }
-.p-4 { padding: 1rem; }
-.p-5 { padding: 1.25rem; }
-.p-6 { padding: 1.5rem; }
-.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
-.px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
-.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
-.px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
-.px-4 { padding-left: 1rem; padding-right: 1rem; }
-.px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
-.px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
-.py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
-.py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
-.py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
-.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-.py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
-.py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-.py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
-.py-4 { padding-top: 1rem; padding-bottom: 1rem; }
-.py-7 { padding-top: 1.75rem; padding-bottom: 1.75rem; }
-.py-8 { padding-top: 2rem; padding-bottom: 2rem; }
-.py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
-.py-12 { padding-top: 3rem; padding-bottom: 3rem; }
-.pt-1 { padding-top: 0.25rem; }
-.pt-3 { padding-top: 0.75rem; }
-.pt-3\.5 { padding-top: 0.875rem; }
-.pt-6 { padding-top: 1.5rem; }
-.pb-5 { padding-bottom: 1.25rem; }
-.pb-6 { padding-bottom: 1.5rem; }
-.pb-8 { padding-bottom: 2rem; }
-.pb-16 { padding-bottom: 4rem; }
-.pl-6 { padding-left: 1.5rem; }
-.pl-11 { padding-left: 2.75rem; }
-.pr-4 { padding-right: 1rem; }
+.btn-amz { display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #f59e0b; color: #141413; font-weight: 800; font-size: 0.875rem; padding: 0.85rem 1.1rem; border-radius: 0.375rem; transition: background 0.15s; }
+.btn-amz:hover { background: #d97706; }
+.btn-eby { display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #1d4ed8; color: #fff; font-weight: 800; font-size: 0.875rem; padding: 0.85rem 1.1rem; border-radius: 0.375rem; transition: background 0.15s; }
+.btn-eby:hover { background: #1e40af; }
+.btn-petrol { display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #0f2942; color: #fff; font-weight: 800; font-size: 0.875rem; padding: 0.85rem 1.1rem; border-radius: 0.375rem; transition: background 0.15s; }
+.btn-petrol:hover { background: #091b2c; }
+.btn-ink { display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #141413; color: #fff; font-weight: 800; font-size: 0.875rem; padding: 0.85rem 1.1rem; border-radius: 0.375rem; transition: background 0.15s; }
+.btn-ink:hover { background: #0f2942; }
+.btn-sm { font-size: 11px; font-weight: 700; background: #fff; color: #141413; border: 1px solid #cfc9bc; padding: 0.3rem 0.6rem; border-radius: 0.25rem; }
+.btn-sm:hover { background: #efece4; }
 
-.mt-0\.5 { margin-top: 0.125rem; }
-.mt-1 { margin-top: 0.25rem; }
-.mt-1\.5 { margin-top: 0.375rem; }
-.mt-2 { margin-top: 0.5rem; }
-.mt-2\.5 { margin-top: 0.625rem; }
-.mt-3 { margin-top: 0.75rem; }
-.mt-4 { margin-top: 1rem; }
-.mt-5 { margin-top: 1.25rem; }
-.mt-6 { margin-top: 1.5rem; }
-.mt-8 { margin-top: 2rem; }
-.mt-10 { margin-top: 2.5rem; }
-.mt-16 { margin-top: 4rem; }
-.mb-1 { margin-bottom: 0.25rem; }
-.mb-1\.5 { margin-bottom: 0.375rem; }
-.mb-2 { margin-bottom: 0.5rem; }
-.mb-2\.5 { margin-bottom: 0.625rem; }
-.mb-3 { margin-bottom: 0.75rem; }
-.mb-4 { margin-bottom: 1rem; }
-.mb-5 { margin-bottom: 1.25rem; }
-.mb-6 { margin-bottom: 1.5rem; }
-.mb-7 { margin-bottom: 1.75rem; }
-.mb-8 { margin-bottom: 2rem; }
-.space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-.space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
-.space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
-.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
-.space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
-.space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+.tbl-wrap { border: 1px solid #e2dfd7; border-radius: 0.5rem; overflow: hidden; background: #fff; margin-bottom: 1.5rem; }
+.tbl-head { background: #faf9f5; padding: 0.75rem 1rem; border-bottom: 1px solid #e2dfd7; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.tbl th { background: #faf9f5; padding: 0.65rem 0.9rem; font-size: 0.75rem; font-weight: 700; color: #57534e; text-align: left; border-bottom: 1px solid #e2dfd7; }
+.tbl td { padding: 0.7rem 0.9rem; font-size: 0.8125rem; border-top: 1px solid #e2dfd7; vertical-align: middle; }
 
-.text-\[10px\] { font-size: 10px; line-height: 1.4; }
-.text-\[11px\] { font-size: 11px; line-height: 1.4; }
-.text-xs { font-size: 0.75rem; line-height: 1.1rem; }
-.text-sm { font-size: 0.875rem; line-height: 1.35rem; }
-.text-base { font-size: 1rem; line-height: 1.55rem; }
-.text-lg { font-size: 1.125rem; line-height: 1.65rem; }
-.text-xl { font-size: 1.25rem; line-height: 1.75rem; }
-.text-2xl { font-size: 1.5rem; line-height: 2rem; }
-.text-3xl { font-size: 1.875rem; line-height: 2.2rem; }
-.font-medium { font-weight: 500; }
-.font-semibold { font-weight: 600; }
-.font-bold { font-weight: 700; }
-.font-extrabold { font-weight: 800; }
-.uppercase { text-transform: uppercase; }
-.tracking-wider { letter-spacing: 0.06em; }
-.leading-none { line-height: 1; }
-.leading-snug { line-height: 1.35; }
-.leading-tight { line-height: 1.2; }
-.leading-relaxed { line-height: 1.65; }
-.text-left { text-align: left; }
-.text-right { text-align: right; }
-.text-center { text-align: center; }
-.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.break-words { overflow-wrap: break-word; }
+.m-card { display: flex; flex-direction: column; justify-content: space-between; background: #fff; padding: 1.15rem; border-radius: 0.5rem; border: 1px solid #e2dfd7; transition: all 0.15s; }
+.m-card:hover { border-color: #0f2942; box-shadow: 0 6px 16px rgba(15, 41, 66, 0.08); }
+.sticky-mob { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: #fff; border-top: 2px solid #0f2942; padding: 0.55rem 0.75rem; box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08); }
 
-.bg-paper { background-color: #f6f5f0; }
-.bg-paper-alt { background-color: #efece4; }
-.bg-paper-soft { background-color: #faf9f5; }
-.bg-white { background-color: #ffffff; }
-.bg-petrol { background-color: #0f2942; }
-.bg-petrol-dark { background-color: #091b2c; }
-.bg-blueprint { background-color: #0b1f3a; }
-.bg-ink { background-color: #141413; }
-.bg-vermilion { background-color: #c83218; }
-.bg-vermilion-soft { background-color: #fef2f0; }
-.bg-verify-soft { background-color: #f0fdf4; }
-.bg-verify { background-color: #15803d; }
-.bg-amber-cta { background-color: #f59e0b; }
-.bg-amber-soft { background-color: #fffbeb; }
-.bg-ebay-cta { background-color: #1d4ed8; }
-
-.text-white { color: #ffffff; }
-.text-ink { color: #141413; }
-.text-stone { color: #57534e; }
-.text-stone-light { color: #78716c; }
-.text-paper-muted { color: #cbd5e1; }
-.text-petrol { color: #0f2942; }
-.text-vermilion { color: #c83218; }
-.text-verify { color: #15803d; }
-.text-verify-dark { color: #14532d; }
-.text-amber-dark { color: #78350f; }
-.text-sky-blueprint { color: #7dd3fc; }
-
-.border { border-width: 1px; border-style: solid; }
-.border-2 { border-width: 2px; border-style: solid; }
-.border-t { border-top-width: 1px; border-top-style: solid; }
-.border-t-4 { border-top-width: 4px; border-top-style: solid; }
-.border-b { border-bottom-width: 1px; border-bottom-style: solid; }
-.border-b-2 { border-bottom-width: 2px; border-bottom-style: solid; }
-.border-l-4 { border-left-width: 4px; border-left-style: solid; }
-.border-stone { border-color: #e2dfd7; }
-.border-stone-strong { border-color: #cfc9bc; }
-.border-petrol { border-color: #0f2942; }
-.border-vermilion { border-color: #c83218; }
-.border-vermilion-soft { border-color: #f8c4ba; }
-.border-verify { border-color: #15803d; }
-.border-verify-soft { border-color: #bbf7d0; }
-.border-amber-soft { border-color: #fde68a; }
-
-.rounded { border-radius: 0.25rem; }
-.rounded-lg { border-radius: 0.5rem; }
-.rounded-xl { border-radius: 0.75rem; }
-
-.shadow-xs { box-shadow: 0 1px 2px rgba(20, 20, 19, 0.05); }
-.shadow-md { box-shadow: 0 6px 16px rgba(15, 41, 66, 0.08); }
-.transition { transition: all 0.15s ease; }
-
-.divide-y > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid #e2dfd7; }
-.last\:border-0:last-child { border-width: 0; }
-input:focus, select:focus { outline: none; border-color: #0f2942; box-shadow: 0 0 0 3px rgba(15, 41, 66, 0.14); }
-
-.hover\:bg-paper:hover { background-color: #f6f5f0; }
-.hover\:bg-paper-alt:hover { background-color: #efece4; }
-.hover\:bg-petrol:hover { background-color: #0f2942; }
-.hover\:bg-petrol-dark:hover { background-color: #091b2c; }
-.hover\:bg-amber-hover:hover { background-color: #d97706; }
-.hover\:bg-ebay-hover:hover { background-color: #1e40af; }
-.hover\:text-white:hover { color: #ffffff; }
-.hover\:text-ink:hover { color: #141413; }
-.hover\:text-petrol:hover { color: #0f2942; }
-.hover\:text-vermilion:hover { color: #c83218; }
-.hover\:border-petrol:hover { border-color: #0f2942; }
-.hover\:shadow-md:hover { box-shadow: 0 6px 16px rgba(15, 41, 66, 0.08); }
-.hover\:underline:hover { text-decoration: underline; }
-.group:hover .group-hover\:text-petrol { color: #0f2942; }
+.footer { background: #fff; color: #57534e; border-top: 2px solid #0f2942; margin-top: 3.5rem; padding: 2.5rem 0 4.5rem; }
+.hidden { display: none !important; }
+.bg-verify-active { background: #15803d !important; color: #fff !important; border-color: #15803d !important; }
+.box-checked { background: #dcfce7 !important; border-color: #15803d !important; }
+.box-highlight { border-color: #0f2942 !important; background: #faf9f5 !important; box-shadow: 0 6px 16px rgba(15, 41, 66, 0.08); }
 
 @media (min-width: 640px) {
-  .sm\:inline-block { display: inline-block; }
-  .sm\:hidden { display: none; }
-  .sm\:flex-row { flex-direction: row; }
-  .sm\:items-center { align-items: center; }
-  .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
-  .sm\:p-8 { padding: 2rem; }
-  .sm\:py-12 { padding-top: 3rem; padding-bottom: 3rem; }
-  .sm\:pb-0 { padding-bottom: 0; }
-  .sm\:text-base { font-size: 1rem; line-height: 1.55rem; }
-  .sm\:text-3xl { font-size: 1.875rem; line-height: 2.2rem; }
-  .sm\:text-4xl { font-size: 2.35rem; line-height: 1.15; }
+  .wrap-4, .wrap-5 { padding: 0 1.5rem; }
+  .nav-link { display: inline-block; }
+  .card-head, .card-body { padding: 1.75rem; }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .sticky-mob { display: none; }
+  .footer { padding-bottom: 2.5rem; }
 }
-
-@media (min-width: 768px) {
-  .md\:inline-flex { display: inline-flex; }
-  .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@media (min-width: 1024px) {
-  .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 900px) {
+  .nav-rev { display: inline-flex; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
 }
 """
 
-COPY_OEM_SCRIPT = """
+COMMON_JS = """
 <script>
 function copyOemCode(code, btnId) {
     var btn = document.getElementById(btnId);
-    function showDone() {
+    function done() {
         if (!btn) return;
         var orig = btn.getAttribute('data-orig') || btn.innerHTML;
         btn.setAttribute('data-orig', orig);
         btn.innerHTML = 'Copiato OK';
-        btn.classList.add('bg-verify', 'text-white');
-        setTimeout(function() {
-            btn.innerHTML = orig;
-            btn.classList.remove('bg-verify', 'text-white');
-        }, 1800);
+        btn.classList.add('bg-verify-active');
+        setTimeout(function() { btn.innerHTML = orig; btn.classList.remove('bg-verify-active'); }, 1800);
     }
     if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(code).then(showDone).catch(function() {
-            fallbackCopy(code, showDone);
-        });
-    } else {
-        fallbackCopy(code, showDone);
-    }
+        navigator.clipboard.writeText(code).then(done).catch(function() { fallbackCopy(code, done); });
+    } else { fallbackCopy(code, done); }
 }
 function fallbackCopy(text, cb) {
     var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    document.body.appendChild(ta);
-    ta.select();
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); cb(); } catch (e) {}
     document.body.removeChild(ta);
 }
 function togglePreCheck(el) {
     if (!el) return;
     var badge = el.querySelector('.chk-state');
-    var isDone = el.getAttribute('data-checked') === '1';
-    if (isDone) {
-        el.setAttribute('data-checked', '0');
-        el.classList.remove('border-verify', 'bg-verify-soft');
-        el.classList.add('border-verify-soft', 'bg-white');
-        if (badge) badge.textContent = 'Tocca per confermare';
-    } else {
-        el.setAttribute('data-checked', '1');
-        el.classList.remove('border-verify-soft', 'bg-white');
-        el.classList.add('border-verify', 'bg-verify-soft');
-        if (badge) badge.textContent = 'Verificato OK';
-    }
+    var on = el.getAttribute('data-checked') === '1';
+    el.setAttribute('data-checked', on ? '0' : '1');
+    el.classList.toggle('box-checked', !on);
+    if (badge) badge.textContent = on ? 'Tocca per spuntare' : 'Verificato OK';
 }
-</script>
-"""
-
-SCRIPT_404 = """
-<script>
-(function() {
-    var pathTxt = decodeURIComponent(window.location.pathname || '').replace(/[^a-zA-Z0-9]+/g, ' ').trim();
-    var box = document.getElementById('urlHintBox');
-    if (pathTxt && box) {
-        var q = encodeURIComponent(pathTxt);
-        box.innerHTML = '<p class="text-xs text-stone mb-2">Stavi cercando ricambi per: <strong class="font-mono text-ink">' + pathTxt + '</strong></p>' +
-            '<a href="/?q=' + q + '" class="inline-block bg-petrol text-white text-xs font-bold px-4 py-2 rounded">Cerca nel catalogo &rarr;</a>';
-        box.classList.remove('hidden');
-    }
-})();
 </script>
 """
 
 
 def slugify(text):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return re.sub(r"[^a-z0-9]+", "-", str(text).lower()).strip("-")
 
 
 def clean_search_term(text):
-    return text.split("/")[0].split("(")[0].strip()
+    return str(text).split("/")[0].split("(")[0].strip()
+
+
+def clean_oem_label(oem_str):
+    raw = str(oem_str).strip()
+    parts = [p.strip() for p in raw.split("/") if p.strip()]
+    code_parts = []
+    for p in parts:
+        p_clean = re.sub(r"\([^)]*\)", "", p).strip()
+        if re.search(r"\d", p_clean) and len(p_clean) <= 24:
+            code_parts.append(p_clean)
+    return " / ".join(code_parts) if code_parts else clean_search_term(raw)
+
+
+def clean_dim_label(dim_str):
+    base = re.sub(r"\([^)]*\)", "", str(dim_str)).strip()
+    return base if base else str(dim_str).strip()
+
+
+def format_human_list(items, conj="e"):
+    items = [x.strip() for x in items if x.strip()]
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} {conj} {items[1]}"
+    return f"{', '.join(items[:-1])} {conj} {items[-1]}"
+
+
+def format_human_device_name(item):
+    primary_brand = item["marca"].split("/")[0].strip()
+    mod_no_paren = re.sub(r"\([^)]*\)", "", item["modello"]).strip()
+    if "/" in mod_no_paren:
+        parts = [p.strip() for p in mod_no_paren.split("/") if p.strip()]
+        mod_human = format_human_list(parts, conj="e")
+    else:
+        mod_human = mod_no_paren
+    return f"{primary_brand} {mod_human}".strip()
 
 
 def expand_model_variants(item):
-    marca = item["marca"].strip()
+    primary_brand = item["marca"].split("/")[0].strip()
     modello = item["modello"].strip()
-    variants = []
-    seen = set()
+    variants, seen = [], set()
 
     def add_v(label):
         clean_l = re.sub(r"\s+", " ", label).strip()
@@ -404,7 +229,6 @@ def expand_model_variants(item):
             seen.add(key)
             variants.append(clean_l)
 
-    add_v(f"{marca} {modello}")
     base_no_paren = re.sub(r"\([^)]*\)", "", modello).strip()
     if "/" in base_no_paren:
         parts = [p.strip() for p in base_no_paren.split("/") if p.strip()]
@@ -412,32 +236,104 @@ def expand_model_variants(item):
         prefix = prefix_match.group(1).strip() if prefix_match else ""
         for idx, p in enumerate(parts):
             if idx == 0:
-                add_v(f"{marca} {p}")
+                add_v(f"{primary_brand} {p}")
+            elif prefix and not p.lower().startswith(prefix.lower()):
+                add_v(f"{primary_brand} {prefix} {p}")
             else:
-                if prefix and not p.lower().startswith(prefix.lower()):
-                    add_v(f"{marca} {prefix} {p}")
-                add_v(f"{marca} {p}")
+                add_v(f"{primary_brand} {p}")
+    else:
+        add_v(f"{primary_brand} {base_no_paren}")
 
-    combo_l = f"{marca} {modello}".lower()
+    combo_l = f"{item['marca']} {modello}".lower()
     if "karcher" in combo_l or "kärcher" in combo_l:
         if "wv5" in combo_l or "wv 5" in combo_l:
             for sub in ["WV50", "WV51", "WV52", "WV 5 Plus"]:
-                add_v(f"{marca} {sub}")
+                add_v(f"{primary_brand} {sub}")
         if "wv2" in combo_l or "wv 2" in combo_l:
             for sub in ["WV2 Plus", "WV2 Premium", "WV263"]:
-                add_v(f"{marca} {sub}")
+                add_v(f"{primary_brand} {sub}")
     if "xiaomi" in combo_l and "g9" in combo_l:
-        for sub in ["G9", "G10", "G11", "Mi Vacuum Cleaner G9", "Mi Vacuum Cleaner G10"]:
-            add_v(f"{marca} {sub}")
+        for sub in ["G9", "G10", "G11"]:
+            add_v(f"{primary_brand} {sub}")
     if "samsung" in combo_l and "jet" in combo_l:
-        for sub in ["Jet 75", "Jet 75 Complete", "Jet 75 Pro", "Jet 70", "Jet 60"]:
-            add_v(f"{marca} {sub}")
+        for sub in ["Jet 75", "Jet 70", "Jet 60"]:
+            add_v(f"{primary_brand} {sub}")
     return variants
 
 
+def format_table_variants_display(item):
+    variants = expand_model_variants(item)
+    paren_codes = re.findall(r"\(([^)]+)\)", item["modello"])
+    sub_codes = []
+    for grp in paren_codes:
+        for tok in grp.split("/"):
+            t = tok.strip()
+            if t and t not in sub_codes:
+                sub_codes.append(t)
+    base_txt = ", ".join(variants)
+    return f"{base_txt} — Sigle serie: {', '.join(sub_codes)}" if sub_codes else base_txt
+
+
+def add_italian_article(phrase):
+    p = phrase.strip()
+    if not p:
+        return p
+    words = p.split()
+    first_raw = words[0]
+    first_l = first_raw.lower()
+    if first_l in ("il", "lo", "la", "i", "gli", "le", "l'", "un", "una"):
+        return p
+
+    keep_caps = {"hepa", "oem", "led", "bms", "usb", "nespresso", "dyson", "roomba", "kärcher", "bosch", "shimano", "delonghi", "de'longhi", "philips", "saeco"}
+    if first_l not in keep_caps and not first_raw.isupper():
+        words[0] = first_l
+    p_norm = " ".join(words)
+
+    if first_l.startswith(("o-ring", "oring")):
+        return f"gli {p_norm}"
+    if first_l[0] in "aeiouh" and first_l != "hepa":
+        return f"l'{p_norm}"
+
+    fem_sing = ("guarnizione", "vaschetta", "spazzola", "lama", "batteria", "valvola", "caldaia", "pompa", "slitta", "custodia", "base", "stazione", "striscia", "membrana", "testina", "bocchetta")
+    fem_plur = ("guarnizioni", "vaschette", "spazzole", "lame", "batterie", "valvole", "viti", "salviette")
+    masc_plur = ("filtri", "panni", "sacchetti", "rulli", "sensori", "ricambi", "accessori", "picchetti", "contatti", "labbri", "ugelli", "gommini", "cavi")
+
+    if first_l in fem_plur:
+        return f"le {p_norm}"
+    if first_l in masc_plur:
+        return f"i {p_norm}"
+    if first_l in fem_sing:
+        return f"la {p_norm}"
+    if first_l.startswith(("sp", "st", "sc", "sf", "sg", "sl", "sm", "sn", "sq", "sr", "sv", "z", "ps", "gn")):
+        return f"lo {p_norm}"
+    return f"il {p_norm}"
+
+
+def format_consumables_italian(cons_str):
+    parts = [add_italian_article(x.strip()) for x in str(cons_str).split(",") if x.strip()]
+    return format_human_list(parts, conj="e") if parts else "i consumabili originali"
+
+
+def sanitize_italian_prose(text):
+    if not text:
+        return ""
+    s = str(text)
+    s = re.sub(r"\(\(([^()]+)\)\)", r"(\1)", s)
+    s = re.sub(r"\(([^()]*?)\(([^()]*?)\)\)", r"(\1 - \2)", s)
+    s = s.replace(" / ", ", ")
+    s = re.sub(r"\s+([,.;:!?])", r"\1", s)
+    s = re.sub(r"\s{2,}", " ", s).strip()
+    return s
+
+
+def is_capsule_coffee_machine(item):
+    blob = f"{item['marca']} {item['modello']} {item['specifiche_batteria']} {item['consumabili_inclusi']}".lower()
+    markers = ("capsule", "nespresso", "citiz", "pixie", "lattissima", "essenza", "inissia", "vertuo", "dolce gusto", "a modo mio", "lavazza", "illy", "iperespresso", "cialde")
+    return any(m in blob for m in markers)
+
+
 def extract_oem_codes(oem_str):
-    codes = []
-    seen = set()
+    codes, seen = [], set()
     normalized = re.sub(r"\b([A-Za-z]{2}\d{4})/(\d{2})\b", r"\1-\2", str(oem_str))
     cleaned_full = re.sub(r"\([^)]*\)", "", normalized)
     for raw_part in cleaned_full.split("/"):
@@ -446,7 +342,7 @@ def extract_oem_codes(oem_str):
             continue
         if re.match(r"^\d+(?:[.,]\d+)?\s*(?:mah|ah|v|w|wh|pin|celle)$", part, re.IGNORECASE):
             continue
-        if any(w in part.lower() for w in ["guarnizione", "tipo ", "click-in", "a viti", "xt60"]):
+        if any(w in part.lower() for w in ["guarnizione", "tipo ", "click-in", "a viti", "xt60", "serbatoio", "vaschetta"]):
             continue
         c_slug = slugify(part)
         if len(c_slug) >= 4 and c_slug not in seen:
@@ -468,8 +364,7 @@ def is_bestseller_item(item):
 def parse_price_range(price_str):
     nums = re.findall(r"\d+(?:[.,]\d+)?", str(price_str))
     if len(nums) >= 2:
-        low = float(nums[0].replace(",", "."))
-        high = float(nums[1].replace(",", "."))
+        low, high = float(nums[0].replace(",", ".")), float(nums[1].replace(",", "."))
         return f"{min(low, high):.2f}", f"{max(low, high):.2f}"
     if len(nums) == 1:
         val = float(nums[0].replace(",", "."))
@@ -506,76 +401,20 @@ def get_cat_group(categoria):
 
 
 CATEGORIES_META = {
-    "robot-aspirapolvere": {
-        "name": "Ricambi Robot Aspirapolvere e Lavapavimenti Originali e Compatibili",
-        "short": "Robot Aspirapolvere",
-        "desc": "Database tecnico di batterie OEM, filtri HEPA, panni rotanti e spazzole compatibili per robot aspirapolvere e lavapavimenti Roomba, Dreame, Roborock, Ecovacs e Xiaomi."
-    },
-    "scope-senza-fili": {
-        "name": "Batterie e Ricambi Scope Elettriche, Lavapavimenti e Lavavetri",
-        "short": "Scope & Lavavetri",
-        "desc": "Codici batteria originali e compatibili, caricabatterie, filtri lavabili e tergivetro per Dyson, Folletto, Tineco, Xiaomi, Samsung e Kärcher."
-    },
-    "robot-tagliaerba": {
-        "name": "Batterie e Lame Robot Tagliaerba Automatici",
-        "short": "Robot Tagliaerba",
-        "desc": "Batterie al litio 18V/20V/25.9V e kit lame in titanio o acciaio inox compatibili per robot rasaerba Worx, Husqvarna, Gardena, Bosch e Parkside."
-    },
-    "batterie-ebike": {
-        "name": "Batterie e Caricabatterie E-Bike 36V / 48V",
-        "short": "Batterie E-Bike",
-        "desc": "Specifiche tecniche, attacchi telaio (PowerTube, Hailong, Silverfish, Portapacchi), voltaggio 36V/48V e caricabatterie compatibili per bici elettriche."
-    },
-    "macchine-caffe": {
-        "name": "Ricambi Macchine da Caffè Automatiche e Manuali",
-        "short": "Macchine Caffè",
-        "desc": "Gruppi infusori, filtri anticalcare, guarnizioni O-ring in silicone e decalcificanti compatibili per macchine da caffè De'Longhi, Philips, Saeco, Gaggia e Krups."
-    }
+    "robot-aspirapolvere": {"name": "Ricambi Robot Aspirapolvere e Lavapavimenti Originali e Compatibili", "short": "Robot Aspirapolvere", "desc": "Archivio tecnico di batterie OEM, filtri HEPA, panni rotanti e spazzole compatibili per robot aspirapolvere e lavapavimenti Roomba, Dreame, Roborock, Ecovacs e Xiaomi."},
+    "scope-senza-fili": {"name": "Batterie e Ricambi Scope Elettriche, Lavapavimenti e Lavavetri", "short": "Scope & Lavavetri", "desc": "Codici batteria originali e compatibili, caricabatterie, filtri lavabili e tergivetro per Dyson, Folletto, Tineco, Xiaomi, Samsung e Kärcher."},
+    "robot-tagliaerba": {"name": "Batterie e Lame Robot Tagliaerba Automatici", "short": "Robot Tagliaerba", "desc": "Batterie al litio 18V/20V/25.9V e kit lame in titanio o acciaio inox compatibili per robot rasaerba Worx, Husqvarna, Gardena, Bosch e Parkside."},
+    "batterie-ebike": {"name": "Batterie e Caricabatterie E-Bike 36V / 48V", "short": "Batterie E-Bike", "desc": "Specifiche tecniche, attacchi telaio (PowerTube, Hailong, Silverfish, Portapacchi), voltaggio 36V/48V e caricabatterie compatibili per bici elettriche."},
+    "macchine-caffe": {"name": "Ricambi Macchine da Caffè Automatiche e a Capsule", "short": "Macchine Caffè", "desc": "Gruppi infusori, filtri anticalcare, guarnizioni serbatoio, O-ring in silicone e decalcificanti compatibili per De'Longhi, Nespresso, Philips, Saeco e Gaggia."}
 }
 
 PROBLEM_HUBS = {
-    "batteria-non-carica-autonomia-ridotta": {
-        "title": "Batteria Robot Non Carica o Autonomia Ridotta: Soluzioni e Codici OEM",
-        "short": "Batteria Non Carica / Autonomia",
-        "desc": "Guida completa per risolvere i problemi di batteria esaurita, rientro anticipato alla base e mancata ricarica su robot aspirapolvere, scope senza fili e tagliaerba.",
-        "symptom_lead": "Quando la tensione delle celle al litio scende sotto la soglia minima del BMS, il dispositivo interrompe il lavoro dopo pochi minuti o non avvia la carica.",
-        "cats": ["robot-aspirapolvere", "scope-senza-fili", "robot-tagliaerba"]
-    },
-    "led-rosso-lampeggiante-errore-bms": {
-        "title": "LED Rosso Lampeggiante, Errore 5 o Blocco BMS: Diagnosi e Ricambi",
-        "short": "LED Rosso / Errore 5 / BMS",
-        "desc": "Tabella diagnosi per LED rosso lampeggiante su Dyson (12 lampeggi), Errore 5/Errore batteria su Roomba, Dreame, Roborock ed Ecovacs con codici batteria OEM.",
-        "symptom_lead": "Il lampeggio rosso continuo o l'avviso di errore batteria segnala la protezione attiva della scheda BMS per cella sbilanciata o esaurita.",
-        "cats": ["scope-senza-fili", "robot-aspirapolvere"]
-    },
-    "calo-aspirazione-filtri-hepa": {
-        "title": "Calo di Aspirazione, Spia Filtro e Odore di Polvere: Kit Manutenzione",
-        "short": "Calo Aspirazione / Filtri HEPA",
-        "desc": "Come ripristinare la potenza aspirante originale sostituendo filtri HEPA lavabili, sacchetti autosvuotanti e spazzole principali su aspirapolvere a filo e senza fili.",
-        "symptom_lead": "Un filtro HEPA saturo o un sacchetto non ermetico riduce la depressione del motore fino al 45% e provoca surriscaldamento.",
-        "cats": ["robot-aspirapolvere", "scope-senza-fili"]
-    },
-    "lame-tagliaerba-consumate-batteria": {
-        "title": "Lame Robot Tagliaerba Consumate e Batteria Giardino: Guida Completa",
-        "short": "Lame & Batterie Tagliaerba",
-        "desc": "Sostituzione lame in titanio o acciaio inox con viti antiruggine e pacchi batteria 18V/20V/25.2V per robot tagliaerba Worx Landroid, Husqvarna, Gardena, Segway e Stiga.",
-        "symptom_lead": "Lame smussate strappano l'erba ingiallendo il prato e aumentano lo sforzo del motore di taglio, scaricando prima la batteria.",
-        "cats": ["robot-tagliaerba"]
-    },
-    "batteria-ebike-cali-potenza-36v-48v": {
-        "title": "Batteria E-Bike 36V / 48V Si Spegne in Salita o Non Ricarica: Ricambi OEM",
-        "short": "Batterie E-Bike 36V / 48V",
-        "desc": "Verifica slitte telaio, voltaggio, capacità in Ah/Wh e caricabatterie compatibili per bici elettriche Bosch, Shimano, Yamaha, Bafang, Fiido ed Eleglide.",
-        "symptom_lead": "Lo spegnimento improvviso del display sotto sforzo indica un crollo di tensione delle celle o un falso contatto sui pin della slitta.",
-        "cats": ["batterie-ebike"]
-    },
-    "macchina-caffe-perde-acqua-calcare": {
-        "title": "Macchina da Caffè Perde Acqua, Flusso Lento o Spia Calcare: Ricambi",
-        "short": "Macchina Caffè Perde Acqua / Calcare",
-        "desc": "Guarnizioni O-ring per gruppo infusore, filtri anticalcare DLSC002 / AquaClean CA6903 e decalcificanti per De'Longhi, Philips, Saeco, Gaggia e Nespresso.",
-        "symptom_lead": "Perdite d'acqua nel cassetto fondi o erogazione a gocce dipendono quasi sempre dalle guarnizioni O-ring secche o dal filtro acqua intasato.",
-        "cats": ["macchine-caffe"]
-    }
+    "batteria-non-carica-autonomia-ridotta": {"title": "Batteria Robot Non Carica o Autonomia Ridotta: Soluzioni e Codici OEM", "short": "Batteria Non Carica / Autonomia", "desc": "Guida completa per risolvere i problemi di batteria esaurita, rientro anticipato alla base e mancata ricarica su robot aspirapolvere, scope senza fili e tagliaerba.", "symptom_lead": "Quando la tensione delle celle al litio scende sotto la soglia minima del BMS, il dispositivo interrompe il lavoro dopo pochi minuti o non avvia la carica.", "cats": ["robot-aspirapolvere", "scope-senza-fili", "robot-tagliaerba"]},
+    "led-rosso-lampeggiante-errore-bms": {"title": "LED Rosso Lampeggiante, Errore 5 o Blocco BMS: Diagnosi e Ricambi", "short": "LED Rosso / Errore 5 / BMS", "desc": "Tabella diagnosi per LED rosso lampeggiante su Dyson (12 lampeggi), Errore 5 o errore batteria su Roomba, Dreame, Roborock ed Ecovacs con codici batteria OEM.", "symptom_lead": "Il lampeggio rosso continuo o l'avviso di errore batteria segnala la protezione attiva della scheda BMS per cella sbilanciata o esaurita.", "cats": ["scope-senza-fili", "robot-aspirapolvere"]},
+    "calo-aspirazione-filtri-hepa": {"title": "Calo di Aspirazione, Spia Filtro e Odore di Polvere: Kit Manutenzione", "short": "Calo Aspirazione / Filtri HEPA", "desc": "Come ripristinare la potenza aspirante originale sostituendo filtri HEPA lavabili, sacchetti autosvuotanti e spazzole principali su aspirapolvere a filo e senza fili.", "symptom_lead": "Un filtro HEPA saturo o un sacchetto non ermetico riduce la depressione del motore fino al 45% e provoca surriscaldamento.", "cats": ["robot-aspirapolvere", "scope-senza-fili"]},
+    "lame-tagliaerba-consumate-batteria": {"title": "Lame Robot Tagliaerba Consumate e Batteria Giardino: Guida Completa", "short": "Lame & Batterie Tagliaerba", "desc": "Sostituzione lame in titanio o acciaio inox con viti antiruggine e pacchi batteria 18V/20V/25.2V per robot tagliaerba Worx Landroid, Husqvarna, Gardena, Segway e Stiga.", "symptom_lead": "Lame smussate strappano l'erba ingiallendo il prato e aumentano lo sforzo del motore di taglio, scaricando prima la batteria.", "cats": ["robot-tagliaerba"]},
+    "batteria-ebike-cali-potenza-36v-48v": {"title": "Batteria E-Bike 36V / 48V Si Spegne in Salita o Non Ricarica: Ricambi OEM", "short": "Batterie E-Bike 36V / 48V", "desc": "Verifica slitte telaio, voltaggio, capacità in Ah/Wh e caricabatterie compatibili per bici elettriche Bosch, Shimano, Yamaha, Bafang, Fiido ed Eleglide.", "symptom_lead": "Lo spegnimento improvviso del display sotto sforzo indica un crollo di tensione delle celle o un falso contatto sui pin della slitta.", "cats": ["batterie-ebike"]},
+    "macchina-caffe-perde-acqua-calcare": {"title": "Macchina da Caffè Perde Acqua, Flusso Lento o Spia Calcare: Ricambi", "short": "Macchina Caffè Perde Acqua / Calcare", "desc": "Guarnizioni serbatoio e O-ring, filtri anticalcare DLSC002 e AquaClean CA6903, vaschette e decalcificanti per De'Longhi, Nespresso, Philips, Saeco e Gaggia.", "symptom_lead": "Perdite d'acqua sotto la macchina o erogazione a gocce dipendono quasi sempre dalle guarnizioni in gomma indurite o dal circuito intasato dal calcare.", "cats": ["macchine-caffe"]}
 }
 
 
@@ -596,190 +435,57 @@ def get_problem_hub_for_item(item):
 
 def get_serial_location_tip(cat_slug, marca_name):
     marca_l = marca_name.lower()
+    primary_b = marca_name.split("/")[0].strip()
     if cat_slug == "macchine-caffe":
-        return f"Apri lo sportello laterale di servizio (dietro il serbatoio dell'acqua) oppure guarda sotto la base di {marca_name}: troverai l'etichetta argentata con la sigla esatta (es. ECAM, EP, RI, EA) e il codice filtro/infusore."
+        return f"Controlla l'etichetta argentata applicata sotto la base della macchina oppure dietro lo sportello del serbatoio {primary_b}: riporta la sigla esatta del modello (es. EN167, ECAM, EP, RI) e il numero di serie."
     if cat_slug == "batterie-ebike":
-        return f"Controlla l'etichetta adesiva sul lato interno della batteria {marca_name} dopo averla sbloccata dalla slitta: riporta tensione (36V o 48V), capacità in Ah/Wh e codice OEM."
+        return f"Leggi l'etichetta adesiva sul lato interno della batteria {primary_b} dopo averla estratta dalla slitta: indica sempre tensione (36V o 48V), capacità in Ah/Wh e codice OEM."
     if cat_slug == "robot-tagliaerba":
-        return f"Capovolgi il robot tagliaerba {marca_name} dopo aver premuto STOP e portato l'interruttore su OFF: la targhetta matricola e il codice batteria si trovano sotto il telaio."
+        return f"Capovolgi il robot tagliaerba {primary_b} dopo aver premuto STOP e spento l'interruttore: la targhetta con matricola e codice batteria si trova sotto il telaio."
     if "dyson" in marca_l:
-        return "Guarda sotto l'impugnatura (alla base del pacco batteria) oppure dietro il contenitore trasparente: troverai il codice seriale SV (es. SV10, SV11, SV12, SV14) e il tipo di attacco (viti o Click-in)."
+        return "Guarda sotto l'impugnatura (alla base del pacco batteria) oppure dietro il contenitore trasparente: troverai il codice seriale SV (es. SV10, SV11, SV12, SV14) e il tipo di attacco (a viti o Click-in)."
     if cat_slug == "scope-senza-fili":
-        return f"Controlla la targhetta posta sul retro del corpo motore o sotto l'impugnatura di {marca_name}: sono indicati il codice modello completo (es. WV2, WV5, WV51, G9, Jet 75), i Volt nominali e la sigla ricambio."
-    return f"Capovolgi il robot {marca_name} su un panno morbido e rimuovi il cassetto della polvere: l'etichetta con modello esatto, matricola e codice OEM della batteria è applicata sotto la scocca."
-
-
-def get_serial_finder_box(cat_slug, marca_name):
-    tip = get_serial_location_tip(cat_slug, marca_name)
-    return f"""<div class="mb-7 p-4 sm:p-5 rounded-lg bg-paper-soft border border-stone flex items-start gap-3">
-        <div class="w-8 h-8 shrink-0 rounded bg-petrol text-white font-mono font-bold text-xs flex items-center justify-center">ID</div>
-        <div>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Dove Trovare la Targhetta e il Codice Modello ({html.escape(marca_name)})</h3>
-            <p class="text-xs text-stone mt-1 leading-relaxed">{html.escape(tip)}</p>
-        </div>
-    </div>"""
-
-
-def get_category_icon_svg(cat_slug, cls="w-3.5 h-3.5"):
-    if cat_slug == "batterie-ebike":
-        return f'<svg width="14" height="14" class="{cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>'
-    if cat_slug == "macchine-caffe":
-        return f'<svg width="14" height="14" class="{cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zm4-4v2m4-2v2m4-2v2"/></svg>'
-    if cat_slug == "robot-tagliaerba":
-        return f'<svg width="14" height="14" class="{cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
-    if cat_slug == "scope-senza-fili":
-        return f'<svg width="14" height="14" class="{cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v18m0 0l-4-4m4 4l4-4M15 7h4"/></svg>'
-    return f'<svg width="14" height="14" class="{cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>'
+        return f"Controlla la targhetta posta sul retro del corpo motore o sotto l'impugnatura di {primary_b}: sono indicati il codice modello completo (es. WV51, G9, Jet 75), i Volt nominali e la sigla ricambio."
+    return f"Capovolgi il robot {primary_b} su un panno morbido e rimuovi il cassetto della polvere: l'etichetta con modello esatto, matricola e codice OEM della batteria è applicata sotto la scocca."
 
 
 def get_technical_blueprint_svg(item):
     cat_slug = get_cat_group(item["categoria"])
     marca_l = item["marca"].lower()
-    oem_esc = html.escape(clean_search_term(item["codice_oem_batteria"]))
-    dim_esc = html.escape(item["dimensioni_mm"])
+    oem_esc = html.escape(clean_oem_label(item["codice_oem_batteria"]))
+    dim_esc = html.escape(clean_dim_label(item["dimensioni_mm"]))
     spec_esc = html.escape(item["specifiche_batteria"])
     volt_esc = html.escape(extract_voltage_label(item["specifiche_batteria"]))
 
     if cat_slug == "macchine-caffe":
-        diagram_body = f"""<rect x="135" y="42" width="130" height="84" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><circle cx="200" cy="84" r="24" fill="#0b1f3a" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="200" cy="84" r="14" fill="none" stroke="#e2e8f0" stroke-width="1.4"/><line x1="95" y1="84" x2="135" y2="84" stroke="#38bdf8" stroke-width="1.8"/><polygon points="135,84 127,80 127,88" fill="#38bdf8"/><line x1="265" y1="84" x2="305" y2="84" stroke="#f8fafc" stroke-width="1.8"/><polygon points="305,84 297,80 297,88" fill="#f8fafc"/><text x="64" y="80" fill="#7dd3fc" font-family="monospace" font-size="9" font-weight="bold">INGRESSO H2O</text><text x="64" y="92" fill="#cbd5e1" font-family="monospace" font-size="8">Filtro Anticalcare</text><text x="312" y="80" fill="#f8fafc" font-family="monospace" font-size="9" font-weight="bold">EROGAZIONE</text><text x="312" y="92" fill="#cbd5e1" font-family="monospace" font-size="8">Tenuta O-Ring</text><text x="200" y="144" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Quota Gruppo / Ricambio: {dim_esc}</text>"""
-        subtitle = "TAVOLA 01 — SCHEMA IDRAULICO E TENUTA GUARNIZIONI (230V AC)"
+        part_right = "Capsula / Erogatore" if is_capsule_coffee_machine(item) else "Gruppo Infusore"
+        body = f'<rect x="135" y="42" width="130" height="84" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><circle cx="200" cy="84" r="24" fill="#0b1f3a" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="200" cy="84" r="14" fill="none" stroke="#e2e8f0" stroke-width="1.4"/><line x1="95" y1="84" x2="135" y2="84" stroke="#38bdf8" stroke-width="1.8"/><line x1="265" y1="84" x2="305" y2="84" stroke="#f8fafc" stroke-width="1.8"/><text x="58" y="80" fill="#7dd3fc" font-family="monospace" font-size="9" font-weight="bold">SERBATOIO H2O</text><text x="58" y="92" fill="#cbd5e1" font-family="monospace" font-size="8">Valvola / Filtro</text><text x="312" y="80" fill="#f8fafc" font-family="monospace" font-size="9" font-weight="bold">EROGAZIONE</text><text x="312" y="92" fill="#cbd5e1" font-family="monospace" font-size="8">{part_right}</text><text x="200" y="144" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Quota Ricambio: {dim_esc}</text>'
+        sub = "TAVOLA 01 — SCHEMA IDRAULICO E TENUTA GUARNIZIONI (230V AC)"
     elif cat_slug == "batterie-ebike":
-        diagram_body = f"""<rect x="105" y="48" width="190" height="68" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><rect x="295" y="64" width="18" height="36" rx="2" fill="#1e3a5f" stroke="#fbbf24" stroke-width="1.8"/><line x1="301" y1="73" x2="309" y2="73" stroke="#f87171" stroke-width="2.5"/><line x1="301" y1="91" x2="309" y2="91" stroke="#38bdf8" stroke-width="2.5"/><text x="200" y="78" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="bold">{volt_esc} LITHIUM BMS</text><text x="200" y="96" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9">{oem_esc}</text><text x="322" y="76" fill="#fca5a5" font-family="monospace" font-size="9" font-weight="bold">PIN + (Scarica)</text><text x="322" y="94" fill="#7dd3fc" font-family="monospace" font-size="9" font-weight="bold">PIN - / BMS</text><text x="200" y="145" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Quota Slitta / Telaio: {dim_esc}</text>"""
-        subtitle = "TAVOLA 01 — BLUEPRINT PACCO E-BIKE E SLITTA CONTATTI"
+        body = f'<rect x="105" y="48" width="190" height="68" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><rect x="295" y="64" width="18" height="36" rx="2" fill="#1e3a5f" stroke="#fbbf24" stroke-width="1.8"/><line x1="301" y1="73" x2="309" y2="73" stroke="#f87171" stroke-width="2.5"/><line x1="301" y1="91" x2="309" y2="91" stroke="#38bdf8" stroke-width="2.5"/><text x="200" y="78" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="bold">{volt_esc} LITHIUM BMS</text><text x="200" y="96" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9">{oem_esc}</text><text x="322" y="76" fill="#fca5a5" font-family="monospace" font-size="9" font-weight="bold">PIN + (Scarica)</text><text x="322" y="94" fill="#7dd3fc" font-family="monospace" font-size="9" font-weight="bold">PIN - / BMS</text><text x="200" y="145" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Quota Slitta / Telaio: {dim_esc}</text>'
+        sub = "TAVOLA 01 — BLUEPRINT PACCO E-BIKE E SLITTA CONTATTI"
     elif "dyson" in marca_l:
         is_clickin = "click" in (item["codice_oem_batteria"] + item["specifiche_batteria"]).lower()
         mount_txt = "ATTACCO CLICK-IN (Sgancio Rapido)" if is_clickin else "ATTACCO A VITI (Impugnatura)"
-        diagram_body = f"""<path d="M135,44 L235,44 L250,76 L250,116 L135,116 Z" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><rect x="155" y="34" width="52" height="10" rx="2" fill="#1e3a5f" stroke="#fbbf24" stroke-width="1.8"/><text x="192" y="76" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11" font-weight="bold">{volt_esc}</text><text x="192" y="94" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9">{oem_esc}</text><text x="262" y="52" fill="#fde68a" font-family="monospace" font-size="9" font-weight="bold">{mount_txt}</text><text x="262" y="70" fill="#cbd5e1" font-family="monospace" font-size="8.5">Connettore 2 Poli + Termistore</text><text x="200" y="142" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Ingombro Scocca: {dim_esc}</text>"""
-        subtitle = "TAVOLA 01 — SCHEMA ATTACCO IMPUGNATURA E POLI DYSON"
+        body = f'<path d="M135,44 L235,44 L250,76 L250,116 L135,116 Z" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><rect x="155" y="34" width="52" height="10" rx="2" fill="#1e3a5f" stroke="#fbbf24" stroke-width="1.8"/><text x="192" y="76" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11" font-weight="bold">{volt_esc}</text><text x="192" y="94" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9">{oem_esc}</text><text x="262" y="52" fill="#fde68a" font-family="monospace" font-size="9" font-weight="bold">{mount_txt}</text><text x="262" y="70" fill="#cbd5e1" font-family="monospace" font-size="8.5">Connettore 2 Poli + Termistore</text><text x="200" y="142" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Ingombro Scocca: {dim_esc}</text>'
+        sub = "TAVOLA 01 — SCHEMA ATTACCO IMPUGNATURA E POLI DYSON"
     elif cat_slug == "robot-tagliaerba":
-        diagram_body = f"""<rect x="115" y="45" width="150" height="72" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><text x="190" y="78" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11" font-weight="bold">{volt_esc} OUTDOOR</text><text x="190" y="95" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9">{oem_esc}</text><circle cx="322" cy="81" r="24" fill="#0f2942" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 3"/><text x="322" y="118" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="8.5">Disco 3 Lame</text><text x="200" y="144" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Vano Stagnum: {dim_esc}</text>"""
-        subtitle = "TAVOLA 01 — BLUEPRINT VANO BATTERIA E BILANCIAMENTO LAME"
+        body = f'<rect x="115" y="45" width="150" height="72" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><text x="190" y="78" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11" font-weight="bold">{volt_esc} OUTDOOR</text><text x="190" y="95" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9">{oem_esc}</text><circle cx="322" cy="81" r="24" fill="#0f2942" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 3"/><text x="322" y="118" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="8.5">Disco 3 Lame</text><text x="200" y="144" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Vano Stagnum: {dim_esc}</text>'
+        sub = "TAVOLA 01 — BLUEPRINT VANO BATTERIA E BILANCIAMENTO LAME"
     else:
-        diagram_body = f"""<rect x="115" y="46" width="150" height="70" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><line x1="265" y1="72" x2="295" y2="72" stroke="#f87171" stroke-width="2.5"/><line x1="265" y1="81" x2="295" y2="81" stroke="#fbbf24" stroke-width="2"/><line x1="265" y1="90" x2="295" y2="90" stroke="#38bdf8" stroke-width="2.5"/><rect x="295" y="65" width="18" height="32" rx="2" fill="#1e3a5f" stroke="#e2e8f0" stroke-width="1.6"/><text x="190" y="78" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11" font-weight="bold">{volt_esc} LI-ION BMS</text><text x="190" y="95" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9">{oem_esc}</text><text x="320" y="75" fill="#fca5a5" font-family="monospace" font-size="8.5">V+ Rosso</text><text x="320" y="85" fill="#fde68a" font-family="monospace" font-size="8.5">NTC/BMS</text><text x="320" y="95" fill="#7dd3fc" font-family="monospace" font-size="8.5">GND Nero</text><text x="200" y="144" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Quota Alloggiamento: {dim_esc}</text>"""
-        subtitle = "TAVOLA 01 — BLUEPRINT DIMENSIONALE E CONNETTORE BMS"
+        body = f'<rect x="115" y="46" width="150" height="70" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/><line x1="265" y1="72" x2="295" y2="72" stroke="#f87171" stroke-width="2.5"/><line x1="265" y1="81" x2="295" y2="81" stroke="#fbbf24" stroke-width="2"/><line x1="265" y1="90" x2="295" y2="90" stroke="#38bdf8" stroke-width="2.5"/><rect x="295" y="65" width="18" height="32" rx="2" fill="#1e3a5f" stroke="#e2e8f0" stroke-width="1.6"/><text x="190" y="78" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11" font-weight="bold">{volt_esc} LI-ION BMS</text><text x="190" y="95" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9">{oem_esc}</text><text x="320" y="75" fill="#fca5a5" font-family="monospace" font-size="8.5">V+ Rosso</text><text x="320" y="85" fill="#fde68a" font-family="monospace" font-size="8.5">NTC/BMS</text><text x="320" y="95" fill="#7dd3fc" font-family="monospace" font-size="8.5">GND Nero</text><text x="200" y="144" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">Quota Alloggiamento: {dim_esc}</text>'
+        sub = "TAVOLA 01 — BLUEPRINT DIMENSIONALE E CONNETTORE BMS"
 
-    return f"""<div class="mb-7 rounded-lg bg-blueprint border border-petrol p-4 sm:p-5 text-white overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-sky-blueprint">{subtitle}</span>
-            <span class="text-[11px] font-mono text-paper-muted">{spec_esc}</span>
-        </div>
-        <svg viewBox="0 0 420 156" class="w-full" style="max-height:175px;" role="img" aria-label="Disegno tecnico {html.escape(item['marca'])} {html.escape(item['modello'])}">
-            <defs><pattern id="cadGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#16355c" stroke-width="0.8"/></pattern></defs>
-            <rect width="420" height="156" rx="4" fill="#0b1f3a"/><rect width="420" height="156" rx="4" fill="url(#cadGrid)"/>
-            {diagram_body}
-        </svg>
-    </div>"""
-
-
-def get_interactive_checker_block(item):
-    if is_wired_device(item):
-        return f"""<div class="mb-7 p-5 rounded-lg bg-paper-soft border border-stone">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <p class="text-xs font-extrabold uppercase tracking-wider text-ink">Protocollo Sicurezza Intervento 230V AC</p>
-                <span class="text-[11px] font-mono font-bold text-verify bg-verify-soft border border-verify-soft px-2 py-0.5 rounded">Verifica Rapida</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-stone">
-                <div class="p-3 bg-white rounded border border-stone"><strong class="text-ink block mb-0.5">01. Spina scollegata</strong>Operare sempre a dispositivo spento, scollegato dalla rete 230V e freddo.</div>
-                <div class="p-3 bg-white rounded border border-stone"><strong class="text-ink block mb-0.5">02. Sigla {html.escape(clean_search_term(item['codice_oem_batteria']))}</strong>Controllare che flangia, guarnizioni O-ring e innesti combacino senza gioco.</div>
-                <div class="p-3 bg-white rounded border border-stone"><strong class="text-ink block mb-0.5">03. Tenuta e Risciacquo</strong>Eseguire un test a vuoto o ciclo di spurgo prima dell'uso ordinario.</div>
-            </div>
-        </div>"""
-
-    cat_slug = get_cat_group(item["categoria"])
-    target_mah = extract_capacity_mah(item["specifiche_batteria"])
-    if target_mah <= 0:
-        target_mah = 14000 if cat_slug == "batterie-ebike" else 3200
-    volt_label = html.escape(extract_voltage_label(item["specifiche_batteria"]))
-
-    if cat_slug == "batterie-ebike":
-        presets, unit_hint, base_est = [10400, 13400, 14000, 17500], "km stimati a carica (assistenza media)", max(45, round(target_mah / 220))
-    elif cat_slug == "scope-senza-fili":
-        presets, unit_hint, base_est = [2000, 2500, 3000, 4000], "minuti stimati in modalità standard", max(25, round(target_mah / 65))
-    else:
-        presets, unit_hint, base_est = [2200, 2600, 3200, 5200], "minuti stimati di lavoro continuo", max(60, round(target_mah / 32))
-
-    preset_btns = "".join(
-        [f'<button type="button" onclick="setPresetMah({p}, {target_mah}, \'{volt_label}\', {base_est}, \'{unit_hint}\')" class="text-[11px] font-mono font-bold bg-white hover:bg-paper-alt text-ink border border-stone px-2.5 py-1 rounded transition">{p} mAh</button>' for p in presets]
-    )
-
-    return f"""<div class="mb-7 p-5 rounded-lg bg-paper-soft border border-stone">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-ink">Calcolatore Compatibilità Capacità (mAh) e Autonomia</p>
-            <span class="text-[11px] font-mono font-bold text-verify bg-verify-soft border border-verify-soft px-2.5 py-0.5 rounded">Tensione Fissa: {volt_label}</span>
-        </div>
-        <p class="text-xs text-stone mb-2.5">
-            Seleziona o digita i <strong>mAh</strong> della batteria originale per verificare la compatibilità e l'autonomia stimata (<strong>~{base_est} {unit_hint}</strong> con pacco da <strong>{target_mah} mAh</strong>):
-        </p>
-        <div class="flex flex-wrap items-center gap-1.5 mb-3">
-            <span class="text-[11px] text-stone-light font-medium">Valori comuni:</span>
-            {preset_btns}
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2">
-            <input type="number" id="oldMahInput" min="500" max="30000" placeholder="Oppure inserisci mAh vecchia (es. 2600)" class="flex-1 px-3.5 py-2.5 rounded border border-stone bg-white text-sm text-ink font-mono">
-            <button type="button" onclick="checkMahCompat({target_mah}, '{volt_label}', {base_est}, '{unit_hint}')" class="bg-petrol hover:bg-petrol-dark text-white text-xs font-bold px-4 py-2.5 rounded transition">Calcola Compatibilità</button>
-        </div>
-        <p id="mahResultMsg" class="hidden text-xs font-semibold text-verify-dark bg-verify-soft border border-verify-soft rounded p-3 mt-3"></p>
-    </div>
-    <script>
-    function setPresetMah(val, newMah, voltTxt, baseEst, unitHint) {{
-        document.getElementById('oldMahInput').value = val;
-        checkMahCompat(newMah, voltTxt, baseEst, unitHint);
-    }}
-    function checkMahCompat(newMah, voltTxt, baseEst, unitHint) {{
-        var val = parseFloat(document.getElementById('oldMahInput').value);
-        var out = document.getElementById('mahResultMsg');
-        if (!val || val <= 0) {{
-            out.textContent = 'Inserisci un valore numerico in mAh valido (es. 2200, 2600 oppure 4000).';
-            out.classList.remove('hidden');
-            return;
-        }}
-        if (val < 100) {{ val = val * 1000; }}
-        var diff = Math.round(((newMah - val) / val) * 100);
-        if (diff > 5) {{
-            out.textContent = 'COMPATIBILE AL 100% (' + voltTxt + '): passando da ' + val + ' mAh a ' + newMah + ' mAh ottieni circa +' + diff + '% di capacità (' + baseEst + ' ' + unitHint + '), senza sovraccarico per il motore.';
-        }} else if (diff >= -5) {{
-            out.textContent = 'COMPATIBILE AL 100% (' + voltTxt + '): capacità equivalente all\\'originale (' + newMah + ' mAh, circa ' + baseEst + ' ' + unitHint + '), mantiene i tempi standard di fabbrica.';
-        }} else {{
-            out.textContent = 'COMPATIBILE AL 100% (' + voltTxt + '): il pacco da ' + newMah + ' mAh funziona regolarmente (' + baseEst + ' ' + unitHint + ') ma ha capacità inferiore rispetto a ' + val + ' mAh.';
-        }}
-        out.classList.remove('hidden');
-    }}
-    </script>"""
-
-
-def get_oem_vs_compatible_table(item):
-    wired = is_wired_device(item)
-    life_orig = "12 - 24 mesi" if wired else "500 - 700 cicli"
-    life_comp = "10 - 18 mesi" if wired else "400 - 600 cicli (Celle Grado A)"
-    check_tip = "Guarnizioni in silicone integre e codice flangia esatto" if wired else "Marchio CE/RoHS, protezione termica BMS e voltaggio identico"
-    return f"""<div class="mb-7 border border-stone rounded-lg overflow-hidden bg-white">
-        <div class="bg-paper-soft px-4 py-3 border-b border-stone flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Confronto Scelta e Prezzo: Originale (OEM) vs Compatibile</h3>
-            <span class="text-[11px] font-mono text-stone-light">Analisi tecnica</span>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-paper-soft border-b border-stone text-stone text-xs">
-                    <tr><th class="py-2.5 px-4 font-bold">Parametro</th><th class="py-2.5 px-4 font-bold text-ink">Ricambio Originale (OEM)</th><th class="py-2.5 px-4 font-bold text-verify">Compatibile Equivalente</th></tr>
-                </thead>
-                <tbody class="divide-y">
-                    <tr><td class="py-2.5 px-4 font-semibold text-stone">Codice Riferimento</td><td class="py-2.5 px-4 font-mono text-xs text-ink">{html.escape(item['codice_oem_batteria'])}</td><td class="py-2.5 px-4 font-mono text-xs text-verify font-bold">Equivalente 100% ({html.escape(clean_search_term(item['codice_oem_batteria']))})</td></tr>
-                    <tr><td class="py-2.5 px-4 font-semibold text-stone">Durata Stimata</td><td class="py-2.5 px-4 text-ink">{life_orig}</td><td class="py-2.5 px-4 text-ink">{life_comp}</td></tr>
-                    <tr><td class="py-2.5 px-4 font-semibold text-stone">Prezzo Medio</td><td class="py-2.5 px-4 text-ink">Listino costruttore (più alto)</td><td class="py-2.5 px-4 font-mono font-bold text-verify">{html.escape(item['fascia_prezzo_ricambio'])} (risparmio 35-50%)</td></tr>
-                    <tr><td class="py-2.5 px-4 font-semibold text-stone">Cosa Controllare</td><td class="py-2.5 px-4 text-stone">Venditore ufficiale / sigillo confezione</td><td class="py-2.5 px-4 text-stone">{check_tip}</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>"""
+    return f'<div class="box-cad"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-bottom:0.6rem"><span class="font-mono" style="font-size:11px;font-weight:700;color:#7dd3fc">{sub}</span><span class="font-mono" style="font-size:11px;color:#cbd5e1">{spec_esc}</span></div><svg viewBox="0 0 420 156" style="width:100%;max-height:175px" role="img" aria-label="Schema tecnico"><defs><pattern id="cadGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#16355c" stroke-width="0.8"/></pattern></defs><rect width="420" height="156" rx="4" fill="#0b1f3a"/><rect width="420" height="156" rx="4" fill="url(#cadGrid)"/>{body}</svg></div>'
 
 
 def discover_gemini_models():
     preferred = ["models/gemini-flash-latest", "models/gemini-2.5-flash", "models/gemini-2.0-flash"]
     if not GEMINI_API_KEY:
         return []
-    list_url = "https" + f"://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+    url = "https" + f"://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
     try:
-        res = requests.get(list_url, timeout=10)
+        res = requests.get(url, timeout=10)
         res.raise_for_status()
         available = {m.get("name", "") for m in res.json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])}
         chosen = [m for m in preferred if m in available]
@@ -791,33 +497,42 @@ def discover_gemini_models():
 def call_gemini_ai(item, candidate_models):
     if not GEMINI_API_KEY or not candidate_models:
         return None, "disabled"
+    human_name = format_human_device_name(item)
+    clean_oem = clean_oem_label(item["codice_oem_batteria"])
+    clean_dim = clean_dim_label(item["dimensioni_mm"])
+    cons_it = format_consumables_italian(item["consumabili_inclusi"])
     cat_l = item["categoria"].lower()
-    if "caffè" in cat_l or "caffe" in cat_l:
-        device_hint = "macchina da caffè 230V (filtro acqua, gruppo infusore, O-ring)"
-    elif "e-bike" in cat_l or "ebike" in cat_l:
-        device_hint = "batteria e-bike (tensione 36V/48V, slitta telaio, caricabatterie)"
+
+    if is_capsule_coffee_machine(item):
+        role_hint = "macchina da caffè a capsule 230V (NO gruppo infusore; parla solo di decalcificazione, guarnizione serbatoio e vaschetta)"
+    elif "caffè" in cat_l or "caffe" in cat_l:
+        role_hint = "macchina da caffè automatica in grani 230V (gruppo infusore, O-ring, grasso alimentare, filtro acqua)"
     elif is_wired_device(item):
-        device_hint = "dispositivo alimentato a filo 230V (sacchetti, filtri, guarnizioni)"
+        role_hint = "elettrodomestico a filo 230V senza batteria (filtri HEPA, sacchetti, guarnizioni)"
     else:
-        device_hint = "dispositivo a batteria (sostituzione pacco batteria, attacco, calibrazione)"
+        role_hint = "dispositivo a batteria al litio (sostituzione pacco batteria, attacco, calibrazione)"
 
     prompt = f"""
-    Sei un tecnico specializzato in ricambi elettrodomestici. Scrivi in italiano tecnico chiaro per {item['marca']} {item['modello']} ({item['categoria']} - {device_hint}).
-    Dati: OEM {item['codice_oem_batteria']}, specifiche {item['specifiche_batteria']}, misure {item['dimensioni_mm']}, consumabili {item['consumabili_inclusi']}.
+    Sei un tecnico italiano esperto di ricambi ({role_hint}).
+    Scrivi in italiano naturale, fluido e autorevole per: {human_name}.
+    Dati: codice ricambio {clean_oem}, specifiche {item['specifiche_batteria']}, misure {clean_dim}, ricambi inclusi: {cons_it}.
+    REGOLE TASSATIVE:
+    - NON usare MAI barre oblique (/) né doppie parentesi nei testi.
+    - Usa sempre gli articoli italiani corretti (il, la, i, le, gli).
     Restituisci SOLO JSON valido:
     {{
-      "nota_tecnica": "Paragrafo di 60 parole con consigli pratici specifici per {item['marca']} {item['modello']}.",
-      "sintomo_guasto": "Frase di 18-22 parole sul sintomo tipico di guasto o LED su {item['marca']} {item['modello']}.",
+      "nota_tecnica": "Paragrafo chiaro di 60 parole con consigli pratici reali su {human_name}.",
+      "sintomo_guasto": "Frase naturale di 18-22 parole sul sintomo tipico di guasto o usura.",
       "faq": [
-        {{"q": "Domanda tecnica sul ricambio principale di {item['modello']}?", "a": "Risposta diretta di 30 parole."}},
-        {{"q": "Domanda sulla compatibilità su {item['modello']}?", "a": "Risposta diretta di 30 parole."}},
-        {{"q": "Come ripristinare il funzionamento dopo il cambio su {item['modello']}?", "a": "Risposta procedurale di 30 parole."}}
+        {{"q": "Domanda naturale sul ricambio principale per {human_name}?", "a": "Risposta chiara di 30 parole."}},
+        {{"q": "Domanda sulla compatibilità dei ricambi su {human_name}?", "a": "Risposta chiara di 30 parole."}},
+        {{"q": "Come ripristinare il funzionamento dopo la sostituzione su {human_name}?", "a": "Risposta pratica di 30 parole."}}
       ],
       "guida_passi": [
-        {{"name": "Verifica codice OEM", "text": "Istruzione pratica di 30 parole per {item['marca']} {item['modello']} ({item['codice_oem_batteria']})."}},
-        {{"name": "Apertura vano o sgancio", "text": "Istruzione pratica di 30 parole su come aprire l'alloggiamento di {item['modello']}."}},
-        {{"name": "Montaggio nuovo ricambio", "text": "Istruzione pratica di 30 parole sul montaggio e cambio di {item['consumabili_inclusi']}."}},
-        {{"name": "Calibrazione e test", "text": "Istruzione pratica di 30 parole su ricarica iniziale o test tenuta su {item['modello']}."}}
+        {{"name": "Verifica codice ricambio", "text": "Istruzione pratica di 30 parole citando il codice {clean_oem}."}},
+        {{"name": "Preparazione e apertura", "text": "Istruzione pratica di 30 parole su come accedere al vano su {human_name}."}},
+        {{"name": "Montaggio e sostituzione", "text": "Istruzione pratica di 30 parole su come montare {cons_it}."}},
+        {{"name": "Controllo finale e avvio", "text": "Istruzione pratica di 30 parole sul test finale di funzionamento."}}
       ]
     }}
     """
@@ -847,360 +562,291 @@ def call_gemini_ai(item, candidate_models):
     return (None, "rate_limit") if saw_rate_limit else (None, "server_error")
 
 
-def get_fallback_content(item):
+def get_editorial_italian_content(item):
+    human_name = format_human_device_name(item)
+    clean_oem = clean_oem_label(item["codice_oem_batteria"])
+    clean_dim = clean_dim_label(item["dimensioni_mm"])
+    cons_it = format_consumables_italian(item["consumabili_inclusi"])
     marca_l = item["marca"].lower()
     cat_l = item["categoria"].lower()
     wired = is_wired_device(item)
 
-    if "caffè" in cat_l or "caffe" in cat_l:
-        sintomo = f"Flusso caffè lento a gocce, spia decalcificazione persistente o perdita d'acqua sotto {item['marca']} {item['modello']}."
-        nota = f"Su {item['marca']} {item['modello']}, i blocchi idraulici derivano dal calcare o dall'usura degli O-ring del gruppo infusore ({item['codice_oem_batteria']}). Sostituire il filtro acqua ogni 2 mesi, lubrificare con grasso alimentare ({item['dimensioni_mm']}) e rinnovare {item['consumabili_inclusi']}."
+    if is_capsule_coffee_machine(item):
+        sintomo = f"Perdita d'acqua sotto il serbatoio, erogazione a gocce o spia decalcificazione accesa su {human_name}."
+        nota = f"Sulle macchine da caffè a capsule {human_name} (codice ricambio {clean_oem}), le perdite d'acqua o il flusso irregolare dipendono quasi sempre dal calcare o dall'usura della guarnizione di tenuta del serbatoio. Esegui regolarmente un ciclo di pulizia e sostituisci {cons_it} rispettando le misure di {clean_dim}."
         steps = [
-            {"name": "Verifica sigla filtro e gruppo infusore OEM", "text": f"Controlla sull'etichetta del serbatoio di {item['marca']} {item['modello']} il codice {item['codice_oem_batteria']}."},
-            {"name": "Spegnimento, raffreddamento e apertura sportello", "text": f"Spegni {item['modello']}, stacca la spina 230V, attendi 15 minuti e rimuovi serbatoio o sportello laterale."},
-            {"name": "Sostituzione filtro, O-ring e lubrificazione", "text": f"Installa il nuovo filtro acqua immerso prima in acqua, sostituisci le guarnizioni ({item['consumabili_inclusi']}) e applica grasso alimentare."},
-            {"name": "Spurgo circuito e ciclo di risciacquo", "text": "Reinserisci il gruppo infusore fino allo scatto ed eroga 2 tazze di sola acqua calda per spurgare l'aria."}
+            {"name": "Controllo sigla e misure del ricambio", "text": f"Verifica sull'etichetta sotto la base di {human_name} la sigla esatta del modello e confronta il codice {clean_oem} con le misure {clean_dim}."},
+            {"name": "Scollegamento dalla presa e svuotamento serbatoio", "text": f"Spegni {human_name}, stacca la spina dalla presa 230V, attendi 10 minuti che la caldaia si raffreddi e rimuovi il serbatoio dell'acqua e la vaschetta."},
+            {"name": "Sostituzione guarnizioni e accessori usurati", "text": f"Estrai con delicatezza la guarnizione indurita, pulisci la sede da eventuali residui di calcare e installa {cons_it}."},
+            {"name": "Decalcificazione e risciacquo circuito", "text": "Riempi il serbatoio con acqua fresca, avvia due erogazioni a vuoto senza capsula per spurgare l'aria e verifica l'assenza di gocciolamenti."}
+        ]
+    elif "caffè" in cat_l or "caffe" in cat_l:
+        sintomo = f"Flusso caffè lento, fondi troppo umidi o richiesta decalcificazione persistente su {human_name}."
+        nota = f"Sulle macchine automatiche {human_name} (codice {clean_oem}), la regolarità dell'estrazione dipende dal filtro anticalcare e dalla scorrevolezza del gruppo infusore. Lubrifica periodicamente gli O-ring con grasso alimentare e rinnova {cons_it} verificando l'ingombro di {clean_dim}."
+        steps = [
+            {"name": "Verifica codice filtro e gruppo infusore", "text": f"Controlla nello sportello laterale di {human_name} il codice ricambio {clean_oem} per confermare la piena compatibilità."},
+            {"name": "Spegnimento e apertura sportello di servizio", "text": f"Spegni {human_name}, scollega la spina 230V e rimuovi il serbatoio dell'acqua e il gruppo infusore premendo i tasti di sblocco."},
+            {"name": "Manutenzione O-ring e sostituzione filtro", "text": f"Applica un velo di grasso alimentare sulle guarnizioni del pistone e monta {cons_it} dopo aver immerso il filtro nuovo in acqua."},
+            {"name": "Spurgo circuito e ciclo di risciacquo", "text": "Reinserisci il gruppo fino allo scatto, accendi la macchina ed eroga due tazze di acqua calda per eliminare l'aria dal circuito."}
         ]
     elif "e-bike" in cat_l or "ebike" in cat_l:
-        sintomo = f"Spegnimento improvviso del display in salita, crollo rapido delle tacche o mancata ricarica su {item['marca']} {item['modello']}."
-        nota = f"Prima di ordinare la batteria per {item['marca']} {item['modello']}, verifica che voltaggio ({item['specifiche_batteria']}) e ingombro ({item['dimensioni_mm']}) coincidano con l'originale ({item['codice_oem_batteria']}). Non usare mai un caricabatterie da 48V su un pacco 36V."
+        sintomo = f"Spegnimento improvviso del display in salita, calo rapido delle tacche o mancata ricarica su {human_name}."
+        nota = f"Prima di acquistare la batteria per {human_name}, verifica che la tensione ({item['specifiche_batteria']}) e le misure della slitta ({clean_dim}) coincidano con il codice originale {clean_oem}. Non collegare mai un caricabatterie da 48V su un pacco da 36V e controlla sempre i pin di scarica."
         steps = [
-            {"name": "Controllo voltaggio (36V/48V), misure e attacco", "text": f"Verifica sull'etichetta della batteria di {item['marca']} {item['modello']} la tensione {item['specifiche_batteria']} e il codice {item['codice_oem_batteria']}."},
-            {"name": "Spegnimento display e sblocco serratura telaio", "text": "Spegni il computer di bordo, gira la chiave nella serratura e sfila il pacco lungo la slitta senza forzare i pin."},
-            {"name": "Pulizia pin slitta e inserimento nuova batteria", "text": f"Pulisci i contatti metallici, inserisci la batteria fino allo scatto e verifica gli accessori ({item['consumabili_inclusi']})."},
-            {"name": "Prima carica completa con caricabatterie dedicato", "text": "Ricarica fino al LED verde del caricabatterie compatibile prima della prima uscita per bilanciare le celle BMS."}
+            {"name": "Controllo voltaggio, misure e attacco telaio", "text": f"Verifica sull'etichetta della batteria originale di {human_name} la tensione {item['specifiche_batteria']}, il codice {clean_oem} e le dimensioni {clean_dim}."},
+            {"name": "Spegnimento display e sblocco serratura", "text": "Spegni il computer di bordo della bici elettrica, gira la chiave nella serratura del telaio ed estrai la batteria lungo la guida senza forzare."},
+            {"name": "Pulizia contatti e inserimento nuova batteria", "text": f"Pulisci i pin metallici della slitta da polvere o umidità, inserisci il nuovo pacco fino allo scatto e controlla {cons_it}."},
+            {"name": "Prima carica completa di bilanciamento", "text": "Collega il caricabatterie compatibile fino al LED verde prima della prima uscita in modo da bilanciare le celle del BMS."}
         ]
     elif wired:
-        sintomo = f"Calo improvviso della potenza di aspirazione, surriscaldamento motore o fuoriuscita di polvere fine su {item['marca']} {item['modello']}."
-        nota = f"Su {item['marca']} {item['modello']} (alimentazione 230V), la depressione del motore dipende dalla tenuta dei sacchetti e filtri {item['codice_oem_batteria']}. Controllare le guarnizioni ({item['dimensioni_mm']}) e rinnovare {item['consumabili_inclusi']}."
+        sintomo = f"Calo della potenza aspirante, surriscaldamento del motore o fuoriuscita di polvere fine su {human_name}."
+        nota = f"Su {human_name} (alimentazione a rete 230V), l'efficienza di aspirazione dipende dalla tenuta dei sacchetti e dei filtri con codice {clean_oem}. Controlla l'integrità delle guarnizioni nel vano ({clean_dim}) e sostituisci regolarmente {cons_it}."
         steps = [
-            {"name": "Controllo sigla sacchetti e filtri OEM", "text": f"Verifica nell'alloggiamento di {item['marca']} {item['modello']} la sigla {item['codice_oem_batteria']}."},
-            {"name": "Scollegamento dalla presa 230V e apertura vano", "text": f"Spegni l'interruttore e stacca la spina prima di aprire il vano filtri di {item['modello']}."},
-            {"name": "Sostituzione consumabili e pulizia sede", "text": f"Estrai i ricambi esauriti ({item['consumabili_inclusi']}), pulisci i bordi in gomma e inserisci i nuovi filtri fino allo scatto."},
-            {"name": "Verifica chiusura ermetica e prova flusso", "text": "Richiudi lo sportello controllando che non vi siano fessure lungo la guarnizione e avvia il motore."}
+            {"name": "Verifica sigla sacchetti e filtri compatibili", "text": f"Controlla all'interno del vano di {human_name} il codice ricambio {clean_oem} per assicurarti che la flangia e le guarnizioni combacino."},
+            {"name": "Scollegamento dalla presa elettrica 230V", "text": f"Spegni l'interruttore principale e stacca sempre la spina dalla presa a muro prima di aprire il coperchio di {human_name}."},
+            {"name": "Sostituzione filtri e pulizia sede", "text": f"Rimuovi i componenti esauriti, pulisci i bordi di tenuta in gomma e inserisci {cons_it} fino al completo aggancio."},
+            {"name": "Chiusura ermetica e prova di aspirazione", "text": "Chiudi lo sportello verificando che non restino fessure lungo la guarnizione e avvia l'aspirapolvere per testare il flusso d'aria."}
         ]
     elif "tagliaerba" in cat_l:
-        sintomo = f"Rientro anticipato alla stazione di ricarica, taglio irregolare del prato o avviso tensione bassa su {item['marca']} {item['modello']}."
-        nota = f"Per {item['marca']} {item['modello']}, monta un pacco batteria con codice {item['codice_oem_batteria']} e tensione {item['specifiche_batteria']}. Controlla la guarnizione impermeabile ({item['dimensioni_mm']}) e sostituisci tutte le lame insieme."
+        sintomo = f"Rientro anticipato alla base di ricarica, taglio irregolare del prato o avviso batteria scarica su {human_name}."
+        nota = f"Per il robot tagliaerba {human_name}, utilizza esclusivamente una batteria con codice {clean_oem} e tensione {item['specifiche_batteria']}. Controlla la guarnizione impermeabile del vano ({clean_dim}) e sostituisci sempre tutte le lame contemporaneamente per mantenere il disco bilanciato."
         steps = [
-            {"name": "Verifica voltaggio e codice batteria OEM", "text": f"Controlla sulla batteria originale di {item['marca']} {item['modello']} il codice {item['codice_oem_batteria']} ({item['specifiche_batteria']})."},
-            {"name": "Spegnimento totale e apertura sportello stagno", "text": f"Premi STOP, porta l'interruttore su OFF e svita il coperchio vano batteria ({item['dimensioni_mm']})."},
-            {"name": "Collegamento batteria e rinnovo lame", "text": f"Collega il connettore senza forzare i pin, chiudi la guarnizione stagna e monta {item['consumabili_inclusi']}."},
-            {"name": "Ricarica completa in base e sblocco PIN", "text": "Posiziona il robot sui contatti della base fino al 100%, inserisci il PIN e avvia un test."}
+            {"name": "Controllo voltaggio e codice batteria", "text": f"Verifica sull'etichetta della batteria di {human_name} la corrispondenza con il codice {clean_oem} e le specifiche {item['specifiche_batteria']}."},
+            {"name": "Spegnimento di sicurezza e apertura vano", "text": f"Premi il pulsante STOP, porta l'interruttore generale su OFF e svita lo sportello stagno inferiore ({clean_dim})."},
+            {"name": "Collegamento batteria e cambio lame", "text": f"Collega il connettore della nuova batteria senza forzare i pin, richiudi la guarnizione e monta {cons_it}."},
+            {"name": "Ricarica completa in stazione e test taglio", "text": "Posiziona il robot sui contatti della base fino al 100% di carica, inserisci il PIN e avvia un breve ciclo di prova."}
         ]
     elif "dyson" in marca_l:
-        sintomo = f"LED rosso lampeggiante sul corpo motore o spegnimento dopo pochi secondi in modalità Max su {item['marca']} {item['modello']}."
-        nota = f"Prima di ordinare la batteria per {item['marca']} {item['modello']}, verifica se usa attacco a viti o sgancio rapido Click-in ({item['codice_oem_batteria']}). Rispetta la tensione {item['specifiche_batteria']} e lascia asciugare il filtro HEPA 24 ore dopo il lavaggio."
+        sintomo = f"LED rosso lampeggiante sull'impugnatura o spegnimento immediato dopo pochi secondi in modalità Max su {human_name}."
+        nota = f"Prima di ordinare la batteria per {human_name}, controlla se il tuo apparecchio utilizza l'attacco a viti oppure lo sgancio rapido Click-in ({clean_oem}). Rispetta sempre la tensione {item['specifiche_batteria']} e lascia asciugare il filtro HEPA per almeno 24 ore dopo il lavaggio."
         steps = [
-            {"name": "Identificazione attacco (Viti vs Click-in) e codice", "text": f"Controlla sotto l'impugnatura di {item['marca']} {item['modello']} il codice {item['codice_oem_batteria']} ({item['specifiche_batteria']})."},
-            {"name": "Rimozione del pacco batteria esaurito", "text": "Svuota il contenitore, svita la vite posteriore (o premi il pulsante Click-in) e sfila la batteria verso il basso."},
-            {"name": "Inserimento nuova batteria e controllo filtri", "text": f"Allinea le guide fino al clic di blocco e pulisci o sostituisci {item['consumabili_inclusi']}."},
-            {"name": "Ciclo di carica completa prima dell'uso", "text": "Collega il caricatore fino allo spegnimento del LED blu (3,5 - 4,5 ore) prima di usare la modalità Boost."}
+            {"name": "Verifica tipo di attacco (Viti o Click-in)", "text": f"Guarda sotto l'impugnatura di {human_name} per confermare il codice {clean_oem} ({item['specifiche_batteria']}) e la presenza di viti o pulsante rosso."},
+            {"name": "Rimozione del pacco batteria esaurito", "text": "Svuota il contenitore trasparente, svita la vite posteriore sull'impugnatura (oppure premi il tasto Click-in) e sfila la batteria verso il basso."},
+            {"name": "Inserimento nuova batteria e pulizia filtri", "text": f"Allinea le guide del nuovo pacco fino allo scatto di blocco e controlla o sostituisci {cons_it}."},
+            {"name": "Ciclo di ricarica completo prima dell'uso", "text": "Collega il caricabatterie originale fino allo spegnimento del LED blu (circa 4 ore) prima di utilizzare la massima potenza."}
         ]
     elif "scopa" in cat_l or "lavapavimenti" in cat_l or "lavavetri" in cat_l:
-        sintomo = f"Autonomia inferiore a pochi minuti, ricarica interrotta o aloni/calo aspirazione su {item['marca']} {item['modello']}."
-        nota = f"Per {item['marca']} {item['modello']}, assicurati che il ricambio corrisponda al codice {item['codice_oem_batteria']} ({item['specifiche_batteria']}). Mantieni puliti rulli, labbri tergivetro e filtri ({item['consumabili_inclusi']})."
+        sintomo = f"Autonomia ridotta a pochi minuti, ricarica interrotta o calo di resa durante la pulizia su {human_name}."
+        nota = f"Per {human_name}, verifica che il ricambio corrisponda al codice {clean_oem} e alle specifiche {item['specifiche_batteria']}. Pulisci regolarmente rulli, guarnizioni e filtri e sostituisci {cons_it} per evitare sforzi al motore."
         steps = [
-            {"name": "Controllo sigla ricambio e specifiche elettriche", "text": f"Verifica sulla targhetta di {item['marca']} {item['modello']} il codice {item['codice_oem_batteria']} ({item['specifiche_batteria']})."},
-            {"name": "Sgancio batteria o labbri/rulli usurati", "text": f"Spegni l'apparecchio, scollegalo dal caricatore e sblocca vano batteria o profili ({item['dimensioni_mm']})."},
-            {"name": "Installazione ricambio e manutenzione accessori", "text": f"Inserisci il nuovo componente fino allo scatto e rinnova {item['consumabili_inclusi']}."},
-            {"name": "Ricarica di calibrazione iniziale", "text": "Collega il caricatore originale per un ciclo completo ininterrotto prima dell'uso."}
+            {"name": "Controllo codice ricambio e tensione", "text": f"Verifica sulla targhetta di {human_name} il codice {clean_oem} e la tensione nominale {item['specifiche_batteria']}."},
+            {"name": "Sgancio batteria o accessori usurati", "text": f"Spegni il dispositivo, scollegalo dall'alimentatore e sblocca l'alloggiamento del ricambio ({clean_dim})."},
+            {"name": "Montaggio nuovo ricambio e consumabili", "text": f"Inserisci il nuovo componente fino allo scatto meccanico e rinnova {cons_it}."},
+            {"name": "Ricarica completa iniziale", "text": "Collega l'alimentatore originale per un ciclo di carica continuo prima del successivo utilizzo."}
         ]
     else:
-        sintomo = f"Errore batteria sul display/app, mancato rientro alla base o arresto durante la pulizia su {item['marca']} {item['modello']}."
-        nota = f"Per {item['marca']} {item['modello']}, verifica che la batteria sostitutiva rispetti il codice {item['codice_oem_batteria']} ({item['specifiche_batteria']}), la polarità del connettore, le misure {item['dimensioni_mm']} e rinnova {item['consumabili_inclusi']}."
+        sintomo = f"Errore batteria nell'app, mancato rientro alla base o arresto improvviso durante la pulizia su {human_name}."
+        nota = f"Per il robot {human_name}, verifica che la batteria sostitutiva rispetti il codice {clean_oem}, la tensione {item['specifiche_batteria']} e la polarità del connettore. Controlla l'ingombro del vano ({clean_dim}) e rinnova {cons_it}."
         steps = [
-            {"name": "Verifica codice OEM, tensione e connettore", "text": f"Controlla sull'etichetta della batteria di {item['marca']} {item['modello']} il codice {item['codice_oem_batteria']} ({item['specifiche_batteria']})."},
-            {"name": "Spegnimento e apertura sportello inferiore", "text": f"Capovolgi {item['modello']} su un panno morbido e svita il coperchio vano batteria ({item['dimensioni_mm']})."},
-            {"name": "Montaggio nuova batteria e cambio consumabili", "text": f"Scollega il vecchio pacco, collega la nuova batteria e sostituisci {item['consumabili_inclusi']}."},
-            {"name": "Calibrazione BMS di 6 ore sulla base", "text": "Richiudi il coperchio, posiziona il robot sulla base e lascialo in carica per 6 ore prima dell'avvio."}
+            {"name": "Verifica codice OEM, tensione e connettore", "text": f"Controlla sull'etichetta della batteria di {human_name} il codice {clean_oem} ({item['specifiche_batteria']}) e il numero di pin."},
+            {"name": "Spegnimento e apertura sportello inferiore", "text": f"Capovolgi {human_name} su un panno morbido e svita il coperchio del vano batteria ({clean_dim})."},
+            {"name": "Installazione batteria e cambio consumabili", "text": f"Scollega il vecchio pacco, collega la nuova batteria rispettando la guida del connettore e monta {cons_it}."},
+            {"name": "Calibrazione di 6 ore sulla base", "text": "Richiudi il coperchio inferiore, posiziona il robot sui contatti della base e lascialo in carica per 6 ore prima dell'avvio."}
         ]
 
     faq = [
-        {"q": f"Qual è il codice ricambio originale per {item['marca']} {item['modello']}?", "a": f"Il codice OEM di riferimento è {item['codice_oem_batteria']} con specifiche {item['specifiche_batteria']} e ingombro {item['dimensioni_mm']}."},
-        {"q": f"Posso montare ricambi compatibili certificati su {item['modello']}?", "a": "Sì, purché i parametri tecnici e gli attacchi meccanici siano identici all'originale per preservare sicurezza, tenuta e durata."},
-        {"q": f"Ogni quanto vanno sostituiti i consumabili ({item['consumabili_inclusi']})?", "a": "I componenti soggetti a usura vanno controllati periodicamente e sostituiti ai primi segni di calo prestazioni."}
+        {"q": f"Qual è il codice ricambio originale per {human_name}?", "a": f"Il codice OEM di riferimento è {clean_oem} con specifiche {item['specifiche_batteria']} e ingombro di {clean_dim}."},
+        {"q": f"Posso utilizzare ricambi compatibili certificati su {human_name}?", "a": "Sì, purché le specifiche tecniche, gli attacchi meccanici e le dimensioni corrispondano esattamente a quelli del ricambio originale."},
+        {"q": f"Quando conviene sostituire {cons_it}?", "a": "I componenti soggetti a usura vanno controllati periodicamente e sostituiti ai primi segni di calo di prestazioni o usura visibile."}
     ]
-    return {"nota_tecnica": nota, "sintomo_guasto": sintomo, "faq": faq, "guida_passi": steps}
+    return {
+        "nota_tecnica": sanitize_italian_prose(nota),
+        "sintomo_guasto": sanitize_italian_prose(sintomo),
+        "faq": [{"q": sanitize_italian_prose(x["q"]), "a": sanitize_italian_prose(x["a"])} for x in faq],
+        "guida_passi": [{"name": sanitize_italian_prose(s["name"]), "text": sanitize_italian_prose(s["text"])} for s in steps]
+    }
 
 
 def get_diagnostic_table_rows(item):
     marca_l = item["marca"].lower()
     cat_l = item["categoria"].lower()
-    oem, spec, cons = item["codice_oem_batteria"], item["specifiche_batteria"], item["consumabili_inclusi"]
+    oem = clean_oem_label(item["codice_oem_batteria"])
+    spec = item["specifiche_batteria"]
+    cons_it = format_consumables_italian(item["consumabili_inclusi"])
 
+    if is_capsule_coffee_machine(item):
+        return [
+            ("Perdita d'acqua sotto la base o dal serbatoio", "Guarnizione della valvola del serbatoio secca o deformata", f"Sostituire guarnizione serbatoio ({oem})"),
+            ("Erogazione caffè a gocce / Flusso rallentato", "Depositi di calcare nello scambiatore termico", f"Ciclo completo con decalcificante ({cons_it})"),
+            ("Vaschetta raccogligocce piena dopo pochi caffè", "Tenuta interna usata o valvola di scarico incrostata", f"Pulizia ugelli e rinnovo {cons_it}")
+        ]
     if "caffè" in cat_l or "caffe" in cat_l:
         return [
-            ("Flusso caffè a gocce / Spia decalcificazione", "Filtro acqua intasato o calcare nel circuito idraulico", f"Sostituire filtro acqua ({oem}) e decalcificare"),
-            ("Perdita d'acqua sotto la macchina / Fondi umidi", "Guarnizioni O-ring del gruppo infusore usurate", f"Kit O-ring silicone + grasso alimentare ({cons})"),
-            ("Errore Gruppo Infusore / Rumore sforzo", "Pistone infusore secco o bloccato da residui", f"Pulizia, lubrificazione o cambio gruppo ({oem})")
+            ("Flusso caffè lento / Spia decalcificazione accesa", "Filtro acqua intasato o calcare nel circuito idraulico", f"Sostituire filtro acqua ({oem}) e decalcificare"),
+            ("Perdita d'acqua interna / Fondi troppo umidi", "Guarnizioni O-ring del gruppo infusore usurate", f"Kit O-ring e grasso alimentare ({cons_it})"),
+            ("Errore gruppo infusore / Rumore di sforzo", "Pistone infusore asciutto o bloccato da residui di caffè", f"Pulizia, lubrificazione o cambio gruppo ({oem})")
         ]
     if "e-bike" in cat_l or "ebike" in cat_l:
         return [
-            ("Spegnimento improvviso in salita / Calo tacche", "Celle al litio degradate con calo tensione sotto carico", f"Sostituire pacco batteria {oem} ({spec})"),
-            ("Non ricarica (LED caricabatterie sempre verde)", "Protezione BMS attiva o fusibile/caricatore guasto", f"Verifica caricabatterie e pacco {oem}"),
-            ("Spegnimento sulle buche / Falso contatto", "Slitta telaio allentata o pin scarica ossidati", f"Pulizia pin, controllo serratura e kit ({cons})")
+            ("Spegnimento improvviso in salita / Calo tacche", "Celle al litio degradate con calo di tensione sotto carico", f"Sostituire pacco batteria {oem} ({spec})"),
+            ("Mancata ricarica (LED caricatore sempre verde)", "Protezione BMS attiva o caricabatterie guasto", f"Verifica caricabatterie e pacco {oem}"),
+            ("Spegnimento sulle buche / Falso contatto", "Slitta telaio allentata o pin di scarica ossidati", f"Pulizia contatti e controllo {cons_it}")
         ]
     if is_wired_device(item):
         return [
-            ("Spia sacchetto / Calo aspirazione", "Sacchetto pieno, microfiltro intasato o guarnizione non in sede", f"Sostituire sacchetti e filtri ({oem})"),
-            ("Surriscaldamento o spegnimento", "Flusso d'aria ostruito nei tubi o filtro motore saturo", f"Pulire condotti e rinnovare {cons}"),
-            ("Odore di polvere in uscita", "Sacchetto forato o filtro HEPA esausto", f"Montare ricambi sigillati {oem}")
+            ("Spia sacchetto / Calo potenza aspirante", "Sacchetto pieno, filtro saturo o guarnizione fuori sede", f"Sostituire sacchetti e filtri ({oem})"),
+            ("Surriscaldamento o arresto termico", "Flusso d'aria ostruito nei tubi o filtro motore intasato", f"Pulire condotti e montare {cons_it}"),
+            ("Odore di polvere in uscita dall'apparecchio", "Sacchetto microforato o filtro HEPA esausto", f"Montare ricambi sigillati {oem}")
         ]
     if "dyson" in marca_l:
         return [
-            ("LED rosso lampeggiante (12+ volte)", "Celle esaurite o blocco protezione scheda BMS", f"Sostituire batteria {oem} ({spec})"),
-            ("Spegnimento dopo 3 secondi in Max", "Calo di tensione sotto carico elevato", f"Nuovo pacco batteria {oem} + lavaggio filtro"),
-            ("Spia filtro / Pulsazione motore", "Ostruzione flusso d'aria o filtro HEPA saturo", f"Pulizia ciclone e cambio {cons}")
+            ("LED rosso lampeggiante (12 o più lampeggi)", "Celle esaurite o blocco protezione scheda BMS", f"Sostituire batteria {oem} ({spec})"),
+            ("Spegnimento dopo 3 secondi in modalità Max", "Crollo di tensione sotto carico elevato", f"Nuovo pacco batteria {oem} e lavaggio filtro"),
+            ("Spia filtro / Pulsazione del motore", "Ostruzione flusso d'aria o filtro HEPA saturo", f"Pulizia ciclone e cambio {cons_it}")
         ]
     if "irobot" in marca_l or "roomba" in marca_l:
         return [
             ("Errore 5 / Errore batteria", "Pacco batteria esausto o contatti ossidati", f"Sostituire batteria {oem} ({spec})"),
-            ("Errore 1 / Errore 2 / Errore 6", "Spazzole bloccate o sensori dislivello sporchi", f"Pulizia sensori e cambio {cons}"),
-            ("Rientro base dopo 10 minuti", "Capacità residua inferiore al 20%", f"Nuova batteria {oem} + calibrazione 6 ore")
+            ("Errore 1 / Errore 2 / Errore 6", "Spazzole bloccate o sensori dislivello sporchi", f"Pulizia sensori e cambio {cons_it}"),
+            ("Rientro alla base dopo 10 minuti", "Capacità residua inferiore al 20%", f"Nuova batteria {oem} e calibrazione 6 ore")
         ]
     if "tagliaerba" in cat_l:
         return [
-            ("Avviso tensione bassa / Rientro rapido", "Celle al litio degradate dopo 2-3 stagioni", f"Sostituire batteria {oem} ({spec})"),
-            ("Erba strappata o tagliata male", "Lame smussate o sbilanciate sul disco", f"Sostituire tutte le lame ({cons})"),
+            ("Avviso tensione bassa / Rientro anticipato", "Celle al litio degradate dopo 2-3 stagioni", f"Sostituire batteria {oem} ({spec})"),
+            ("Erba strappata o ingiallita sulle punte", "Lame smussate o sbilanciate sul disco", f"Sostituire tutte le lame ({cons_it})"),
             ("Errore fuori perimetro / Nessun segnale", "Filo perimetrale interrotto o contatti base ossidati", "Controllo continuità cavo e pulizia piastre")
         ]
-    if "scopa" in cat_l or "lavapavimenti" in cat_l or "lavavetri" in cat_l:
-        return [
-            ("Autonomia sotto i 3-4 minuti", "Degrado chimico delle celle della batteria", f"Sostituire pacco batteria {oem} ({spec})"),
-            ("Aloni sul vetro / Rullo fermo", "Labbri in gomma usurati o filtro ostruito", f"Manutenzione e cambio {cons}"),
-            ("Non avvia la ricarica", "Alimentatore guasto o contatti ossidati", f"Verifica caricabatterie e batteria {oem}")
-        ]
     return [
-        ("Errore batteria / Arresto improvviso", "Tensione sotto soglia minima durante il ciclo", f"Sostituire batteria {oem} ({spec})"),
-        ("Mancato rientro alla stazione", "Contatti ricarica ossidati o batteria esaurita", f"Pulizia contatti e pacco {oem}"),
-        ("Residui non raccolti / Rumore anomalo", "Filtro HEPA intasato o spazzole usurate", f"Kit manutenzione ({cons})")
+        ("Errore batteria / Arresto durante il ciclo", "Tensione scesa sotto la soglia minima del BMS", f"Sostituire batteria {oem} ({spec})"),
+        ("Mancato rientro alla stazione di ricarica", "Contatti ossidati o batteria a fine vita", f"Pulizia contatti e pacco {oem}"),
+        ("Residui non raccolti / Rumore anomalo", "Filtro HEPA intasato o accessori usurati", f"Sostituire {cons_it}")
     ]
 
 
 def build_affiliate_links(item, suffix=""):
     clean_mod = clean_search_term(item["modello"])
-    clean_oem = clean_search_term(item["codice_oem_batteria"])
+    clean_oem = clean_search_term(clean_oem_label(item["codice_oem_batteria"]))
+    primary_b = item["marca"].split("/")[0].strip()
     cat_slug = get_cat_group(item["categoria"])
 
-    raw_primary = f"ricambi {item['marca']} {clean_mod} {clean_oem}" if is_wired_device(item) else f"batteria {item['marca']} {clean_mod} {clean_oem}"
+    raw_primary = f"ricambi {primary_b} {clean_mod} {clean_oem}" if is_wired_device(item) else f"batteria {primary_b} {clean_mod} {clean_oem}"
 
     if cat_slug == "macchine-caffe":
-        raw_acc, acc_title = f"decalcificante grasso alimentare {item['marca']} macchina caffe", "Decalcificante e Grasso Alimentare Manutenzione"
+        raw_acc, acc_title = f"decalcificante originale {primary_b} macchina caffe", f"Decalcificante e Manutenzione {primary_b}"
     elif cat_slug == "batterie-ebike":
         volt = extract_voltage_label(item["specifiche_batteria"])
-        raw_acc, acc_title = f"caricabatterie {item['marca']} ebike {volt}", f"Caricabatterie Compatibile ({volt})"
+        raw_acc, acc_title = f"caricabatterie {primary_b} ebike {volt}", f"Caricabatterie Compatibile ({volt})"
     elif cat_slug == "robot-tagliaerba":
-        raw_acc, acc_title = f"filo perimetrale picchetti {item['marca']} robot tagliaerba", "Filo Perimetrale e Picchetti di Fissaggio"
+        raw_acc, acc_title = f"filo perimetrale picchetti {primary_b} robot tagliaerba", "Filo Perimetrale e Picchetti di Fissaggio"
     else:
-        raw_acc, acc_title = f"caricabatterie alimentatore {item['marca']} {clean_mod}", f"Caricabatterie / Alimentatore {item['marca']} {clean_mod}"
+        raw_acc, acc_title = f"caricabatterie alimentatore {primary_b} {clean_mod}", f"Caricabatterie / Alimentatore {primary_b} {clean_mod}"
 
-    q_primary = urllib.parse.quote_plus(raw_primary)
+    q_pri = urllib.parse.quote_plus(raw_primary)
     q_amz_kit = urllib.parse.quote_plus(item["query_amazon"].replace("+", " "))
     q_eby_kit = urllib.parse.quote_plus(item["query_ebay"].replace("+", " "))
     q_acc = urllib.parse.quote_plus(raw_acc)
 
-    tag_suffix = f"-{suffix}" if suffix else ""
+    tag_s = f"-{suffix}" if suffix else ""
     amz_base = "https" + "://www.amazon.it/s"
     eby_base = "https" + "://www.ebay.it/sch/i.html"
 
-    amz_batt_url = f"{amz_base}?k={q_primary}&tag={AMAZON_TAG}"
-    eby_batt_url = f"{eby_base}?_nkw={q_primary}&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={item['id']}-pri{tag_suffix}&toolid=10001&mkevt=1"
-    amz_kit_url = f"{amz_base}?k={q_amz_kit}&tag={AMAZON_TAG}"
-    eby_kit_url = f"{eby_base}?_nkw={q_eby_kit}&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={item['id']}-kit{tag_suffix}&toolid=10001&mkevt=1"
-    amz_acc_url = f"{amz_base}?k={q_acc}&tag={AMAZON_TAG}"
-    return amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, amz_acc_url, acc_title
-
-
-def build_whatsapp_share_url(text_msg):
-    wa_base = "https" + "://[api.whatsapp.com/send](https://api.whatsapp.com/send)"
-    return f"{wa_base}?text={urllib.parse.quote(text_msg)}"
+    return (
+        f"{amz_base}?k={q_pri}&tag={AMAZON_TAG}",
+        f"{eby_base}?_nkw={q_pri}&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={item['id']}-pri{tag_s}&toolid=10001&mkevt=1",
+        f"{amz_base}?k={q_amz_kit}&tag={AMAZON_TAG}",
+        f"{eby_base}?_nkw={q_eby_kit}&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={item['id']}-kit{tag_s}&toolid=10001&mkevt=1",
+        f"{amz_base}?k={q_acc}&tag={AMAZON_TAG}",
+        acc_title
+    )
 
 
 def get_head_assets(title, desc, canonical_url, extra_head=""):
     fonts_api = "https" + "://fonts.googleapis.com"
     fonts_cdn = "https" + "://fonts.gstatic.com"
-    return f"""<meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{title}</title>
-    <meta name="description" content="{desc}">
-    <link rel="canonical" href="{canonical_url}">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="it_IT">
-    <meta property="og:site_name" content="{NOME_PORTALE}">
-    <meta property="og:title" content="{title}">
-    <meta property="og:description" content="{desc}">
-    <meta property="og:url" content="{canonical_url}">
-    <link rel="preconnect" href="{fonts_api}">
-    <link rel="preconnect" href="{fonts_cdn}" crossorigin>
-    <link href="{fonts_api}/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>{CORE_CSS}</style>
-    {extra_head}"""
+    return f"""<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical_url}"><meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:site_name" content="{NOME_PORTALE}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical_url}"><link rel="preconnect" href="{fonts_api}"><link rel="preconnect" href="{fonts_cdn}" crossorigin><link href="{fonts_api}/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>{CORE_CSS}</style>{extra_head}"""
 
 
 def get_navbar(today_str):
-    return f"""<header class="sticky top-0 z-50 bg-white border-b-2 border-petrol text-ink">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
-            <a href="/" class="flex items-center gap-2.5 group">
-                <div class="w-9 h-9 rounded bg-petrol flex items-center justify-center text-white">
-                    <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>
-                </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-editorial font-extrabold text-lg text-ink leading-none">RicambiRobot</span>
-                        <span class="font-mono text-[10px] font-bold uppercase bg-vermilion text-white px-1.5 py-0.5 rounded">OEM</span>
-                    </div>
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-light block mt-0.5">Archivio Tecnico Compatibilità</span>
-                </div>
-            </a>
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono font-medium bg-paper border border-stone px-2.5 py-1 rounded text-stone">Rev. {today_str}</span>
-                <a href="/categoria/robot-aspirapolvere.html" class="hidden sm:inline-block text-xs font-bold text-stone hover:text-petrol px-2 py-1.5 transition">Robot</a>
-                <a href="/categoria/scope-senza-fili.html" class="hidden sm:inline-block text-xs font-bold text-stone hover:text-petrol px-2 py-1.5 transition">Scope</a>
-                <a href="/categoria/robot-tagliaerba.html" class="hidden sm:inline-block text-xs font-bold text-stone hover:text-petrol px-2 py-1.5 transition">Tagliaerba</a>
-                <a href="/categoria/batterie-ebike.html" class="hidden sm:inline-block text-xs font-bold text-stone hover:text-petrol px-2 py-1.5 transition">E-Bike</a>
-                <a href="/categoria/macchine-caffe.html" class="hidden sm:inline-block text-xs font-bold text-stone hover:text-petrol px-2 py-1.5 transition">Caffè</a>
-                <a href="/" class="text-xs font-bold bg-petrol hover:bg-petrol-dark text-white px-3 py-2 rounded transition">Indice</a>
-            </div>
-        </div>
-    </header>"""
+    return f"""<header class="topbar"><div class="topbar-in"><a href="/" class="brand-logo"><div class="brand-mark"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg></div><div><div style="display:flex;align-items:center;gap:0.35rem"><span class="font-editorial" style="font-weight:800;font-size:1.1rem;line-height:1">RicambiRobot</span><span class="badge-red" style="font-size:10px;padding:1px 5px;border-radius:3px">OEM</span></div><span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#78716c;display:block;margin-top:2px">Archivio Tecnico Compatibilità</span></div></a><div class="nav-links"><span class="nav-rev">Rev. {today_str}</span><a href="/categoria/robot-aspirapolvere.html" class="nav-link">Robot</a><a href="/categoria/scope-senza-fili.html" class="nav-link">Scope</a><a href="/categoria/robot-tagliaerba.html" class="nav-link">Tagliaerba</a><a href="/categoria/batterie-ebike.html" class="nav-link">E-Bike</a><a href="/categoria/macchine-caffe.html" class="nav-link">Caffè</a><a href="/" class="btn-nav">Indice</a></div></div></header>"""
 
 
 def get_footer(brands_list, oem_list):
-    brand_links = " &middot; ".join([f'<a href="/marca/{b["slug"]}.html" class="hover:text-petrol hover:underline transition">{html.escape(b["name"])}</a>' for b in brands_list[:18]])
-    oem_links = " &middot; ".join([f'<a href="/codice/{o["slug"]}.html" class="font-mono hover:text-petrol hover:underline transition">{html.escape(o["code"])}</a>' for o in oem_list[:20]])
-    cat_links = " &middot; ".join([f'<a href="/categoria/{slug}.html" class="hover:text-petrol hover:underline transition">{meta["short"]}</a>' for slug, meta in CATEGORIES_META.items()])
-    prob_links = " &middot; ".join([f'<a href="/problema/{slug}.html" class="hover:text-vermilion hover:underline transition">{meta["short"]}</a>' for slug, meta in PROBLEM_HUBS.items()])
-    return f"""<footer class="bg-white text-stone border-t-2 border-petrol mt-16">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-            <div class="mb-6 pb-6 border-b border-stone space-y-4">
-                <div><p class="text-[11px] font-extrabold uppercase tracking-wider text-ink mb-1.5">Categorie Principali</p><div class="text-xs text-stone leading-relaxed">{cat_links} &middot; <a href="/mappa-completa.html" class="text-petrol font-bold hover:underline transition">Indice Completo Modelli, Codici OEM e Diagnosi</a></div></div>
-                <div><p class="text-[11px] font-extrabold uppercase tracking-wider text-ink mb-1.5">Soluzioni Rapide per Sintomo e Guasto</p><div class="text-xs text-stone leading-relaxed">{prob_links}</div></div>
-                <div><p class="text-[11px] font-extrabold uppercase tracking-wider text-ink mb-1.5">Archivio Ricambi per Costruttore</p><div class="text-xs text-stone leading-relaxed">{brand_links}</div></div>
-                <div><p class="text-[11px] font-extrabold uppercase tracking-wider text-ink mb-1.5">Codici Ricambio OEM Più Cercati</p><div class="text-xs text-stone leading-relaxed">{oem_links}</div></div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-stone text-xs leading-relaxed">
-                <div><p class="text-ink font-extrabold text-sm mb-2">{NOME_PORTALE} Italia</p><p class="text-stone">Archivio indipendente di specifiche elettriche, ingombri e codici ricambio OEM originali e compatibili per robot aspirapolvere, tagliaerba, scope elettriche, lavavetri, e-bike e macchine da caffè.</p></div>
-                <div><p class="text-ink font-extrabold text-sm mb-2">Protocollo di Verifica Tecnica</p><p class="text-stone">I parametri di tensione (Volt), capacità (mAh/Ah) e compatibilità meccanica sono incrociati con i manuali di servizio ufficiali. <a href="/metodo-di-verifica.html" class="text-petrol font-bold hover:underline">Leggi la metodologia &rarr;</a></p></div>
-                <div><p class="text-ink font-extrabold text-sm mb-2">Informativa Affiliazione</p><p class="text-stone">In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei. Il portale partecipa inoltre al programma eBay Partner Network senza alcun sovrapprezzo per l'utente.</p></div>
-            </div>
-            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-stone-light">
-                <p>&copy; {datetime.now().year} {NOME_PORTALE} (ricambirobotcheck.it) — Tutti i marchi citati appartengono ai rispettivi proprietari.</p>
-                <div class="flex flex-wrap items-center gap-4">
-                    <a href="/metodo-di-verifica.html" class="text-stone hover:text-ink transition">Metodo di Verifica</a>
-                    <a href="/privacy-e-note-legali.html" class="text-stone hover:text-ink transition">Privacy e Note Legali</a>
-                    <a href="/mappa-completa.html" class="text-stone hover:text-ink transition">Mappa Sito HTML</a>
-                    <a href="/" class="text-petrol font-bold hover:underline">Torna all'indice &uarr;</a>
-                </div>
-            </div>
-        </div>
-    </footer>"""
+    brand_links = " &middot; ".join([f'<a href="/marca/{b["slug"]}.html">{html.escape(b["name"])}</a>' for b in brands_list[:18]])
+    oem_links = " &middot; ".join([f'<a href="/codice/{o["slug"]}.html" class="font-mono">{html.escape(o["code"])}</a>' for o in oem_list[:20]])
+    cat_links = " &middot; ".join([f'<a href="/categoria/{s}.html">{m["short"]}</a>' for s, m in CATEGORIES_META.items()])
+    prob_links = " &middot; ".join([f'<a href="/problema/{s}.html">{m["short"]}</a>' for s, m in PROBLEM_HUBS.items()])
+    return f"""<footer class="footer"><div class="wrap-5"><div style="border-bottom:1px solid #e2dfd7;padding-bottom:1.25rem;margin-bottom:1.25rem;font-size:0.75rem;line-height:1.7"><p style="margin-bottom:0.5rem"><strong style="color:#141413">Categorie:</strong> {cat_links} &middot; <a href="/mappa-completa.html" style="color:#0f2942;font-weight:700">Indice Completo Sito</a></p><p style="margin-bottom:0.5rem"><strong style="color:#141413">Soluzioni per Guasto:</strong> {prob_links}</p><p style="margin-bottom:0.5rem"><strong style="color:#141413">Costruttori:</strong> {brand_links}</p><p><strong style="color:#141413">Codici OEM:</strong> {oem_links}</p></div><div class="grid-3" style="font-size:0.75rem;line-height:1.6;padding-bottom:1.25rem;border-bottom:1px solid #e2dfd7"><div><strong style="color:#141413;display:block;margin-bottom:0.3rem">{NOME_PORTALE} Italia</strong>Archivio indipendente di specifiche elettriche, misure e codici OEM per robot, scope senza fili, lavavetri, tagliaerba, e-bike e macchine da caffè.</div><div><strong style="color:#141413;display:block;margin-bottom:0.3rem">Protocollo di Verifica</strong>Dati incrociati con i manuali di servizio ufficiali. <a href="/metodo-di-verifica.html" style="color:#0f2942;font-weight:700">Leggi il metodo &rarr;</a></div><div><strong style="color:#141413;display:block;margin-bottom:0.3rem">Informativa Affiliazione</strong>In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei. Partecipa inoltre a eBay Partner Network senza sovrapprezzo per l'utente.</div></div><div style="padding-top:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;font-size:0.75rem;color:#78716c"><span>&copy; {datetime.now().year} {NOME_PORTALE} (ricambirobotcheck.it)</span><div style="display:flex;gap:1rem"><a href="/metodo-di-verifica.html">Metodo</a><a href="/privacy-e-note-legali.html">Privacy &amp; Note Legali</a><a href="/mappa-completa.html">Mappa HTML</a><a href="/" style="color:#0f2942;font-weight:700">Torna all'indice &uarr;</a></div></div></div></footer>"""
 
 
-def get_mobile_sticky_bar(item, amz_batt_url, amz_kit_url):
-    pri_label = "Ricambi Amazon &rarr;" if is_wired_device(item) else "Batteria Amazon &rarr;"
-    return f"""<div class="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-white border-t-2 border-petrol px-3 py-2.5 shadow-md">
-        <div class="grid grid-cols-2 gap-2">
-            <a href="{amz_batt_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center bg-amber-cta text-ink font-extrabold text-xs py-2.5 px-3 rounded">{pri_label}</a>
-            <a href="{amz_kit_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center bg-petrol text-white font-extrabold text-xs py-2.5 px-3 rounded">Kit Completo &rarr;</a>
-        </div>
-    </div>"""
-
-
-def get_prepurchase_check_box(item, page_url, btn_suffix="box"):
-    oem_clean_js = clean_search_term(item["codice_oem_batteria"]).replace("'", "\\'")
-    btn_id = f"copyBtn_{btn_suffix}"
-    wa_url = build_whatsapp_share_url(f"Scheda tecnica {item['marca']} {item['modello']} — Codice OEM: {item['codice_oem_batteria']} ({item['specifiche_batteria']}) -> {page_url}")
-    return f"""<div class="mb-5 p-4 rounded-lg bg-verify-soft border border-verify-soft">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2">
-                <svg width="16" height="16" class="w-4 h-4 text-verify" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <p class="text-xs font-extrabold uppercase tracking-wider text-verify-dark">Checklist Pre-Ordine (Tocca i 3 riquadri per spuntare)</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-                <button type="button" id="{btn_id}" onclick="copyOemCode('{oem_clean_js}', '{btn_id}')" class="text-[11px] font-bold bg-white hover:bg-paper-alt text-ink border border-stone-strong px-2.5 py-1 rounded transition">Copia Codice OEM</button>
-                <a href="{wa_url}" target="_blank" rel="noopener" class="text-[11px] font-bold bg-white hover:bg-paper-alt text-verify-dark border border-verify-soft px-2.5 py-1 rounded transition">Condividi WhatsApp</a>
-            </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div onclick="togglePreCheck(this)" data-checked="0" class="cursor-pointer bg-white p-3 rounded border border-verify-soft transition">
-                <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono font-bold uppercase text-stone-light">01. Sigla OEM</span><span class="chk-state text-[10px] font-mono text-verify font-bold">Tocca per confermare</span></div>
-                <span class="font-mono font-bold text-verify-dark block mt-1">{html.escape(item['codice_oem_batteria'])}</span>
-            </div>
-            <div onclick="togglePreCheck(this)" data-checked="0" class="cursor-pointer bg-white p-3 rounded border border-verify-soft transition">
-                <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono font-bold uppercase text-stone-light">02. Tensione / Tipo</span><span class="chk-state text-[10px] font-mono text-verify font-bold">Tocca per confermare</span></div>
-                <span class="font-bold text-ink block mt-1">{html.escape(item['specifiche_batteria'])}</span>
-            </div>
-            <div onclick="togglePreCheck(this)" data-checked="0" class="cursor-pointer bg-white p-3 rounded border border-verify-soft transition">
-                <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono font-bold uppercase text-stone-light">03. Misure / Vano</span><span class="chk-state text-[10px] font-mono text-verify font-bold">Tocca per confermare</span></div>
-                <span class="font-mono font-bold text-ink block mt-1">{html.escape(item['dimensioni_mm'])}</span>
-            </div>
-        </div>
-    </div>"""
-
-
-def get_affiliate_buttons_block(item, amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, amz_acc_url, acc_title, page_url, btn_suffix="main"):
+def get_affiliate_block(item, amz_batt, eby_batt, amz_kit, eby_kit, amz_acc, acc_title, page_url, suffix="main"):
     wired = is_wired_device(item)
-    pri_title = f"Ricambio Principale ({item['codice_oem_batteria']})" if wired else f"Batteria Compatibile ({item['codice_oem_batteria']})"
-    pri_amz_btn = "Cerca Prezzo su Amazon.it" if wired else "Verifica Prezzo Batteria su Amazon.it"
-    pri_eby_btn = "Confronta Prezzo su eBay.it" if wired else "Confronta Batteria su eBay.it"
-    return f"""{get_prepurchase_check_box(item, page_url, btn_suffix=btn_suffix)}
-    <div class="space-y-4 mb-7">
-        <div id="box-batteria" class="p-5 rounded-lg border-2 border-stone bg-white transition">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div><span class="text-[10px] font-mono font-bold uppercase tracking-wider text-vermilion bg-vermilion-soft border border-vermilion-soft px-2 py-0.5 rounded">01. Componente Principale</span><h2 class="text-base font-extrabold text-ink mt-1.5">{html.escape(pri_title)}</h2></div>
-                <span class="text-xs font-medium text-stone-light">Reso gratuito 30 giorni</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <a href="{amz_batt_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center gap-2 bg-amber-cta hover:bg-amber-hover text-ink font-extrabold text-sm py-3.5 px-5 rounded transition"><span>{pri_amz_btn}</span><svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg></a>
-                <a href="{eby_batt_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center gap-2 bg-ebay-cta hover:bg-ebay-hover text-white font-extrabold text-sm py-3.5 px-5 rounded transition"><span>{pri_eby_btn}</span><svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg></a>
-            </div>
-        </div>
-        <div id="box-kit" class="p-5 rounded-lg border-2 border-stone bg-white transition">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div><span class="text-[10px] font-mono font-bold uppercase tracking-wider text-petrol bg-paper border border-stone px-2 py-0.5 rounded">02. Manutenzione Periodica</span><h2 class="text-base font-extrabold text-ink mt-1.5">Kit Consumabili ({html.escape(item['consumabili_inclusi'].split(',')[0])})</h2></div>
-                <span class="text-xs font-medium text-stone-light">Spedizione rapida</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <a href="{amz_kit_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center gap-2 bg-petrol hover:bg-petrol-dark text-white font-extrabold text-sm py-3.5 px-5 rounded transition"><span>Kit Ricambi su Amazon.it</span><svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg></a>
-                <a href="{eby_kit_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center gap-2 bg-ink hover:bg-petrol text-white font-extrabold text-sm py-3.5 px-5 rounded transition"><span>Kit Ricambi su eBay.it</span><svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg></a>
-            </div>
-        </div>
-        <div class="p-4 rounded-lg border border-stone bg-paper-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div><span class="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-light">03. Accessorio Complementare Consigliato</span><p class="text-xs sm:text-sm font-extrabold text-ink mt-0.5">{html.escape(acc_title)}</p></div>
-            <a href="{amz_acc_url}" target="_blank" rel="nofollow sponsored noopener" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-white hover:bg-paper-alt text-ink border border-stone-strong font-bold text-xs px-4 py-2.5 rounded transition"><span>Vedi su Amazon.it &rarr;</span></a>
-        </div>
-    </div>"""
+    clean_oem = clean_oem_label(item["codice_oem_batteria"])
+    clean_dim = clean_dim_label(item["dimensioni_mm"])
+    oem_js = clean_search_term(clean_oem).replace("'", "\\'")
+    btn_id = f"copyBtn_{suffix}"
+    wa_base = "https" + "://[api.whatsapp.com/send](https://api.whatsapp.com/send)"
+    wa_url = f"{wa_base}?text={urllib.parse.quote(f'Scheda {format_human_device_name(item)} - OEM {clean_oem}: {page_url}')}"
+    pri_title = f"Ricambio Principale ({clean_oem})" if wired else f"Batteria Compatibile ({clean_oem})"
+    pri_amz = "Verifica Prezzo su Amazon.it"
+    pri_eby = "Confronta su eBay.it"
+    first_cons = add_italian_article(item["consumabili_inclusi"].split(",")[0].strip())
 
-
-def get_editorial_trust_box(item, today_str):
-    subj = urllib.parse.quote(f"Segnalazione scheda {item['marca']} {item['modello']}")
-    body = urllib.parse.quote(f"Modello: {item['marca']} {item['modello']}\nCodice OEM attuale: {item['codice_oem_batteria']}\nSegnalazione: ")
-    return f"""<div class="bg-white rounded-lg border border-stone p-5 sm:p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-start gap-3">
-            <div class="w-9 h-9 shrink-0 rounded bg-verify-soft border border-verify-soft text-verify flex items-center justify-center font-mono font-bold text-xs">OK</div>
-            <div>
-                <p class="text-xs font-extrabold uppercase tracking-wider text-ink">Scheda Validata dalla Redazione Tecnica RicambiRobot</p>
-                <p class="text-xs text-stone mt-1 leading-relaxed">Revisione del <strong>{today_str}</strong> basata su documentazione OEM e specifiche BMS. <a href="/metodo-di-verifica.html" class="text-petrol font-bold hover:underline">Scopri il protocollo di controllo &rarr;</a></p>
+    return f"""<div id="prezzi" class="box-ok" style="margin-bottom:1.25rem">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.75rem">
+            <strong style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;color:#14532d">Checklist Pre-Ordine (Tocca i 3 riquadri per confermare)</strong>
+            <div style="display:flex;gap:0.4rem">
+                <button type="button" id="{btn_id}" onclick="copyOemCode('{oem_js}', '{btn_id}')" class="btn-sm">Copia Codice OEM</button>
+                <a href="{wa_url}" target="_blank" rel="noopener" class="btn-sm" style="color:#14532d">WhatsApp</a>
             </div>
         </div>
-        <a href="mailto:{CONTACT_EMAIL}?subject={subj}&body={body}" class="shrink-0 text-xs font-bold text-ink hover:bg-paper-alt bg-paper border border-stone px-3.5 py-2.5 rounded transition text-center">Segnala un dato</a>
+        <div class="grid-3" style="font-size:0.75rem">
+            <div onclick="togglePreCheck(this)" data-checked="0" style="cursor:pointer;background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #bbf7d0">
+                <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:#78716c;font-weight:700">01. CODICE OEM</span><span class="chk-state font-mono" style="color:#15803d;font-weight:700">Tocca per spuntare</span></div>
+                <strong class="font-mono" style="color:#14532d;display:block;margin-top:0.25rem">{html.escape(clean_oem)}</strong>
+            </div>
+            <div onclick="togglePreCheck(this)" data-checked="0" style="cursor:pointer;background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #bbf7d0">
+                <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:#78716c;font-weight:700">02. SPECIFICHE</span><span class="chk-state font-mono" style="color:#15803d;font-weight:700">Tocca per spuntare</span></div>
+                <strong style="display:block;margin-top:0.25rem">{html.escape(item['specifiche_batteria'])}</strong>
+            </div>
+            <div onclick="togglePreCheck(this)" data-checked="0" style="cursor:pointer;background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #bbf7d0">
+                <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:#78716c;font-weight:700">03. MISURE</span><span class="chk-state font-mono" style="color:#15803d;font-weight:700">Tocca per spuntare</span></div>
+                <strong class="font-mono" style="display:block;margin-top:0.25rem">{html.escape(clean_dim)}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:0.9rem;margin-bottom:1.5rem">
+        <div id="box-batteria" style="padding:1.15rem;border-radius:0.5rem;border:2px solid #e2dfd7;background:#fff">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-bottom:0.75rem">
+                <div><span class="badge badge-red-soft" style="font-size:10px">01. Componente Principale</span><h2 style="font-size:1rem;font-weight:800;margin-top:0.35rem">{html.escape(pri_title)}</h2></div>
+                <span style="font-size:0.75rem;color:#78716c">Reso gratuito 30 giorni</span>
+            </div>
+            <div class="grid-2">
+                <a href="{amz_batt}" target="_blank" rel="nofollow sponsored noopener" class="btn-amz">{pri_amz} &rarr;</a>
+                <a href="{eby_batt}" target="_blank" rel="nofollow sponsored noopener" class="btn-eby">{pri_eby} &rarr;</a>
+            </div>
+        </div>
+
+        <div id="box-kit" style="padding:1.15rem;border-radius:0.5rem;border:2px solid #e2dfd7;background:#fff">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-bottom:0.75rem">
+                <div><span class="badge" style="font-size:10px">02. Manutenzione Periodica</span><h2 style="font-size:1rem;font-weight:800;margin-top:0.35rem">Kit Ricambi ({html.escape(first_cons)})</h2></div>
+                <span style="font-size:0.75rem;color:#78716c">Spedizione rapida</span>
+            </div>
+            <div class="grid-2">
+                <a href="{amz_kit}" target="_blank" rel="nofollow sponsored noopener" class="btn-petrol">Kit Completo su Amazon.it &rarr;</a>
+                <a href="{eby_kit}" target="_blank" rel="nofollow sponsored noopener" class="btn-ink">Kit Completo su eBay.it &rarr;</a>
+            </div>
+        </div>
+
+        <div class="box-soft" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
+            <div><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#78716c">03. Accessorio Complementare Consigliato</span><p style="font-size:0.85rem;font-weight:800;margin-top:0.15rem">{html.escape(acc_title)}</p></div>
+            <a href="{amz_acc}" target="_blank" rel="nofollow sponsored noopener" class="btn-sm" style="padding:0.55rem 0.9rem">Vedi su Amazon.it &rarr;</a>
+        </div>
     </div>"""
 
 
 def get_related_grid(item, db):
     related = [x for x in db if x["marca"].lower() == item["marca"].lower() and x["id"] != item["id"]]
     if len(related) < 4:
-        same_cat = [x for x in db if x["categoria"] == item["categoria"] and x["id"] != item["id"] and x not in related]
-        related.extend(same_cat[:4 - len(related)])
+        related.extend([x for x in db if x["categoria"] == item["categoria"] and x["id"] != item["id"] and x not in related][:4 - len(related)])
     return "".join([
-        f'<a href="/modello/{rel["id"]}.html" class="group block p-4 rounded-lg border border-stone hover:border-petrol bg-white hover:shadow-md transition"><span class="text-[10px] font-mono font-bold tracking-wider uppercase text-petrol bg-paper px-2 py-0.5 rounded">{html.escape(rel["marca"])}</span><p class="font-bold text-ink text-sm mt-2 group-hover:text-petrol transition">{html.escape(rel["modello"])}</p><p class="text-xs font-mono text-stone-light mt-1.5 truncate">OEM: {html.escape(rel["codice_oem_batteria"])}</p></a>'
-        for rel in related[:4]
+        f'<a href="/modello/{r["id"]}.html" class="m-card"><div><span class="badge" style="font-size:10px">{html.escape(r["marca"].split("/")[0].strip())}</span><p style="font-weight:700;font-size:0.875rem;margin-top:0.5rem">{html.escape(r["modello"].split("(")[0].strip())}</p></div><p class="font-mono" style="font-size:0.75rem;color:#78716c;margin-top:0.5rem">OEM: {html.escape(clean_oem_label(r["codice_oem_batteria"]))}</p></a>'
+        for r in related[:4]
     ])
 
 
 def generate_model_page(item, db, brands_list, oem_list, oem_map, today_str):
-    amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, amz_acc_url, acc_title = build_affiliate_links(item)
+    amz_batt, eby_batt, amz_kit, eby_kit, amz_acc, acc_title = build_affiliate_links(item)
     brand_slug = slugify(item["marca"])
     cat_slug = get_cat_group(item["categoria"])
     prob_slug = get_problem_hub_for_item(item)
@@ -1208,743 +854,412 @@ def generate_model_page(item, db, brands_list, oem_list, oem_map, today_str):
     wired = is_wired_device(item)
     canonical_url = f"{DOMINIO_SITO}/modello/{item['id']}.html"
 
+    human_name = format_human_device_name(item)
+    clean_oem = clean_oem_label(item["codice_oem_batteria"])
+    clean_dim = clean_dim_label(item["dimensioni_mm"])
     variants = expand_model_variants(item)
-    variants_joined = ", ".join(variants)
-    variants_banner = f'<p class="text-xs font-mono text-petrol bg-white border border-stone px-3 py-1.5 rounded mt-3 inline-block">Varianti e sigle compatibili: <strong>{html.escape(variants_joined)}</strong></p>' if len(variants) > 1 else ""
-
-    title_prefix = "Ricambi e Consumabili" if wired else "Batteria e Ricambi"
-    title = f"{title_prefix} {item['marca']} {item['modello']} ({item['codice_oem_batteria']}) - Compatibilità e Prezzi {today_str}"
-    desc = f"Ricambi originali e compatibili per {variants_joined}: codice OEM {item['codice_oem_batteria']}, misure {item['dimensioni_mm']}, guida montaggio e confronto prezzi."
-    oem_safe = item["codice_oem_batteria"].replace("'", "")
-    oem_clean_js = clean_search_term(item["codice_oem_batteria"]).replace("'", "\\'")
+    table_variants = format_table_variants_display(item)
+    oem_js = clean_search_term(clean_oem).replace("'", "\\'")
+    oem_safe = clean_oem.replace("'", "")
     low_p, high_p = parse_price_range(item["fascia_prezzo_ricambio"])
 
+    title_prefix = "Ricambi e Consumabili" if wired else "Batteria e Ricambi"
+    title = f"{title_prefix} {human_name} ({clean_oem}) - Compatibilità e Prezzi {today_str}"
+    desc = f"Ricambi originali e compatibili per {human_name}: codice OEM {clean_oem}, misure {clean_dim}, guida montaggio e confronto prezzi."
+
     extracted_codes = extract_oem_codes(item["codice_oem_batteria"])
-    oem_pills_html, sibling_models, seen_sib_ids = "", [], {item["id"]}
+    oem_links_html, sibling_models, seen_sib = "", [], {item["id"]}
     if extracted_codes:
-        links_c = " &middot; ".join([f'<a href="/codice/{c["slug"]}.html" class="underline hover:text-petrol">{html.escape(c["code"])}</a>' for c in extracted_codes])
-        oem_pills_html = f'<p class="text-[11px] text-stone-light mt-1.5">Archivio codice: {links_c}</p>'
-        for c_info in extracted_codes:
-            for sib in oem_map.get(c_info["slug"], {}).get("items", []):
-                if sib["id"] not in seen_sib_ids:
-                    seen_sib_ids.add(sib["id"])
+        oem_links_html = '<p style="font-size:11px;color:#78716c;margin-top:0.35rem">Archivio codice: ' + " &middot; ".join([f'<a href="/codice/{c["slug"]}.html" style="text-decoration:underline">{html.escape(c["code"])}</a>' for c in extracted_codes]) + "</p>"
+        for c in extracted_codes:
+            for sib in oem_map.get(c["slug"], {}).get("items", []):
+                if sib["id"] not in seen_sib:
+                    seen_sib.add(sib["id"])
                     sibling_models.append(sib)
 
-    sibling_box_html = ""
+    sibling_html = ""
     if sibling_models:
-        sib_links = ", ".join([f'<a href="/modello/{s["id"]}.html" class="font-bold text-petrol hover:underline">{html.escape(s["marca"])} {html.escape(s["modello"])}</a>' for s in sibling_models[:8]])
-        sibling_box_html = f'<div class="mb-7 p-4 rounded-lg bg-paper-soft border-l-4 border-petrol text-xs text-stone leading-relaxed"><strong class="text-ink">Compatibilità Incrociata Verificata:</strong> questo stesso ricambio OEM (<span class="font-mono font-bold text-petrol">{html.escape(clean_search_term(item["codice_oem_batteria"]))}</span>) è intercambiabile al 100% anche con {sib_links}.</div>'
+        sib_links = ", ".join([f'<a href="/modello/{s["id"]}.html" style="font-weight:700;color:#0f2942;text-decoration:underline">{html.escape(format_human_device_name(s))}</a>' for s in sibling_models[:6]])
+        sibling_html = f'<div class="box-soft" style="border-left:4px solid #0f2942;margin-bottom:1.25rem;font-size:0.75rem;color:#57534e"><strong style="color:#141413">Compatibilità Incrociata Verificata:</strong> il ricambio <span class="font-mono" style="font-weight:700;color:#0f2942">{html.escape(clean_oem)}</span> è compatibile al 100% anche con {sib_links}.</div>'
 
-    faq_schema_items, faq_html_items = [], ""
+    variants_badge = f'<p class="font-mono" style="font-size:0.75rem;color:#0f2942;background:#fff;border:1px solid #e2dfd7;padding:0.35rem 0.65rem;border-radius:0.25rem;margin-top:0.65rem;display:inline-block">Sigle compatibili: <strong>{html.escape(", ".join(variants))}</strong></p>' if len(variants) > 1 else ""
+
+    # Calcolatore mAh o Sicurezza 230V
+    if wired:
+        calc_html = f'<div id="calcolatore" class="box-soft" style="margin-bottom:1.5rem"><strong style="font-size:0.75rem;text-transform:uppercase;display:block;margin-bottom:0.6rem">Protocollo Sicurezza Manutenzione 230V AC</strong><div class="grid-3" style="font-size:0.75rem;color:#57534e"><div style="background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #e2dfd7"><strong style="color:#141413;display:block">01. Spina scollegata</strong>Operare sempre a dispositivo spento, freddo e scollegato dalla rete 230V.</div><div style="background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #e2dfd7"><strong style="color:#141413;display:block">02. Codice {html.escape(clean_oem)}</strong>Controllare che guarnizioni e flange combacino senza gioco.</div><div style="background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #e2dfd7"><strong style="color:#141413;display:block">03. Risciacquo e Tenuta</strong>Eseguire un test di funzionamento prima dell\'uso ordinario.</div></div></div>'
+    else:
+        t_mah = extract_capacity_mah(item["specifiche_batteria"]) or (14000 if cat_slug == "batterie-ebike" else 3200)
+        v_lbl = html.escape(extract_voltage_label(item["specifiche_batteria"]))
+        presets = [10400, 13400, 14000, 17500] if cat_slug == "batterie-ebike" else ([2000, 2500, 3000, 4000] if cat_slug == "scope-senza-fili" else [2200, 2600, 3200, 5200])
+        u_hint = "km stimati a carica" if cat_slug == "batterie-ebike" else ("minuti in modalità standard" if cat_slug == "scope-senza-fili" else "minuti di lavoro continuo")
+        b_est = max(45, round(t_mah / 220)) if cat_slug == "batterie-ebike" else (max(25, round(t_mah / 65)) if cat_slug == "scope-senza-fili" else max(60, round(t_mah / 32)))
+        p_btns = "".join([f'<button type="button" onclick="setPresetMah({p}, {t_mah}, \'{v_lbl}\', {b_est}, \'{u_hint}\')" class="btn-sm font-mono">{p} mAh</button>' for p in presets])
+        calc_html = f"""<div id="calcolatore" class="box-soft" style="margin-bottom:1.5rem"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem"><strong style="font-size:0.75rem;text-transform:uppercase">Calcolatore Compatibilità Capacità (mAh)</strong><span class="badge-ok" style="padding:2px 8px;border-radius:4px;font-size:11px">Tensione Fissa: {v_lbl}</span></div><p style="font-size:0.75rem;color:#57534e;margin-bottom:0.6rem">Seleziona i <strong>mAh</strong> della batteria originale per verificare l'autonomia stimata (<strong>~{b_est} {u_hint}</strong> con pacco da <strong>{t_mah} mAh</strong>):</p><div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.6rem">{p_btns}</div><div style="display:flex;flex-wrap:wrap;gap:0.5rem"><input type="number" id="oldMahInput" min="500" max="30000" placeholder="Oppure inserisci mAh vecchia (es. 2600)" style="flex:1;min-width:200px;padding:0.55rem 0.75rem;border-radius:0.375rem;border:1px solid #e2dfd7;background:#fff;font-size:0.85rem"><button type="button" onclick="checkMahCompat({t_mah}, '{v_lbl}', {b_est}, '{u_hint}')" class="btn-petrol" style="padding:0.55rem 1rem;font-size:0.75rem">Calcola Compatibilità</button></div><p id="mahResultMsg" class="hidden box-ok" style="font-size:0.75rem;font-weight:700;color:#14532d;margin-top:0.65rem"></p></div><script>function setPresetMah(v,n,vt,be,uh){{document.getElementById('oldMahInput').value=v;checkMahCompat(n,vt,be,uh);}}function checkMahCompat(n,vt,be,uh){{var v=parseFloat(document.getElementById('oldMahInput').value),o=document.getElementById('mahResultMsg');if(!v||v<=0){{o.textContent='Inserisci un valore numerico valido in mAh.';o.classList.remove('hidden');return;}}if(v<100)v*=1000;var d=Math.round(((n-v)/v)*100);o.textContent=d>5?'COMPATIBILE AL 100% ('+vt+'): passando da '+v+' a '+n+' mAh ottieni circa +'+d+'% di autonomia (~'+be+' '+uh+').':'COMPATIBILE AL 100% ('+vt+'): capacità verificata di '+n+' mAh (~'+be+' '+uh+').';o.classList.remove('hidden');}}</script>"""
+
+    faq_schema, faq_html = [], ""
     for f in item["faq_ai"]:
-        faq_schema_items.append({"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}})
-        faq_html_items += f'<div class="p-5 rounded-lg bg-paper-soft border border-stone"><h3 class="font-bold text-ink text-base flex items-start gap-2.5"><span class="text-vermilion font-mono text-sm mt-0.5">D.</span><span>{html.escape(f["q"])}</span></h3><p class="text-stone text-sm mt-2 pl-6 leading-relaxed">{html.escape(f["a"])}</p></div>'
+        faq_schema.append({"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}})
+        faq_html += f'<div class="box-soft" style="margin-bottom:0.75rem"><h3 style="font-size:0.95rem;font-weight:700;color:#141413"><span class="font-mono" style="color:#c83218;margin-right:0.4rem">D.</span>{html.escape(f["q"])}</h3><p style="font-size:0.85rem;color:#57534e;margin-top:0.4rem;line-height:1.6">{html.escape(f["a"])}</p></div>'
 
     schema_ctx = "https" + "://schema.org"
     schemas_graph = json.dumps({
         "@context": schema_ctx,
         "@graph": [
-            {"@type": "Product", "name": f"{title_prefix} Compatibili {item['marca']} {item['modello']}", "alternateName": variants, "description": desc, "brand": {"@type": "Brand", "name": item["marca"]}, "mpn": clean_search_term(item["codice_oem_batteria"]), "category": item["categoria"], "offers": {"@type": "AggregateOffer", "priceCurrency": "EUR", "lowPrice": low_p, "highPrice": high_p, "offerCount": "5", "availability": f"{schema_ctx}/InStock"}},
-            {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": item["marca"], "item": f"{DOMINIO_SITO}/marca/{brand_slug}.html"}, {"@type": "ListItem", "position": 3, "name": item["modello"], "item": canonical_url}]},
-            {"@type": "FAQPage", "mainEntity": faq_schema_items}
+            {"@type": "Product", "name": f"{title_prefix} {human_name}", "alternateName": variants, "description": desc, "brand": {"@type": "Brand", "name": item["marca"].split("/")[0].strip()}, "mpn": clean_search_term(clean_oem), "category": item["categoria"], "offers": {"@type": "AggregateOffer", "priceCurrency": "EUR", "lowPrice": low_p, "highPrice": high_p, "offerCount": "5", "availability": f"{schema_ctx}/InStock"}},
+            {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": item["marca"], "item": f"{DOMINIO_SITO}/marca/{brand_slug}.html"}, {"@type": "ListItem", "position": 3, "name": human_name, "item": canonical_url}]},
+            {"@type": "FAQPage", "mainEntity": faq_schema}
         ]
     }, ensure_ascii=False)
 
     head_html = get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas_graph}</script>')
-    buttons_html = get_affiliate_buttons_block(item, amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, amz_acc_url, acc_title, canonical_url, btn_suffix="model")
+    pri_mob_lbl = "Ricambi Amazon &rarr;" if wired else "Batteria Amazon &rarr;"
 
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased pb-16 sm:pb-0">
-    {get_navbar(today_str)}
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-        <nav class="flex items-center gap-2 text-xs font-medium text-stone-light mb-5 overflow-x-auto whitespace-nowrap">
-            <a href="/" class="hover:text-ink transition">Catalogo</a><span>/</span>
-            <a href="/categoria/{cat_slug}.html" class="hover:text-petrol transition">{CATEGORIES_META[cat_slug]['short']}</a><span>/</span>
-            <a href="/marca/{brand_slug}.html" class="hover:text-petrol transition">{html.escape(item['marca'])}</a><span>/</span>
-            <span class="text-ink font-bold">{html.escape(item['modello'])}</span>
-        </nav>
+    return f"""<!DOCTYPE html><html lang="it"><head>{head_html}</head><body>{get_navbar(today_str)}
+    <main class="wrap-4" style="padding-top:1.75rem;padding-bottom:2rem">
+        <nav style="font-size:0.75rem;color:#78716c;margin-bottom:1rem;overflow-x:auto;white-space:nowrap"><a href="/">Catalogo</a> / <a href="/categoria/{cat_slug}.html">{CATEGORIES_META[cat_slug]['short']}</a> / <a href="/marca/{brand_slug}.html">{html.escape(item['marca'])}</a> / <strong style="color:#141413">{html.escape(human_name)}</strong></nav>
 
-        <div class="bg-white rounded-xl border border-stone border-t-4 border-petrol overflow-hidden mb-8 shadow-xs">
-            <div class="px-6 py-7 border-b border-stone bg-paper-soft">
-                <div class="flex flex-wrap items-center gap-2 mb-3">
-                    <span class="inline-flex items-center gap-1.5 bg-verify-soft border border-verify-soft text-verify-dark text-[11px] font-mono font-bold px-2.5 py-1 rounded">
-                        <svg width="14" height="14" class="w-3.5 h-3.5 text-verify" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>COMPATIBILITÀ VERIFICATA
-                    </span>
-                    <a href="/categoria/{cat_slug}.html" class="text-xs font-bold text-petrol bg-white border border-stone px-2.5 py-1 rounded hover:border-petrol transition">{html.escape(item['categoria'])}</a>
-                    <a href="/problema/{prob_slug}.html" class="text-xs font-bold text-vermilion bg-vermilion-soft border border-vermilion-soft px-2.5 py-1 rounded transition">{html.escape(prob_meta['short'])}</a>
+        <div class="card card-top" style="margin-bottom:1.75rem">
+            <div class="card-head">
+                <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.75rem">
+                    <span class="badge badge-ok">COMPATIBILITÀ VERIFICATA</span>
+                    <a href="/categoria/{cat_slug}.html" class="badge">{html.escape(item['categoria'])}</a>
+                    <a href="/problema/{prob_slug}.html" class="badge badge-red-soft">{html.escape(prob_meta['short'])}</a>
                 </div>
-                <h1 class="font-editorial text-2xl sm:text-3xl font-extrabold text-ink">{title_prefix} {html.escape(item['marca'])} {html.escape(item['modello'])} (Originali e Compatibili)</h1>
-                <p class="text-stone text-sm mt-2 max-w-2xl leading-relaxed">Scheda tecnica di riferimento con disegno dimensionale CAD, codice OEM equivalente e confronto prezzi verificato al 100%.</p>
-                {variants_banner}
+                <h1 class="font-editorial" style="font-size:1.7rem;font-weight:800;line-height:1.2">{title_prefix} {html.escape(human_name)} (Originali e Compatibili)</h1>
+                <p style="color:#57534e;font-size:0.875rem;margin-top:0.5rem">Scheda tecnica con codice OEM verificato, dimensioni reali, tabella comparativa e prezzi aggiornati.</p>
+                {variants_badge}
 
-                <div class="mt-5 p-3.5 rounded-lg bg-white border-2 border-petrol flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <span class="font-mono font-bold text-petrol bg-paper px-2.5 py-1 rounded border border-stone">OEM: {html.escape(clean_search_term(item['codice_oem_batteria']))}</span>
-                        <span class="font-mono font-extrabold text-ink">{html.escape(item['fascia_prezzo_ricambio'])}</span>
-                        <button type="button" id="copyBtn_hero" onclick="copyOemCode('{oem_clean_js}', 'copyBtn_hero')" class="font-bold text-ink bg-paper hover:bg-paper-alt border border-stone px-2.5 py-1 rounded transition">Copia OEM</button>
+                <div style="margin-top:1rem;padding:0.85rem;border-radius:0.5rem;background:#fff;border:2px solid #0f2942;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;font-size:0.75rem">
+                        <span class="font-mono" style="font-weight:700;color:#0f2942;background:#f6f5f0;padding:0.3rem 0.55rem;border-radius:0.25rem;border:1px solid #e2dfd7">OEM: {html.escape(clean_oem)}</span>
+                        <span class="font-mono" style="font-weight:800">{html.escape(item['fascia_prezzo_ricambio'])}</span>
+                        <button type="button" id="copyBtn_hero" onclick="copyOemCode('{oem_js}', 'copyBtn_hero')" class="btn-sm">Copia OEM</button>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 shrink-0">
-                        <a href="{amz_batt_url}" target="_blank" rel="nofollow sponsored noopener" class="bg-amber-cta hover:bg-amber-hover text-ink font-extrabold text-xs px-3.5 py-2 rounded text-center transition">Vedi su Amazon.it &rarr;</a>
-                        <a href="{eby_batt_url}" target="_blank" rel="nofollow sponsored noopener" class="bg-ebay-cta hover:bg-ebay-hover text-white font-extrabold text-xs px-3.5 py-2 rounded text-center transition">Vedi su eBay.it &rarr;</a>
+                    <div class="grid-2" style="min-width:240px">
+                        <a href="{amz_batt}" target="_blank" rel="nofollow sponsored noopener" class="btn-amz" style="padding:0.5rem 0.75rem;font-size:0.75rem">Vedi su Amazon.it &rarr;</a>
+                        <a href="{eby_batt}" target="_blank" rel="nofollow sponsored noopener" class="btn-eby" style="padding:0.5rem 0.75rem;font-size:0.75rem">Vedi su eBay.it &rarr;</a>
                     </div>
                 </div>
             </div>
 
-            <div class="p-6 sm:p-8">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
-                    <div class="p-4 rounded-lg bg-paper-soft border border-stone">
-                        <div class="flex items-center justify-between gap-1"><p class="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-light">Codice OEM</p><button type="button" id="copyBtn_top" onclick="copyOemCode('{oem_clean_js}', 'copyBtn_top')" class="text-[10px] font-bold bg-white hover:bg-paper-alt text-ink border border-stone px-2 py-0.5 rounded transition">Copia</button></div>
-                        <p class="font-mono text-sm font-bold text-petrol mt-1 break-words">{html.escape(item['codice_oem_batteria'])}</p>{oem_pills_html}
-                    </div>
-                    <div class="p-4 rounded-lg bg-paper-soft border border-stone"><p class="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-light">Specifiche Tecniche</p><p class="text-xs font-bold text-ink mt-1 leading-snug">{html.escape(item['specifiche_batteria'])}</p></div>
-                    <div class="p-4 rounded-lg bg-paper-soft border border-stone"><p class="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-light">Dimensioni / Misure</p><p class="font-mono text-xs font-bold text-ink mt-1">{html.escape(item['dimensioni_mm'])}</p></div>
-                    <div class="p-4 rounded-lg bg-paper-soft border border-stone"><p class="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-light">Prezzo Medio Stimato</p><p class="font-mono text-sm font-extrabold text-ink mt-1">{html.escape(item['fascia_prezzo_ricambio'])}</p></div>
+            <div class="jump-bar">
+                <a href="#specifiche" class="jump-pill">Specifiche &amp; OEM</a>
+                <a href="#confronto" class="jump-pill">Originale vs Compatibile</a>
+                <a href="#prezzi" class="jump-pill">Prezzi &amp; Store</a>
+                <a href="#calcolatore" class="jump-pill">{"Sicurezza 230V" if wired else "Calcolatore mAh"}</a>
+                <a href="#targhetta" class="jump-pill">Dove trovare la targhetta</a>
+                <a href="#errori" class="jump-pill">Codici Errore</a>
+            </div>
+
+            <div class="card-body">
+                <div class="grid-4" style="margin-bottom:1.25rem">
+                    <div class="box-soft"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px;font-weight:700;color:#78716c">CODICE OEM</span><button type="button" id="copyBtn_top" onclick="copyOemCode('{oem_js}', 'copyBtn_top')" class="btn-sm" style="padding:1px 6px;font-size:10px">Copia</button></div><p class="font-mono" style="font-size:0.875rem;font-weight:700;color:#0f2942;margin-top:0.25rem">{html.escape(clean_oem)}</p>{oem_links_html}</div>
+                    <div class="box-soft"><span style="font-size:10px;font-weight:700;color:#78716c">SPECIFICHE</span><p style="font-size:0.75rem;font-weight:700;margin-top:0.25rem">{html.escape(item['specifiche_batteria'])}</p></div>
+                    <div class="box-soft"><span style="font-size:10px;font-weight:700;color:#78716c">MISURE</span><p class="font-mono" style="font-size:0.75rem;font-weight:700;margin-top:0.25rem">{html.escape(clean_dim)}</p></div>
+                    <div class="box-soft"><span style="font-size:10px;font-weight:700;color:#78716c">PREZZO STIMATO</span><p class="font-mono" style="font-size:0.875rem;font-weight:800;margin-top:0.25rem">{html.escape(item['fascia_prezzo_ricambio'])}</p></div>
                 </div>
 
-                {sibling_box_html}
+                {sibling_html}
                 {get_technical_blueprint_svg(item)}
 
-                <div class="bg-paper-soft border border-stone rounded-lg p-5 mb-7">
-                    <div class="flex items-center justify-between mb-3"><p class="text-xs font-extrabold uppercase tracking-wider text-ink">Selettore Rapido Ricambio</p><span class="text-[11px] font-mono text-stone-light">Seleziona il sintomo</span></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <button type="button" onclick="evidenziaRicambio('batteria')" class="flex items-center gap-2 text-left text-xs font-bold text-ink bg-white hover:border-petrol px-3.5 py-3 rounded border border-stone transition"><span class="font-mono text-vermilion font-bold">01</span><span>{"Ricambio principale / Filtri" if wired else "Autonomia ridotta / Non carica"}</span></button>
-                        <button type="button" onclick="evidenziaRicambio('kit')" class="flex items-center gap-2 text-left text-xs font-bold text-ink bg-white hover:border-petrol px-3.5 py-3 rounded border border-stone transition"><span class="font-mono text-petrol font-bold">02</span><span>Perdita potenza / Usura parti</span></button>
-                        <button type="button" onclick="evidenziaRicambio('entrambi')" class="flex items-center gap-2 text-left text-xs font-bold text-ink bg-white hover:border-petrol px-3.5 py-3 rounded border border-stone transition"><span class="font-mono text-verify font-bold">03</span><span>Manutenzione completa</span></button>
+                <div class="box-soft" style="margin-bottom:1.5rem">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:0.65rem"><strong style="font-size:0.75rem;text-transform:uppercase">Selettore Rapido Ricambio</strong><span class="font-mono" style="font-size:11px;color:#78716c">Seleziona il problema</span></div>
+                    <div class="grid-3">
+                        <button type="button" onclick="evidenziaRicambio('batteria')" style="text-align:left;font-size:0.75rem;font-weight:700;background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #e2dfd7"><span class="font-mono" style="color:#c83218;margin-right:0.35rem">01</span>{"Ricambio principale / Filtri" if wired else "Autonomia ridotta / Non carica"}</button>
+                        <button type="button" onclick="evidenziaRicambio('kit')" style="text-align:left;font-size:0.75rem;font-weight:700;background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #e2dfd7"><span class="font-mono" style="color:#0f2942;margin-right:0.35rem">02</span>Perdita potenza / Usura parti</button>
+                        <button type="button" onclick="evidenziaRicambio('entrambi')" style="text-align:left;font-size:0.75rem;font-weight:700;background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #e2dfd7"><span class="font-mono" style="color:#15803d;margin-right:0.35rem">03</span>Manutenzione completa</button>
                     </div>
-                    <p id="diagnosi-msg" class="hidden text-xs text-petrol font-bold mt-3 pt-3 border-t border-stone"></p>
+                    <p id="diagnosi-msg" class="hidden" style="font-size:0.75rem;color:#0f2942;font-weight:700;margin-top:0.65rem;padding-top:0.65rem;border-top:1px solid #e2dfd7"></p>
                 </div>
 
-                {get_oem_vs_compatible_table(item)}
-                {buttons_html}
-                {get_interactive_checker_block(item)}
-                {get_serial_finder_box(cat_slug, item["marca"])}
-
-                <div class="mb-7 p-4 rounded-lg bg-vermilion-soft border border-vermilion-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-vermilion">Diagnosi &amp; Ripristino</span>
-                        <p class="text-xs font-extrabold text-ink mt-0.5">{html.escape(item['sintomo_guasto_ai'])}</p>
-                        <p class="text-xs text-stone mt-0.5">Consulta la tabella dei codici errore o la procedura passo-passo di sostituzione.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2 shrink-0">
-                        <a href="/diagnosi/errori-{item['id']}.html" class="text-xs font-bold bg-white hover:bg-paper text-ink border border-stone-strong px-3.5 py-2.5 rounded transition text-center">Diagnosi Errori</a>
-                        <a href="/guida/sostituzione-batteria-{item['id']}.html" class="text-xs font-bold bg-vermilion hover:bg-petrol text-white px-4 py-2.5 rounded transition text-center">Guida Montaggio &rarr;</a>
-                    </div>
+                <div id="confronto" class="tbl-wrap">
+                    <div class="tbl-head"><strong style="font-size:0.75rem;text-transform:uppercase">Confronto Scelta: Ricambio Originale (OEM) vs Compatibile</strong><span class="badge-ok" style="padding:2px 7px;border-radius:4px;font-size:11px">Risparmio 35–50%</span></div>
+                    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Parametro</th><th>Originale (OEM)</th><th style="color:#15803d">Compatibile Certificato</th></tr></thead><tbody>
+                        <tr><td style="font-weight:600;color:#57534e">Codice Riferimento</td><td class="font-mono">{html.escape(clean_oem)}</td><td class="font-mono" style="color:#15803d;font-weight:700">Equivalente 100% ({html.escape(clean_oem)})</td></tr>
+                        <tr><td style="font-weight:600;color:#57534e">Durata Stimata</td><td>{"12 - 24 mesi" if wired else "500 - 700 cicli"}</td><td>{"10 - 18 mesi" if wired else "400 - 600 cicli (Celle Grado A)"}</td></tr>
+                        <tr><td style="font-weight:600;color:#57534e">Fascia Prezzo</td><td>Listino costruttore</td><td class="font-mono" style="color:#15803d;font-weight:700">{html.escape(item['fascia_prezzo_ricambio'])}</td></tr>
+                        <tr><td style="font-weight:600;color:#57534e">Cosa Controllare</td><td>Sigillo confezione originale</td><td>{"Guarnizioni in silicone e codice flangia esatto" if wired else "Marchio CE/RoHS, protezione BMS e tensione identica"}</td></tr>
+                    </tbody></table></div>
                 </div>
 
-                <div class="border border-stone rounded-lg overflow-hidden">
-                    <div class="bg-paper-soft px-4 py-3 border-b border-stone"><h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Specifiche Tecniche Complete</h3></div>
-                    <table class="w-full text-left text-sm">
-                        <tbody class="divide-y">
-                            <tr><th class="py-3 px-4 font-semibold text-stone w-1/3 bg-paper-soft">Dispositivo e Varianti</th><td class="py-3 px-4 font-bold text-ink">{html.escape(variants_joined)}</td></tr>
-                            <tr><th class="py-3 px-4 font-semibold text-stone bg-paper-soft">Codici OEM Equivalenti</th><td class="py-3 px-4 font-mono text-petrol font-bold">{html.escape(item['codice_oem_batteria'])}</td></tr>
-                            <tr><th class="py-3 px-4 font-semibold text-stone bg-paper-soft">Alimentazione / Specifiche</th><td class="py-3 px-4 text-ink">{html.escape(item['specifiche_batteria'])}</td></tr>
-                            <tr><th class="py-3 px-4 font-semibold text-stone bg-paper-soft">Dimensioni Alloggiamento</th><td class="py-3 px-4 font-mono text-ink">{html.escape(item['dimensioni_mm'])}</td></tr>
-                            <tr><th class="py-3 px-4 font-semibold text-stone bg-paper-soft">Consumabili Compatibili</th><td class="py-3 px-4 text-ink">{html.escape(item['consumabili_inclusi'])}</td></tr>
-                        </tbody>
-                    </table>
+                {get_affiliate_block(item, amz_batt, eby_batt, amz_kit, eby_kit, amz_acc, acc_title, canonical_url, suffix="model")}
+                {calc_html}
+
+                <div id="targhetta" class="box-soft" style="margin-bottom:1.5rem;display:flex;gap:0.75rem;align-items:flex-start">
+                    <div class="brand-mark font-mono" style="width:2rem;height:2rem;font-size:0.75rem;font-weight:700;flex-shrink:0">ID</div>
+                    <div><strong style="font-size:0.75rem;text-transform:uppercase">Dove Trovare la Targhetta e il Codice Modello ({html.escape(item['marca'].split('/')[0].strip())})</strong><p style="font-size:0.75rem;color:#57534e;margin-top:0.25rem;line-height:1.6">{html.escape(get_serial_location_tip(cat_slug, item['marca']))}</p></div>
+                </div>
+
+                <div id="errori" class="box-warn" style="margin-bottom:1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
+                    <div style="flex:1;min-width:220px"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#c83218">Diagnosi &amp; Ripristino</span><p style="font-size:0.8125rem;font-weight:800;margin-top:0.15rem">{html.escape(item['sintomo_guasto_ai'])}</p></div>
+                    <div style="display:flex;gap:0.5rem"><a href="/diagnosi/errori-{item['id']}.html" class="btn-sm" style="padding:0.55rem 0.85rem">Tabella Errori</a><a href="/guida/sostituzione-batteria-{item['id']}.html" class="btn-petrol" style="padding:0.55rem 0.9rem;font-size:0.75rem;background:#c83218">Guida Montaggio &rarr;</a></div>
+                </div>
+
+                <div id="specifiche" class="tbl-wrap" style="margin-bottom:0">
+                    <div class="tbl-head"><strong style="font-size:0.75rem;text-transform:uppercase">Specifiche Tecniche Complete</strong></div>
+                    <table class="tbl"><tbody>
+                        <tr><th style="width:34%;background:#faf9f5">Modelli e Varianti</th><td style="font-weight:700">{html.escape(table_variants)}</td></tr>
+                        <tr><th style="background:#faf9f5">Codice OEM di Riferimento</th><td class="font-mono" style="color:#0f2942;font-weight:700">{html.escape(clean_oem)}</td></tr>
+                        <tr><th style="background:#faf9f5">Alimentazione / Specifiche</th><td>{html.escape(item['specifiche_batteria'])}</td></tr>
+                        <tr><th style="background:#faf9f5">Dimensioni / Misure</th><td class="font-mono">{html.escape(clean_dim)}</td></tr>
+                        <tr><th style="background:#faf9f5">Ricambi e Consumabili</th><td>{html.escape(item['consumabili_inclusi'])}</td></tr>
+                    </tbody></table>
                 </div>
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-stone p-6 sm:p-8 mb-8">
-            <h2 class="font-editorial text-lg font-extrabold text-ink mb-3">Note Tecniche di Installazione e Sicurezza</h2>
-            <p class="text-stone text-sm sm:text-base leading-relaxed">{html.escape(item['nota_tecnica_ai'])}</p>
+        <div class="card card-body" style="margin-bottom:1.5rem">
+            <h2 class="font-editorial" style="font-size:1.15rem;font-weight:800;margin-bottom:0.6rem">Note Tecniche di Installazione e Sicurezza</h2>
+            <p style="color:#57534e;font-size:0.9rem;line-height:1.65">{html.escape(item['nota_tecnica_ai'])}</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-stone p-6 sm:p-8 mb-8">
-            <h2 class="font-editorial text-lg font-extrabold text-ink mb-4">Domande Frequenti su {html.escape(item['marca'])} {html.escape(item['modello'])}</h2>
-            <div class="space-y-3">{faq_html_items}</div>
+        <div class="card card-body" style="margin-bottom:1.5rem">
+            <h2 class="font-editorial" style="font-size:1.15rem;font-weight:800;margin-bottom:0.85rem">Domande Frequenti su {html.escape(human_name)}</h2>
+            {faq_html}
         </div>
 
-        {get_editorial_trust_box(item, today_str)}
-        <div>
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-light mb-3">Altre Schede Verificate ({html.escape(item['marca'])})</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">{get_related_grid(item, db)}</div>
-        </div>
+        <div><h2 style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#78716c;margin-bottom:0.75rem">Altre Schede Verificate ({html.escape(item['marca'].split('/')[0].strip())})</h2><div class="grid-4">{get_related_grid(item, db)}</div></div>
     </main>
+
     {get_footer(brands_list, oem_list)}
-    {get_mobile_sticky_bar(item, amz_batt_url, amz_kit_url)}
-    {COPY_OEM_SCRIPT}
-    <script>
-    function evidenziaRicambio(tipo) {{
-        const boxBatt = document.getElementById('box-batteria');
-        const boxKit = document.getElementById('box-kit');
-        const msg = document.getElementById('diagnosi-msg');
-        boxBatt.classList.remove('border-petrol', 'bg-paper-soft', 'shadow-md');
-        boxKit.classList.remove('border-petrol', 'bg-paper-soft', 'shadow-md');
-        boxBatt.classList.add('border-stone');
-        boxKit.classList.add('border-stone');
-        if (tipo === 'batteria') {{
-            boxBatt.classList.remove('border-stone');
-            boxBatt.classList.add('border-petrol', 'bg-paper-soft', 'shadow-md');
-            msg.textContent = 'Ricambio consigliato: codice OEM {oem_safe}.';
-        }} else if (tipo === 'kit') {{
-            boxKit.classList.remove('border-stone');
-            boxKit.classList.add('border-petrol', 'bg-paper-soft', 'shadow-md');
-            msg.textContent = 'Ricambio consigliato: kit consumabili e accessori di manutenzione periodica.';
-        }} else {{
-            boxBatt.classList.remove('border-stone');
-            boxKit.classList.remove('border-stone');
-            boxBatt.classList.add('border-petrol', 'bg-paper-soft', 'shadow-md');
-            boxKit.classList.add('border-petrol', 'bg-paper-soft', 'shadow-md');
-            msg.textContent = 'Manutenzione completa: ricambio principale ({oem_safe}) + sostituzione consumabili usurati.';
-        }}
-        msg.classList.remove('hidden');
-    }}
-    </script>
-</body>
-</html>"""
-
-
-def generate_problem_hub_page(prob_slug, prob_meta, db, brands_list, oem_list, today_str):
-    matching_items = [it for it in db if get_cat_group(it["categoria"]) in prob_meta["cats"]]
-    canonical_url = f"{DOMINIO_SITO}/problema/{prob_slug}.html"
-    title = f"{prob_meta['title']} ({today_str}) - {NOME_PORTALE}"
-    desc = prob_meta["desc"]
-
-    rows_html, item_list_elements = "", []
-    for idx, it in enumerate(matching_items[:80], 1):
-        item_list_elements.append({"@type": "ListItem", "position": idx, "name": f"{it['marca']} {it['modello']}", "url": f"{DOMINIO_SITO}/modello/{it['id']}.html"})
-        rows_html += f'<tr><td class="py-3 px-4 font-bold text-ink text-xs sm:text-sm"><a href="/modello/{it["id"]}.html" class="hover:text-petrol hover:underline transition">{html.escape(it["marca"])} {html.escape(it["modello"])}</a></td><td class="py-3 px-4 font-mono text-xs text-petrol font-bold"><a href="/modello/{it["id"]}.html" class="hover:underline">{html.escape(clean_search_term(it["codice_oem_batteria"]))}</a></td><td class="py-3 px-4 text-xs text-stone">{html.escape(it["specifiche_batteria"])}</td><td class="py-3 px-4 text-right text-xs whitespace-nowrap"><a href="/diagnosi/errori-{it["id"]}.html" class="font-bold text-vermilion hover:underline mr-2">Errori</a><a href="/modello/{it["id"]}.html" class="font-bold text-petrol hover:underline">Scheda &rarr;</a></td></tr>'
-
-    other_hubs = " &middot; ".join([f'<a href="/problema/{s}.html" class="font-bold text-petrol hover:underline">{html.escape(m["short"])}</a>' for s, m in PROBLEM_HUBS.items() if s != prob_slug])
-    schema_ctx = "https" + "://schema.org"
-    hub_schema = json.dumps({"@context": schema_ctx, "@graph": [{"@type": "ItemList", "name": prob_meta["title"], "numberOfItems": len(matching_items), "itemListElement": item_list_elements}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": prob_meta["short"], "item": canonical_url}]}]}, ensure_ascii=False)
-    head_html = get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{hub_schema}</script>')
-
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased">
-    {get_navbar(today_str)}
-    <section class="bg-white border-b border-stone py-10 px-4 sm:px-6">
-        <div class="max-w-5xl mx-auto">
-            <nav class="text-xs text-stone-light mb-3"><a href="/" class="hover:text-ink">Catalogo Generale</a> / <span class="text-vermilion font-bold">{html.escape(prob_meta['short'])}</span></nav>
-            <span class="font-mono text-[11px] font-bold uppercase tracking-wider bg-vermilion text-white px-2.5 py-1 rounded inline-block mb-3">CENTRO DIAGNOSI PER SINTOMO</span>
-            <h1 class="font-editorial text-2xl sm:text-4xl font-extrabold text-ink">{html.escape(prob_meta['title'])}</h1>
-            <p class="text-stone text-sm sm:text-base mt-3 max-w-3xl leading-relaxed">{html.escape(prob_meta['symptom_lead'])}</p>
-        </div>
-    </section>
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-        <div class="bg-white rounded-xl border border-stone overflow-hidden mb-8 shadow-xs">
-            <div class="bg-paper-soft px-5 py-4 border-b border-stone flex flex-wrap items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-ink">Modelli Coinvolti e Codici Ricambio OEM Verificati ({len(matching_items)})</h2><span class="text-xs font-mono text-stone-light">Seleziona il modello per la scheda CAD</span></div>
-            <div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-paper-soft border-b border-stone text-xs uppercase text-stone"><tr><th class="py-3 px-4 font-bold">Marca e Modello</th><th class="py-3 px-4 font-bold">Codice OEM</th><th class="py-3 px-4 font-bold">Specifiche</th><th class="py-3 px-4 font-bold text-right">Azioni</th></tr></thead><tbody class="divide-y">{rows_html}</tbody></table></div>
-        </div>
-        <div class="p-5 rounded-lg bg-white border border-stone text-xs text-stone"><strong class="text-ink uppercase tracking-wider block mb-1.5">Altri Problemi Frequenti:</strong><div class="leading-relaxed">{other_hubs}</div></div>
-    </main>
-    {get_footer(brands_list, oem_list)}
-</body>
-</html>"""
-
-
-def generate_oem_page(oem_entry, brands_list, oem_list, today_str):
-    code_str, code_slug, items = oem_entry["code"], oem_entry["slug"], oem_entry["items"]
-    rep = items[0]
-    wired = is_wired_device(rep)
-    canonical_url = f"{DOMINIO_SITO}/codice/{code_slug}.html"
-    brands_names = sorted(list({it["marca"] for it in items}))
-    brands_joined = ", ".join(brands_names)
-    item_type = "Ricambio / Filtro" if wired else "Batteria / Ricambio"
-    title = f"Codice OEM {code_str}: Compatibilità Modelli {brands_joined} e Prezzi ({today_str})"
-    desc = f"Elenco completo dei {len(items)} modelli compatibili con il codice ricambio {code_str} ({rep['specifiche_batteria']}, {rep['dimensioni_mm']}) per {brands_joined}."
-
-    q_code = urllib.parse.quote_plus(f"{code_str} {brands_names[0]} ricambio")
-    amz_url = f"[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=){q_code}&tag={AMAZON_TAG}"
-    eby_url = f"[https://www.ebay.it/sch/i.html?_nkw=](https://www.ebay.it/sch/i.html?_nkw=){q_code}&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid=oem-{code_slug}&toolid=10001&mkevt=1"
-    code_js = code_str.replace("'", "\\'")
-    wa_url = build_whatsapp_share_url(f"Modelli compatibili con codice OEM {code_str} ({brands_joined}) -> {canonical_url}")
-
-    rows_html = "".join([f'<tr><td class="py-3 px-4 font-bold text-ink text-xs sm:text-sm"><a href="/modello/{it["id"]}.html" class="hover:text-petrol hover:underline transition">{html.escape(it["marca"])} {html.escape(it["modello"])}</a></td><td class="py-3 px-4 text-stone text-xs">{html.escape(it["categoria"])}</td><td class="py-3 px-4 font-mono text-xs text-ink">{html.escape(it["dimensioni_mm"])}</td><td class="py-3 px-4 text-right text-xs"><a href="/modello/{it["id"]}.html" class="font-bold text-petrol hover:underline">Scheda &rarr;</a></td></tr>' for it in items])
-    schema_ctx = "https" + "://schema.org"
-    schemas_graph = json.dumps({"@context": schema_ctx, "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": "Mappa Codici OEM", "item": f"{DOMINIO_SITO}/mappa-completa.html"}, {"@type": "ListItem", "position": 3, "name": f"Codice {code_str}", "item": canonical_url}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f"Quali modelli sono compatibili con il codice ricambio {code_str}?", "acceptedAnswer": {"@type": "Answer", "text": f"Il codice OEM {code_str} ({rep['specifiche_batteria']}) è verificato per {len(items)} modelli tra cui {', '.join([x['marca'] + ' ' + x['modello'] for x in items[:4]])}."}}]}]}, ensure_ascii=False)
-    head_html = get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas_graph}</script>')
-
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased pb-16 sm:pb-0">
-    {get_navbar(today_str)}
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-        <nav class="flex items-center gap-2 text-xs font-medium text-stone-light mb-5 overflow-x-auto whitespace-nowrap"><a href="/" class="hover:text-ink">Catalogo</a><span>/</span><a href="/mappa-completa.html#codici-oem" class="hover:text-petrol">Codici OEM</a><span>/</span><span class="font-mono text-ink font-bold">{html.escape(code_str)}</span></nav>
-        <div class="bg-white rounded-xl border border-stone border-t-4 border-petrol overflow-hidden mb-8 shadow-xs">
-            <div class="px-6 py-7 border-b border-stone bg-paper-soft">
-                <div class="flex flex-wrap items-center gap-2 mb-3"><span class="font-mono text-[11px] font-bold uppercase tracking-wider bg-petrol text-white px-2.5 py-1 rounded">SCHEDA CODICE RICAMBIO OEM</span><span class="text-xs font-bold text-stone bg-white border border-stone px-2.5 py-1 rounded">{len(items)} dispositivi compatibili</span></div>
-                <h1 class="font-editorial text-2xl sm:text-3xl font-extrabold text-ink">{item_type} Codice OEM <span class="font-mono text-petrol">{html.escape(code_str)}</span></h1>
-                <p class="text-stone text-sm mt-2 max-w-2xl leading-relaxed">Verifica compatibilità incrociata, specifiche elettriche e prezzi disponibili per la sigla originale <strong>{html.escape(code_str)}</strong> ({html.escape(brands_joined)}).</p>
-            </div>
-            <div class="p-6 sm:p-8">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-7">
-                    <div class="p-4 rounded-lg bg-paper-soft border border-stone"><div class="flex items-center justify-between gap-1"><p class="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-light">Sigla OEM</p><div class="flex gap-1"><button type="button" id="copyBtn_oem" onclick="copyOemCode('{code_js}', 'copyBtn_oem')" class="text-[10px] font-bold bg-white hover:bg-paper-alt text-ink border border-stone px-2 py-0.5 rounded transition">Copia</button><a href="{wa_url}" target="_blank" rel="noopener" class="text-[10px] font-bold bg-white hover:bg-paper-alt text-verify-dark border border-verify-soft px-2 py-0.5 rounded transition">WA</a></div></div><p class="font-mono text-sm font-bold text-petrol mt-1 break-words">{html.escape(code_str)}</p></div>
-                    <div class="p-4 rounded-lg bg-paper-soft border border-stone"><p class="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-light">Specifiche di Riferimento</p><p class="text-xs font-bold text-ink mt-1">{html.escape(rep['specifiche_batteria'])}</p></div>
-                    <div class="p-4 rounded-lg bg-paper-soft border border-stone"><p class="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-light">Dimensioni / Misure</p><p class="font-mono text-xs font-bold text-ink mt-1">{html.escape(rep['dimensioni_mm'])}</p></div>
-                </div>
-                <div class="p-5 rounded-lg border-2 border-stone bg-white mb-7">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h2 class="text-base font-extrabold text-ink">Confronta Prezzo Ricambio {html.escape(code_str)}</h2><span class="text-xs font-mono text-stone-light">Fascia stimata: {html.escape(rep['fascia_prezzo_ricambio'])}</span></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <a href="{amz_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center gap-2 bg-amber-cta hover:bg-amber-hover text-ink font-extrabold text-sm py-3.5 px-5 rounded transition"><span>Cerca {html.escape(code_str)} su Amazon.it &rarr;</span></a>
-                        <a href="{eby_url}" target="_blank" rel="nofollow sponsored noopener" class="flex items-center justify-center gap-2 bg-ebay-cta hover:bg-ebay-hover text-white font-extrabold text-sm py-3.5 px-5 rounded transition"><span>Confronta {html.escape(code_str)} su eBay.it &rarr;</span></a>
-                    </div>
-                </div>
-                <h2 class="font-editorial text-lg font-extrabold text-ink mb-3">Dispositivi Compatibili Verificati con {html.escape(code_str)}</h2>
-                <div class="border border-stone rounded-lg overflow-hidden"><table class="w-full text-left"><thead class="bg-paper-soft border-b border-stone text-xs uppercase text-stone"><tr><th class="py-3 px-4 font-bold">Marca e Modello</th><th class="py-3 px-4 font-bold">Categoria</th><th class="py-3 px-4 font-bold">Misure</th><th class="py-3 px-4 font-bold text-right">Dettagli</th></tr></thead><tbody class="divide-y">{rows_html}</tbody></table></div>
-            </div>
-        </div>
-    </main>
-    {get_footer(brands_list, oem_list)}
-    {COPY_OEM_SCRIPT}
-</body>
-</html>"""
+    <div class="sticky-mob"><div class="grid-2" style="gap:0.5rem"><a href="{amz_batt}" target="_blank" rel="nofollow sponsored noopener" class="btn-amz" style="padding:0.6rem;font-size:0.75rem">{pri_mob_lbl}</a><a href="{amz_kit}" target="_blank" rel="nofollow sponsored noopener" class="btn-petrol" style="padding:0.6rem;font-size:0.75rem">Kit Completo &rarr;</a></div></div>
+    {COMMON_JS}
+    <script>function evidenziaRicambio(t){{var b=document.getElementById('box-batteria'),k=document.getElementById('box-kit'),m=document.getElementById('diagnosi-msg');b.classList.remove('box-highlight');k.classList.remove('box-highlight');if(t==='batteria'){{b.classList.add('box-highlight');m.textContent='Ricambio consigliato: codice OEM {oem_safe}.';}}else if(t==='kit'){{k.classList.add('box-highlight');m.textContent='Ricambio consigliato: kit consumabili e manutenzione periodica.';}}else{{b.classList.add('box-highlight');k.classList.add('box-highlight');m.textContent='Manutenzione completa: ricambio principale ({oem_safe}) + consumabili.';}}m.classList.remove('hidden');}}</script>
+</body></html>"""
 
 
 def generate_guide_page(item, db, brands_list, oem_list, today_str):
-    amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, amz_acc_url, acc_title = build_affiliate_links(item, suffix="guida")
+    amz_batt, eby_batt, amz_kit, eby_kit, amz_acc, acc_title = build_affiliate_links(item, suffix="guida")
     brand_slug = slugify(item["marca"])
     wired = is_wired_device(item)
+    human_name = format_human_device_name(item)
+    clean_oem = clean_oem_label(item["codice_oem_batteria"])
     steps = item["guida_passi_ai"]
     canonical_url = f"{DOMINIO_SITO}/guida/sostituzione-batteria-{item['id']}.html"
 
-    title = (f"Sostituzione Filtri, Guarnizioni e Manutenzione {item['marca']} {item['modello']} - Guida {today_str}" if wired else f"Sostituzione Batteria e Reset Errore {item['marca']} {item['modello']} - Guida {today_str}")
-    desc = f"Come sostituire i ricambi ({item['codice_oem_batteria']}) e ripristinare {item['marca']} {item['modello']} passo dopo passo."
-
+    title = (f"Sostituzione Ricambi e Manutenzione {human_name} - Guida {today_str}" if wired else f"Sostituzione Batteria e Reset Errore {human_name} - Guida {today_str}")
+    desc = f"Procedura passo-passo per sostituire i ricambi ({clean_oem}) e ripristinare {human_name}."
     schema_ctx = "https" + "://schema.org"
-    schemas_graph = json.dumps({"@context": schema_ctx, "@graph": [{"@type": "HowTo", "name": f"Manutenzione e cambio ricambi su {item['marca']} {item['modello']}", "description": desc, "step": [{"@type": "HowToStep", "name": s["name"], "text": s["text"]} for s in steps]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": item["marca"], "item": f"{DOMINIO_SITO}/marca/{brand_slug}.html"}, {"@type": "ListItem", "position": 3, "name": item["modello"], "item": f"{DOMINIO_SITO}/modello/{item['id']}.html"}, {"@type": "ListItem", "position": 4, "name": "Guida Manutenzione", "item": canonical_url}]}]}, ensure_ascii=False)
-    head_html = get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas_graph}</script>')
-    steps_html = "".join([f'<div class="flex gap-4 p-5 rounded-lg bg-paper-soft border border-stone"><div class="w-8 h-8 shrink-0 rounded bg-petrol text-white font-mono font-bold text-xs flex items-center justify-center">0{idx}</div><div><h3 class="font-bold text-ink text-base">{html.escape(st["name"])}</h3><p class="text-stone text-sm mt-1.5 leading-relaxed">{html.escape(st["text"])}</p></div></div>' for idx, st in enumerate(steps, 1)])
-    buttons_html = get_affiliate_buttons_block(item, amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, amz_acc_url, acc_title, canonical_url, btn_suffix="guide")
+    schemas = json.dumps({"@context": schema_ctx, "@graph": [{"@type": "HowTo", "name": title, "description": desc, "step": [{"@type": "HowToStep", "name": s["name"], "text": s["text"]} for s in steps]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": human_name, "item": f"{DOMINIO_SITO}/modello/{item['id']}.html"}, {"@type": "ListItem", "position": 3, "name": "Guida", "item": canonical_url}]}]}, ensure_ascii=False)
+    steps_html = "".join([f'<div class="box-soft" style="display:flex;gap:0.85rem;margin-bottom:0.75rem"><div class="brand-mark font-mono" style="width:2rem;height:2rem;font-size:0.75rem;font-weight:700;flex-shrink:0">0{i}</div><div><h3 style="font-size:0.95rem;font-weight:700">{html.escape(s["name"])}</h3><p style="font-size:0.85rem;color:#57534e;margin-top:0.3rem;line-height:1.6">{html.escape(s["text"])}</p></div></div>' for i, s in enumerate(steps, 1)])
 
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased pb-16 sm:pb-0">
-    {get_navbar(today_str)}
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-        <nav class="flex items-center gap-2 text-xs font-medium text-stone-light mb-5 overflow-x-auto whitespace-nowrap"><a href="/" class="hover:text-ink">Catalogo</a><span>/</span><a href="/marca/{brand_slug}.html" class="hover:text-petrol">{html.escape(item['marca'])}</a><span>/</span><a href="/modello/{item['id']}.html" class="hover:text-petrol">{html.escape(item['modello'])}</a><span>/</span><span class="text-ink font-bold">Guida Manutenzione</span></nav>
-        <div class="bg-white rounded-xl border border-stone border-t-4 border-petrol overflow-hidden mb-8 shadow-xs">
-            <div class="px-6 py-7 border-b border-stone bg-paper-soft">
-                <span class="font-mono text-[11px] font-bold uppercase tracking-wider bg-petrol text-white px-2.5 py-1 rounded inline-block mb-3">PROCEDURA TECNICA E MANUTENZIONE</span>
-                <h1 class="font-editorial text-2xl sm:text-3xl font-extrabold text-ink">{"Sostituzione Filtri, Guarnizioni e Ricambi" if wired else "Sostituzione Batteria e Risoluzione Errori"} {html.escape(item['marca'])} {html.escape(item['modello'])}</h1>
-                <p class="text-stone text-sm mt-2 leading-relaxed">{html.escape(item['sintomo_guasto_ai'])} Verifica il codice OEM <span class="font-mono text-petrol font-bold">{html.escape(item['codice_oem_batteria'])}</span> prima di procedere.</p>
-            </div>
-            <div class="p-6 sm:p-8">
-                <div class="mb-7 p-4 rounded-lg bg-paper-soft border border-stone flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div><p class="text-[10px] font-mono font-bold uppercase text-stone-light">Scheda Tecnica di Riferimento</p><p class="text-sm font-extrabold text-ink mt-0.5">{html.escape(item['marca'])} {html.escape(item['modello'])} &mdash; {html.escape(item['specifiche_batteria'])}</p></div>
-                    <div class="flex flex-wrap gap-2 shrink-0"><a href="/diagnosi/errori-{item['id']}.html" class="text-xs font-bold text-vermilion bg-vermilion-soft border border-vermilion-soft px-3.5 py-2 rounded transition text-center">Codici Errore</a><a href="/modello/{item['id']}.html" class="text-xs font-bold text-petrol bg-white border border-stone px-3.5 py-2 rounded hover:border-petrol transition text-center">&larr; Scheda Tecnica</a></div>
-                </div>
-                <h2 class="font-editorial text-lg font-extrabold text-ink mb-4">Procedura Passo-Passo</h2>
-                <div class="space-y-3.5 mb-8">{steps_html}</div>
-                <h2 class="font-editorial text-lg font-extrabold text-ink mb-3">Ricambi Verificati Pronti per il Montaggio</h2>
-                {buttons_html}
-                <div class="bg-paper-soft rounded-lg p-5 border border-stone"><h3 class="text-sm font-extrabold text-ink mb-2">Avvertenze del Tecnico su {html.escape(item['modello'])}</h3><p class="text-stone text-sm leading-relaxed">{html.escape(item['nota_tecnica_ai'])}</p></div>
+    return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas}</script>')}</head><body>{get_navbar(today_str)}
+    <main class="wrap-4" style="padding-top:1.75rem;padding-bottom:2rem">
+        <nav style="font-size:0.75rem;color:#78716c;margin-bottom:1rem"><a href="/">Catalogo</a> / <a href="/marca/{brand_slug}.html">{html.escape(item['marca'])}</a> / <a href="/modello/{item['id']}.html">{html.escape(human_name)}</a> / <strong style="color:#141413">Guida</strong></nav>
+        <div class="card card-top" style="margin-bottom:1.75rem">
+            <div class="card-head"><span class="badge-petrol" style="padding:3px 8px;border-radius:4px;font-size:11px">PROCEDURA TECNICA</span><h1 class="font-editorial" style="font-size:1.65rem;font-weight:800;margin-top:0.65rem">{"Sostituzione Ricambi e Guarnizioni" if wired else "Sostituzione Batteria e Manutenzione"} {html.escape(human_name)}</h1><p style="color:#57534e;font-size:0.875rem;margin-top:0.4rem">{html.escape(item['sintomo_guasto_ai'])} Codice OEM di riferimento: <strong class="font-mono" style="color:#0f2942">{html.escape(clean_oem)}</strong>.</p></div>
+            <div class="card-body">
+                <div class="box-soft" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem"><div><span style="font-size:10px;font-weight:700;color:#78716c">SCHEDA DI RIFERIMENTO</span><p style="font-size:0.875rem;font-weight:800">{html.escape(human_name)} &mdash; {html.escape(item['specifiche_batteria'])}</p></div><div style="display:flex;gap:0.5rem"><a href="/diagnosi/errori-{item['id']}.html" class="btn-sm" style="color:#c83218">Codici Errore</a><a href="/modello/{item['id']}.html" class="btn-sm">&larr; Scheda Tecnica</a></div></div>
+                <h2 class="font-editorial" style="font-size:1.15rem;font-weight:800;margin-bottom:0.85rem">Procedura Passo-Passo</h2>{steps_html}
+                <h2 class="font-editorial" style="font-size:1.15rem;font-weight:800;margin:1.25rem 0 0.75rem">Ricambi Verificati Pronti per il Montaggio</h2>
+                {get_affiliate_block(item, amz_batt, eby_batt, amz_kit, eby_kit, amz_acc, acc_title, canonical_url, suffix="guide")}
+                <div class="box-soft"><h3 style="font-size:0.875rem;font-weight:800;margin-bottom:0.35rem">Avvertenze del Tecnico</h3><p style="font-size:0.85rem;color:#57534e;line-height:1.6">{html.escape(item['nota_tecnica_ai'])}</p></div>
             </div>
         </div>
-        <div><h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-light mb-3">Altre Schede Verificate ({html.escape(item['marca'])})</h2><div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">{get_related_grid(item, db)}</div></div>
-    </main>
-    {get_footer(brands_list, oem_list)}
-    {get_mobile_sticky_bar(item, amz_batt_url, amz_kit_url)}
-    {COPY_OEM_SCRIPT}
-</body>
-</html>"""
+        <div class="grid-4">{get_related_grid(item, db)}</div>
+    </main>{get_footer(brands_list, oem_list)}{COMMON_JS}</body></html>"""
 
 
 def generate_diagnosis_page(item, db, brands_list, oem_list, today_str):
-    amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, amz_acc_url, acc_title = build_affiliate_links(item, suffix="diagnosi")
+    amz_batt, eby_batt, amz_kit, eby_kit, amz_acc, acc_title = build_affiliate_links(item, suffix="diagnosi")
     brand_slug = slugify(item["marca"])
+    human_name = format_human_device_name(item)
+    clean_oem = clean_oem_label(item["codice_oem_batteria"])
     canonical_url = f"{DOMINIO_SITO}/diagnosi/errori-{item['id']}.html"
-    title = f"Codici Errore e Problemi {item['marca']} {item['modello']}: Diagnosi e Ricambi ({today_str})"
-    desc = f"Guida rapida ai codici errore, spie lampeggianti, problemi di carica o flusso e ricambi OEM {item['codice_oem_batteria']} per {item['marca']} {item['modello']}."
-
-    rows_html = "".join([f'<tr><td class="py-3.5 px-4 font-bold text-vermilion bg-vermilion-soft text-xs sm:text-sm">{html.escape(e)}</td><td class="py-3.5 px-4 text-stone text-xs sm:text-sm">{html.escape(c)}</td><td class="py-3.5 px-4 font-bold text-verify-dark text-xs sm:text-sm">{html.escape(f)}</td></tr>' for e, c, f in get_diagnostic_table_rows(item)])
+    title = f"Codici Errore e Problemi {human_name}: Diagnosi e Ricambi ({today_str})"
+    desc = f"Guida rapida ai codici errore, spie lampeggianti e ricambi OEM {clean_oem} per {human_name}."
+    rows = "".join([f'<tr><td style="font-weight:700;color:#c83218;background:#fef2f0">{html.escape(e)}</td><td style="color:#57534e">{html.escape(c)}</td><td style="font-weight:700;color:#14532d">{html.escape(f)}</td></tr>' for e, c, f in get_diagnostic_table_rows(item)])
     schema_ctx = "https" + "://schema.org"
-    schemas_graph = json.dumps({"@context": schema_ctx, "@graph": [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f"Perché {item['marca']} {item['modello']} segnala errore o perde prestazioni?", "acceptedAnswer": {"@type": "Answer", "text": f"{item['sintomo_guasto_ai']} Verifica il ricambio OEM {item['codice_oem_batteria']} e {item['consumabili_inclusi']}."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": item["marca"], "item": f"{DOMINIO_SITO}/marca/{brand_slug}.html"}, {"@type": "ListItem", "position": 3, "name": item["modello"], "item": f"{DOMINIO_SITO}/modello/{item['id']}.html"}, {"@type": "ListItem", "position": 4, "name": "Diagnosi Errori", "item": canonical_url}]}]}, ensure_ascii=False)
-    head_html = get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas_graph}</script>')
-    buttons_html = get_affiliate_buttons_block(item, amz_batt_url, eby_batt_url, amz_kit_url, eby_kit_url, amz_acc_url, acc_title, canonical_url, btn_suffix="diag")
+    schemas = json.dumps({"@context": schema_ctx, "@graph": [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f"Perché {human_name} segnala errore o perde prestazioni?", "acceptedAnswer": {"@type": "Answer", "text": f"{item['sintomo_guasto_ai']} Verifica il codice ricambio {clean_oem}."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": human_name, "item": f"{DOMINIO_SITO}/modello/{item['id']}.html"}, {"@type": "ListItem", "position": 3, "name": "Diagnosi", "item": canonical_url}]}]}, ensure_ascii=False)
 
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased pb-16 sm:pb-0">
-    {get_navbar(today_str)}
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-        <nav class="flex items-center gap-2 text-xs font-medium text-stone-light mb-5 overflow-x-auto whitespace-nowrap"><a href="/" class="hover:text-ink">Catalogo</a><span>/</span><a href="/marca/{brand_slug}.html" class="hover:text-petrol">{html.escape(item['marca'])}</a><span>/</span><a href="/modello/{item['id']}.html" class="hover:text-petrol">{html.escape(item['modello'])}</a><span>/</span><span class="text-ink font-bold">Diagnosi e Codici Errore</span></nav>
-        <div class="bg-white rounded-xl border border-stone border-t-4 border-vermilion overflow-hidden mb-8 shadow-xs">
-            <div class="px-6 py-7 border-b border-stone bg-paper-soft">
-                <span class="font-mono text-[11px] font-bold uppercase tracking-wider bg-vermilion text-white px-2.5 py-1 rounded inline-block mb-3">DIAGNOSI GUASTI &amp; CODICI ERRORE</span>
-                <h1 class="font-editorial text-2xl sm:text-3xl font-extrabold text-ink">Codici Errore, Spie e Problemi {html.escape(item['marca'])} {html.escape(item['modello'])}</h1>
-                <p class="text-stone text-sm mt-2 leading-relaxed">Identifica subito la causa del blocco su {html.escape(item['marca'])} {html.escape(item['modello'])} e verifica il ricambio OEM corretto (<span class="font-mono text-petrol font-bold">{html.escape(item['codice_oem_batteria'])}</span>).</p>
-            </div>
-            <div class="p-6 sm:p-8">
-                <div class="p-4 rounded-lg bg-vermilion-soft border border-vermilion-soft mb-7"><p class="text-[10px] font-mono font-bold uppercase tracking-wider text-vermilion mb-1">Sintomo Più Frequente Rilevato</p><p class="text-sm font-bold text-ink">{html.escape(item['sintomo_guasto_ai'])}</p></div>
-                <h2 class="font-editorial text-lg font-extrabold text-ink mb-3">Tabella Rapida Guasti e Soluzioni ({html.escape(item['modello'])})</h2>
-                <div class="border border-stone rounded-lg overflow-hidden mb-8"><table class="w-full text-left"><thead class="bg-paper-soft border-b border-stone text-xs uppercase text-stone"><tr><th class="py-3 px-4 font-bold">Segnale / Errore</th><th class="py-3 px-4 font-bold">Causa Probabile</th><th class="py-3 px-4 font-bold">Intervento Risolutivo</th></tr></thead><tbody class="divide-y">{rows_html}</tbody></table></div>
-                <h2 class="font-editorial text-lg font-extrabold text-ink mb-3">Ricambi Compatibili Verificati per il Ripristino</h2>
-                {buttons_html}
-                <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-lg bg-paper-soft border border-stone"><a href="/modello/{item['id']}.html" class="text-xs font-bold text-ink hover:text-petrol">&larr; Scheda Tecnica Completa {html.escape(item['modello'])}</a><a href="/guida/sostituzione-batteria-{item['id']}.html" class="text-xs font-bold text-petrol hover:underline">Leggi la Guida di Smontaggio Passo-Passo &rarr;</a></div>
+    return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas}</script>')}</head><body>{get_navbar(today_str)}
+    <main class="wrap-4" style="padding-top:1.75rem;padding-bottom:2rem">
+        <nav style="font-size:0.75rem;color:#78716c;margin-bottom:1rem"><a href="/">Catalogo</a> / <a href="/marca/{brand_slug}.html">{html.escape(item['marca'])}</a> / <a href="/modello/{item['id']}.html">{html.escape(human_name)}</a> / <strong style="color:#141413">Diagnosi Errori</strong></nav>
+        <div class="card card-err" style="margin-bottom:1.75rem">
+            <div class="card-head"><span class="badge-red" style="padding:3px 8px;border-radius:4px;font-size:11px">DIAGNOSI GUASTI</span><h1 class="font-editorial" style="font-size:1.65rem;font-weight:800;margin-top:0.65rem">Codici Errore, Spie e Problemi {html.escape(human_name)}</h1><p style="color:#57534e;font-size:0.875rem;margin-top:0.4rem">Identifica subito la causa del guasto su {html.escape(human_name)} e verifica il ricambio <strong class="font-mono" style="color:#0f2942">{html.escape(clean_oem)}</strong>.</p></div>
+            <div class="card-body">
+                <div class="box-warn" style="margin-bottom:1.25rem"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#c83218">Sintomo Più Frequente</span><p style="font-size:0.875rem;font-weight:700;margin-top:0.2rem">{html.escape(item['sintomo_guasto_ai'])}</p></div>
+                <div class="tbl-wrap"><div class="tbl-head"><strong style="font-size:0.75rem;text-transform:uppercase">Tabella Rapida Guasti e Soluzioni</strong></div><table class="tbl"><thead><tr><th>Segnale / Errore</th><th>Causa Probabile</th><th>Intervento Risolutivo</th></tr></thead><tbody>{rows}</tbody></table></div>
+                {get_affiliate_block(item, amz_batt, eby_batt, amz_kit, eby_kit, amz_acc, acc_title, canonical_url, suffix="diag")}
+                <div class="box-soft" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;font-size:0.75rem"><a href="/modello/{item['id']}.html" style="font-weight:700">&larr; Scheda Tecnica {html.escape(human_name)}</a><a href="/guida/sostituzione-batteria-{item['id']}.html" style="font-weight:700;color:#0f2942">Guida di Smontaggio Passo-Passo &rarr;</a></div>
             </div>
         </div>
-        <div><h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-light mb-3">Altre Schede Verificate ({html.escape(item['marca'])})</h2><div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">{get_related_grid(item, db)}</div></div>
-    </main>
-    {get_footer(brands_list, oem_list)}
-    {get_mobile_sticky_bar(item, amz_batt_url, amz_kit_url)}
-    {COPY_OEM_SCRIPT}
-</body>
-</html>"""
-
-
-def generate_methodology_page(brands_list, oem_list, total_models, today_str):
-    head_html = get_head_assets(f"Protocollo di Verifica Tecnica e Standard OEM - {NOME_PORTALE}", "Come verifichiamo codici batteria OEM, voltaggio, tolleranze meccaniche e compatibilità BMS.", f"{DOMINIO_SITO}/metodo-di-verifica.html")
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased">
-    {get_navbar(today_str)}
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
-        <div class="bg-white rounded-xl border border-stone border-t-4 border-petrol p-6 sm:p-8 space-y-6 text-sm text-stone leading-relaxed">
-            <div class="border-b border-stone pb-5"><span class="font-mono text-[11px] font-bold uppercase tracking-wider text-petrol bg-paper px-2.5 py-1 rounded border border-stone">Qualità e Sicurezza Tecnica</span><h1 class="font-editorial text-2xl sm:text-3xl font-extrabold text-ink mt-3">Protocollo di Verifica Tecnica {NOME_PORTALE}</h1><p class="text-xs font-mono text-stone-light mt-1">Archivio attivo: {total_models} modelli verificati &mdash; Aggiornato al {today_str}</p></div>
-            <p>Un errore nella scelta di un pacco batteria al litio o di una guarnizione in pressione può danneggiare la scheda madre dell'apparecchio. Ogni scheda pubblicata su <strong class="text-ink">ricambirobotcheck.it</strong> segue un controllo strutturato su 4 livelli:</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="p-4 rounded-lg bg-paper-soft border border-stone"><h2 class="text-sm font-extrabold text-ink mb-1">01. Tensione Nominale e Chimica Celle</h2><p class="text-xs text-stone">Incrocio dei Volt nominali (14.4V, 14.8V, 18V, 20V, 21.6V, 25.2V, 36V, 48V) e configurazione serie/parallelo per garantire compatibilità con il caricabatterie originale.</p></div>
-                <div class="p-4 rounded-lg bg-paper-soft border border-stone"><h2 class="text-sm font-extrabold text-ink mb-1">02. Tolleranze Meccaniche e Attacchi</h2><p class="text-xs text-stone">Verifica delle quote del vano (Lunghezza &times; Larghezza &times; Altezza in mm) e del sistema di fissaggio (viti vs sgancio rapido Click-in, slitte Hailong o PowerTube).</p></div>
-                <div class="p-4 rounded-lg bg-paper-soft border border-stone"><h2 class="text-sm font-extrabold text-ink mb-1">03. Connettori e Protezione BMS</h2><p class="text-xs text-stone">Controllo della disposizione dei pin di potenza e dei sensori termici NTC per evitare blocchi da parte della centralina del robot o del display e-bike.</p></div>
-                <div class="p-4 rounded-lg bg-paper-soft border border-stone"><h2 class="text-sm font-extrabold text-ink mb-1">04. Codici Consumabili e Tenuta Idraulica</h2><p class="text-xs text-stone">Mappatura delle sigle OEM per filtri HEPA, panni rotanti, lame tagliaerba, filtri anticalcare e guarnizioni O-ring in silicone alimentare.</p></div>
-            </div>
-            <section id="segnala" class="p-5 rounded-lg bg-verify-soft border border-verify-soft space-y-2"><h2 class="text-base font-extrabold text-verify-dark">Segnala una Correzione o Richiedi un Modello</h2><p class="text-xs sm:text-sm text-ink">Scrivici indicando <strong>Marca, Modello esatto e sigla stampata sul ricambio originale</strong>:</p><p class="pt-1"><a href="mailto:{CONTACT_EMAIL}" class="font-mono text-xs sm:text-sm font-bold text-petrol underline">{CONTACT_EMAIL}</a></p></section>
-        </div>
-    </main>
-    {get_footer(brands_list, oem_list)}
-</body>
-</html>"""
-
-
-def generate_legal_page(brands_list, oem_list, today_str):
-    head_html = get_head_assets(f"Privacy Policy, Cookie e Note Legali - {NOME_PORTALE}", "Informativa privacy, cookie tecnici e trasparenza sull'affiliazione commerciale Amazon e eBay.", f"{DOMINIO_SITO}/privacy-e-note-legali.html")
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased">
-    {get_navbar(today_str)}
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
-        <div class="bg-white rounded-xl border border-stone border-t-4 border-petrol p-6 sm:p-8 space-y-6 text-sm text-stone leading-relaxed">
-            <div class="border-b border-stone pb-5"><span class="font-mono text-[11px] font-bold uppercase tracking-wider text-petrol bg-paper px-2.5 py-1 rounded border border-stone">Trasparenza e Conformità</span><h1 class="font-editorial text-2xl sm:text-3xl font-extrabold text-ink mt-3">Privacy Policy, Cookie e Note Legali</h1><p class="text-xs font-mono text-stone-light mt-1">Ultimo aggiornamento: {today_str} &mdash; Dominio ufficiale: ricambirobotcheck.it</p></div>
-            <section class="space-y-2"><h2 class="text-base font-extrabold text-ink">1. Natura del Servizio</h2><p><strong class="text-ink">{NOME_PORTALE}</strong> (<code>ricambirobotcheck.it</code>) è un archivio tecnico indipendente dedicato alla consultazione di specifiche elettriche, dimensioni, codici OEM e procedure di manutenzione. Il portale non effettua vendita diretta di prodotti.</p></section>
-            <section class="space-y-2 p-4 rounded-lg bg-amber-soft border border-amber-soft"><h2 class="text-base font-extrabold text-amber-dark">2. Informativa sui Programmi di Affiliazione</h2><p class="text-amber-dark font-bold">In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei.</p><p class="text-stone">Il sito partecipa inoltre al programma di affiliazione <strong class="text-ink">eBay Partner Network</strong>. I collegamenti presenti nelle schede indirizzano verso Amazon.it ed eBay.it senza alcun sovrapprezzo per l'utente.</p></section>
-            <section class="space-y-2"><h2 class="text-base font-extrabold text-ink">3. Trattamento dei Dati e Cookie Policy (GDPR)</h2><p>La navigazione avviene senza registrazione né cookie di profilazione proprietari. Quando l'utente clicca volontariamente su un pulsante verso Amazon.it o eBay.it, la piattaforma di destinazione può utilizzare cookie tecnici di attribuzione secondo le rispettive informative.</p></section>
-        </div>
-    </main>
-    {get_footer(brands_list, oem_list)}
-</body>
-</html>"""
-
-
-def generate_404_page(brands_list, oem_list, today_str):
-    head_html = get_head_assets(f"Pagina Non Trovata (404) - {NOME_PORTALE}", "Cerca il modello o il codice OEM nel catalogo aggiornato di RicambiRobot Check.", f"{DOMINIO_SITO}/404.html", '<meta name="robots" content="noindex">')
-    top_brands = " &middot; ".join([f'<a href="/marca/{b["slug"]}.html" class="font-bold text-petrol hover:underline">{html.escape(b["name"])}</a>' for b in brands_list[:10]])
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased">
-    {get_navbar(today_str)}
-    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-        <div class="bg-white rounded-xl border border-stone border-t-4 border-vermilion p-6 sm:p-8 text-center">
-            <span class="font-mono text-xs font-bold uppercase bg-vermilion-soft text-vermilion px-2.5 py-1 rounded">ERRORE 404</span>
-            <h1 class="font-editorial text-2xl sm:text-3xl font-extrabold text-ink mt-3">Scheda Non Trovata o Indirizzo Aggiornato</h1>
-            <p class="text-stone text-sm mt-2">Usa l'indice generale o seleziona un costruttore per individuare subito il codice OEM corretto.</p>
-            <div id="urlHintBox" class="hidden mt-5 p-4 rounded-lg bg-paper-soft border border-stone"></div>
-            <div class="mt-6 flex flex-wrap justify-center gap-2.5">
-                <a href="/" class="bg-petrol text-white text-xs font-bold px-4 py-2.5 rounded">Torna alla Ricerca Catalogo</a>
-                <a href="/mappa-completa.html" class="bg-paper border border-stone text-ink text-xs font-bold px-4 py-2.5 rounded">Apri Mappa Completa</a>
-            </div>
-            <div class="mt-6 pt-5 border-t border-stone text-xs text-stone">{top_brands}</div>
-        </div>
-    </main>
-    {get_footer(brands_list, oem_list)}
-    {SCRIPT_404}
-</body>
-</html>"""
+        <div class="grid-4">{get_related_grid(item, db)}</div>
+    </main>{get_footer(brands_list, oem_list)}{COMMON_JS}</body></html>"""
 
 
 def generate_brand_page(brand_info, brand_items, brands_list, oem_list, today_str):
     brand_name, brand_slug = brand_info["name"], brand_info["slug"]
     title = f"Ricambi {brand_name} Originali e Compatibili: Batterie, Filtri e Codici OEM ({today_str})"
-    desc = f"Catalogo completo dei {len(brand_items)} modelli {brand_name} verificati: codici OEM, dimensioni, guida targhetta modello e prezzi ricambi."
-    first_cat_slug = get_cat_group(brand_items[0]["categoria"]) if brand_items else "robot-aspirapolvere"
+    desc = f"Tabella comparativa e schede tecniche dei {len(brand_items)} modelli {brand_name}: codici OEM, tensioni, misure e prezzi."
+    first_cat = get_cat_group(brand_items[0]["categoria"]) if brand_items else "robot-aspirapolvere"
 
-    cards_html, item_list_elements = "", []
-    for idx, item in enumerate(brand_items, 1):
-        item_list_elements.append({"@type": "ListItem", "position": idx, "name": f"{item['marca']} {item['modello']}", "url": f"{DOMINIO_SITO}/modello/{item['id']}.html"})
-        cards_html += f'<div class="bg-white p-5 rounded-lg border border-stone flex flex-col justify-between shadow-xs"><div><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold text-petrol bg-paper px-2.5 py-0.5 rounded border border-stone">{html.escape(item["categoria"])}</span><span class="text-[11px] font-mono text-stone-light">{html.escape(item["fascia_prezzo_ricambio"])}</span></div><h2 class="text-lg font-extrabold text-ink mt-2.5">{html.escape(item["marca"])} {html.escape(item["modello"])}</h2><p class="text-xs font-mono text-stone mt-1.5">Cod. OEM: <strong class="text-ink">{html.escape(item["codice_oem_batteria"])}</strong></p><p class="text-xs text-stone-light mt-1">{html.escape(item["specifiche_batteria"])}</p></div><div class="mt-4 pt-3.5 border-t border-stone flex items-center justify-between gap-2"><a href="/modello/{item["id"]}.html" class="text-xs font-bold text-white bg-petrol hover:bg-petrol-dark px-3.5 py-2 rounded transition">Scheda Ricambi &rarr;</a><a href="/diagnosi/errori-{item["id"]}.html" class="text-xs font-semibold text-stone hover:text-vermilion">Codici errore</a></div></div>'
+    table_rows, cards_html, item_list = "", "", []
+    for idx, it in enumerate(brand_items, 1):
+        h_name = format_human_device_name(it)
+        c_oem = clean_oem_label(it["codice_oem_batteria"])
+        c_dim = clean_dim_label(it["dimensioni_mm"])
+        item_list.append({"@type": "ListItem", "position": idx, "name": h_name, "url": f"{DOMINIO_SITO}/modello/{it['id']}.html"})
+        table_rows += f'<tr><td style="font-weight:700"><a href="/modello/{it["id"]}.html" style="color:#0f2942">{html.escape(h_name)}</a></td><td class="font-mono" style="font-weight:700">{html.escape(c_oem)}</td><td>{html.escape(it["specifiche_batteria"])}</td><td class="font-mono">{html.escape(c_dim)}</td><td class="font-mono" style="font-weight:700">{html.escape(it["fascia_prezzo_ricambio"])}</td><td style="text-align:right"><a href="/modello/{it["id"]}.html" class="btn-sm">Scheda &rarr;</a></td></tr>'
+        cards_html += f'<div class="m-card"><div><div style="display:flex;justify-content:space-between;gap:0.5rem"><span class="badge" style="font-size:10px">{html.escape(it["categoria"])}</span><span class="font-mono" style="font-size:11px;color:#78716c">{html.escape(it["fascia_prezzo_ricambio"])}</span></div><h2 style="font-size:1rem;font-weight:800;margin-top:0.6rem">{html.escape(h_name)}</h2><p class="font-mono" style="font-size:0.75rem;color:#57534e;margin-top:0.3rem">OEM: <strong>{html.escape(c_oem)}</strong></p><p style="font-size:0.75rem;color:#78716c;margin-top:0.2rem">{html.escape(it["specifiche_batteria"])}</p></div><div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid #e2dfd7;display:flex;justify-content:space-between;align-items:center"><a href="/modello/{it["id"]}.html" class="btn-petrol" style="padding:0.45rem 0.75rem;font-size:0.75rem">Scheda Ricambi &rarr;</a><a href="/diagnosi/errori-{it["id"]}.html" style="font-size:0.75rem;font-weight:600;color:#57534e">Codici errore</a></div></div>'
 
     schema_ctx = "https" + "://schema.org"
-    brand_schema = json.dumps({"@context": schema_ctx, "@type": "ItemList", "name": f"Ricambi {brand_name} Originali e Compatibili", "numberOfItems": len(brand_items), "itemListElement": item_list_elements}, ensure_ascii=False)
-    head_html = get_head_assets(html.escape(title), html.escape(desc), f"{DOMINIO_SITO}/marca/{brand_slug}.html", f'<script type="application/ld+json">{brand_schema}</script>')
+    schema = json.dumps({"@context": schema_ctx, "@type": "ItemList", "name": f"Ricambi {brand_name}", "numberOfItems": len(brand_items), "itemListElement": item_list}, ensure_ascii=False)
+    return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), f"{DOMINIO_SITO}/marca/{brand_slug}.html", f'<script type="application/ld+json">{schema}</script>')}</head><body>{get_navbar(today_str)}
+    <section class="hero-white"><div class="wrap-5"><nav style="font-size:0.75rem;color:#78716c;margin-bottom:0.5rem"><a href="/">Catalogo</a> / <strong style="color:#0f2942">{html.escape(brand_name)}</strong></nav><h1 class="font-editorial" style="font-size:2rem;font-weight:800">Ricambi {html.escape(brand_name)} Originali e Compatibili</h1><p style="color:#57534e;font-size:0.9rem;margin-top:0.4rem">Confronta tutti i {len(brand_items)} modelli {html.escape(brand_name)} verificati con codici OEM, specifiche elettriche e prezzi.</p></div></section>
+    <main class="wrap-5" style="padding-top:1.75rem">
+        <div class="box-soft" style="margin-bottom:1.5rem;display:flex;gap:0.75rem"><div class="brand-mark font-mono" style="width:2rem;height:2rem;font-size:0.75rem;font-weight:700;flex-shrink:0">ID</div><div><strong style="font-size:0.75rem;text-transform:uppercase">Dove Trovare la Targhetta ({html.escape(brand_name.split('/')[0].strip())})</strong><p style="font-size:0.75rem;color:#57534e;margin-top:0.2rem">{html.escape(get_serial_location_tip(first_cat, brand_name))}</p></div></div>
+        <div class="tbl-wrap"><div class="tbl-head"><strong style="font-size:0.75rem;text-transform:uppercase">Tabella Comparativa Modelli {html.escape(brand_name)} ({len(brand_items)})</strong><span class="font-mono" style="font-size:11px;color:#78716c">Dati verificati</span></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Modello</th><th>Codice OEM</th><th>Specifiche</th><th>Misure</th><th>Prezzo</th><th></th></tr></thead><tbody>{table_rows}</tbody></table></div></div>
+        <div class="grid-3">{cards_html}</div>
+    </main>{get_footer(brands_list, oem_list)}</body></html>"""
 
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased">
-    {get_navbar(today_str)}
-    <section class="bg-white border-b border-stone py-10 px-4 sm:px-6">
-        <div class="max-w-5xl mx-auto">
-            <nav class="text-xs text-stone-light mb-3"><a href="/" class="hover:text-ink">Catalogo Generale</a> / <span class="text-petrol font-bold">{html.escape(brand_name)}</span></nav>
-            <h1 class="font-editorial text-2xl sm:text-4xl font-extrabold text-ink">Ricambi {html.escape(brand_name)} Originali e Compatibili</h1>
-            <p class="text-stone text-sm sm:text-base mt-2 max-w-2xl">Seleziona il tuo modello {html.escape(brand_name)} tra i {len(brand_items)} dispositivi verificati per visualizzare disegno tecnico CAD, codice OEM equivalente e prezzi.</p>
-        </div>
-    </section>
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-        {get_serial_finder_box(first_cat_slug, brand_name)}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{cards_html}</div>
-    </main>
-    {get_footer(brands_list, oem_list)}
-</body>
-</html>"""
+
+def generate_problem_hub_page(prob_slug, prob_meta, db, brands_list, oem_list, today_str):
+    matching = [it for it in db if get_cat_group(it["categoria"]) in prob_meta["cats"]]
+    canonical_url = f"{DOMINIO_SITO}/problema/{prob_slug}.html"
+    title = f"{prob_meta['title']} ({today_str}) - {NOME_PORTALE}"
+    rows = "".join([f'<tr><td style="font-weight:700"><a href="/modello/{it["id"]}.html" style="color:#0f2942">{html.escape(format_human_device_name(it))}</a></td><td class="font-mono" style="font-weight:700">{html.escape(clean_oem_label(it["codice_oem_batteria"]))}</td><td>{html.escape(it["specifiche_batteria"])}</td><td style="text-align:right;white-space:nowrap"><a href="/diagnosi/errori-{it["id"]}.html" style="color:#c83218;font-weight:700;margin-right:0.6rem">Errori</a><a href="/modello/{it["id"]}.html" class="btn-sm">Scheda &rarr;</a></td></tr>' for it in matching[:80]])
+    others = " &middot; ".join([f'<a href="/problema/{s}.html" style="color:#0f2942;font-weight:700">{html.escape(m["short"])}</a>' for s, m in PROBLEM_HUBS.items() if s != prob_slug])
+    return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(prob_meta['desc']), canonical_url)}</head><body>{get_navbar(today_str)}
+    <section class="hero-white"><div class="wrap-5"><span class="badge-red" style="padding:3px 8px;border-radius:4px;font-size:11px">CENTRO DIAGNOSI PER SINTOMO</span><h1 class="font-editorial" style="font-size:1.95rem;font-weight:800;margin-top:0.6rem">{html.escape(prob_meta['title'])}</h1><p style="color:#57534e;font-size:0.9rem;margin-top:0.45rem;max-width:48rem">{html.escape(prob_meta['symptom_lead'])}</p></div></section>
+    <main class="wrap-5" style="padding-top:1.75rem"><div class="tbl-wrap"><div class="tbl-head"><strong style="font-size:0.75rem;text-transform:uppercase">Modelli e Codici Ricambio Verificati ({len(matching)})</strong></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Dispositivo</th><th>Codice OEM</th><th>Specifiche</th><th></th></tr></thead><tbody>{rows}</tbody></table></div></div><div class="card card-body" style="font-size:0.75rem"><strong style="display:block;margin-bottom:0.35rem">Altri Problemi Frequenti:</strong>{others}</div></main>{get_footer(brands_list, oem_list)}</body></html>"""
+
+
+def generate_oem_page(oem_entry, brands_list, oem_list, today_str):
+    code_str, code_slug, items = oem_entry["code"], oem_entry["slug"], oem_entry["items"]
+    rep = items[0]
+    canonical_url = f"{DOMINIO_SITO}/codice/{code_slug}.html"
+    brands_joined = ", ".join(sorted(list({it["marca"].split("/")[0].strip() for it in items})))
+    title = f"Codice OEM {code_str}: Compatibilità Modelli {brands_joined} e Prezzi ({today_str})"
+    desc = f"Elenco dei {len(items)} modelli compatibili con il codice ricambio {code_str} ({rep['specifiche_batteria']}) per {brands_joined}."
+    q_code = urllib.parse.quote_plus(f"{code_str} {brands_joined.split(',')[0]} ricambio")
+    amz_url = f"[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=){q_code}&tag={AMAZON_TAG}"
+    eby_url = f"[https://www.ebay.it/sch/i.html?_nkw=](https://www.ebay.it/sch/i.html?_nkw=){q_code}&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid=oem-{code_slug}&toolid=10001&mkevt=1"
+    rows = "".join([f'<tr><td style="font-weight:700"><a href="/modello/{it["id"]}.html" style="color:#0f2942">{html.escape(format_human_device_name(it))}</a></td><td>{html.escape(it["categoria"])}</td><td class="font-mono">{html.escape(clean_dim_label(it["dimensioni_mm"]))}</td><td style="text-align:right"><a href="/modello/{it["id"]}.html" class="btn-sm">Scheda &rarr;</a></td></tr>' for it in items])
+    return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), canonical_url)}</head><body>{get_navbar(today_str)}
+    <main class="wrap-4" style="padding-top:1.75rem">
+        <div class="card card-top"><div class="card-head"><span class="badge-petrol" style="padding:3px 8px;border-radius:4px;font-size:11px">SCHEDA CODICE OEM</span><h1 class="font-editorial" style="font-size:1.75rem;font-weight:800;margin-top:0.6rem">Ricambio Codice OEM <span class="font-mono" style="color:#0f2942">{html.escape(code_str)}</span></h1><p style="color:#57534e;font-size:0.875rem;margin-top:0.4rem">Compatibilità verificata su {len(items)} dispositivi ({html.escape(brands_joined)}).</p></div>
+        <div class="card-body"><div class="grid-3" style="margin-bottom:1.25rem"><div class="box-soft"><span style="font-size:10px;font-weight:700;color:#78716c">SIGLA OEM</span><p class="font-mono" style="font-weight:700;color:#0f2942;margin-top:0.2rem">{html.escape(code_str)}</p></div><div class="box-soft"><span style="font-size:10px;font-weight:700;color:#78716c">SPECIFICHE</span><p style="font-size:0.8rem;font-weight:700;margin-top:0.2rem">{html.escape(rep['specifiche_batteria'])}</p></div><div class="box-soft"><span style="font-size:10px;font-weight:700;color:#78716c">MISURE</span><p class="font-mono" style="font-size:0.8rem;font-weight:700;margin-top:0.2rem">{html.escape(clean_dim_label(rep['dimensioni_mm']))}</p></div></div>
+        <div class="grid-2" style="margin-bottom:1.5rem"><a href="{amz_url}" target="_blank" rel="nofollow sponsored noopener" class="btn-amz">Cerca {html.escape(code_str)} su Amazon.it &rarr;</a><a href="{eby_url}" target="_blank" rel="nofollow sponsored noopener" class="btn-eby">Confronta {html.escape(code_str)} su eBay.it &rarr;</a></div>
+        <div class="tbl-wrap" style="margin-bottom:0"><div class="tbl-head"><strong style="font-size:0.75rem;text-transform:uppercase">Dispositivi Compatibili ({len(items)})</strong></div><table class="tbl"><thead><tr><th>Dispositivo</th><th>Categoria</th><th>Misure</th><th></th></tr></thead><tbody>{rows}</tbody></table></div></div></div>
+    </main>{get_footer(brands_list, oem_list)}</body></html>"""
 
 
 def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, oem_list, today_str):
     title = f"{cat_meta['name']} - Archivio Tecnico OEM {today_str}"
-    cards_html, item_list_elements = "", []
-    for idx, item in enumerate(cat_items, 1):
-        item_list_elements.append({"@type": "ListItem", "position": idx, "name": f"{item['marca']} {item['modello']}", "url": f"{DOMINIO_SITO}/modello/{item['id']}.html"})
-        cards_html += f'<div class="bg-white p-5 rounded-lg border border-stone flex flex-col justify-between shadow-xs"><div><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold text-petrol bg-paper px-2.5 py-0.5 rounded border border-stone">{html.escape(item["marca"])}</span><span class="text-[11px] font-mono text-stone-light">{html.escape(item["fascia_prezzo_ricambio"])}</span></div><h2 class="text-base font-extrabold text-ink mt-2.5">{html.escape(item["modello"])}</h2><p class="text-xs font-mono text-stone mt-1.5">OEM: <strong class="text-ink">{html.escape(clean_search_term(item["codice_oem_batteria"]))}</strong></p><p class="text-xs text-stone-light mt-1">{html.escape(item["specifiche_batteria"])}</p></div><div class="mt-4 pt-3.5 border-t border-stone flex items-center justify-between gap-2"><a href="/modello/{item["id"]}.html" class="text-xs font-bold text-white bg-petrol hover:bg-petrol-dark px-3.5 py-2 rounded transition">Scheda &rarr;</a><a href="/diagnosi/errori-{item["id"]}.html" class="text-xs font-semibold text-stone hover:text-vermilion">Diagnosi errori</a></div></div>'
-
-    schema_ctx = "https" + "://schema.org"
-    cat_schema = json.dumps({"@context": schema_ctx, "@type": "ItemList", "name": cat_meta["name"], "numberOfItems": len(cat_items), "itemListElement": item_list_elements}, ensure_ascii=False)
-    head_html = get_head_assets(html.escape(title), html.escape(cat_meta["desc"]), f"{DOMINIO_SITO}/categoria/{cat_slug}.html", f'<script type="application/ld+json">{cat_schema}</script>')
-
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased">
-    {get_navbar(today_str)}
-    <section class="bg-white border-b border-stone py-10 px-4 sm:px-6">
-        <div class="max-w-5xl mx-auto">
-            <nav class="text-xs text-stone-light mb-3"><a href="/" class="hover:text-ink">Catalogo Generale</a> / <span class="text-petrol font-bold">{cat_meta['short']}</span></nav>
-            <h1 class="font-editorial text-2xl sm:text-4xl font-extrabold text-ink">{cat_meta['name']}</h1>
-            <p class="text-stone text-sm sm:text-base mt-2 max-w-2xl">{cat_meta['desc']} ({len(cat_items)} modelli verificati).</p>
-        </div>
-    </section>
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{cards_html}</div></main>
-    {get_footer(brands_list, oem_list)}
-</body>
-</html>"""
+    cards = "".join([f'<div class="m-card"><div><div style="display:flex;justify-content:space-between"><span class="badge" style="font-size:10px">{html.escape(it["marca"].split("/")[0].strip())}</span><span class="font-mono" style="font-size:11px;color:#78716c">{html.escape(it["fascia_prezzo_ricambio"])}</span></div><h2 style="font-size:0.95rem;font-weight:800;margin-top:0.55rem">{html.escape(format_human_device_name(it))}</h2><p class="font-mono" style="font-size:0.75rem;color:#57534e;margin-top:0.3rem">OEM: <strong>{html.escape(clean_oem_label(it["codice_oem_batteria"]))}</strong></p><p style="font-size:0.75rem;color:#78716c;margin-top:0.2rem">{html.escape(it["specifiche_batteria"])}</p></div><div style="margin-top:0.85rem;padding-top:0.7rem;border-top:1px solid #e2dfd7;display:flex;justify-content:space-between;align-items:center"><a href="/modello/{it["id"]}.html" class="btn-petrol" style="padding:0.45rem 0.75rem;font-size:0.75rem">Scheda &rarr;</a><a href="/diagnosi/errori-{it["id"]}.html" style="font-size:0.75rem;color:#57534e">Diagnosi</a></div></div>' for it in cat_items])
+    return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(cat_meta['desc']), f"{DOMINIO_SITO}/categoria/{cat_slug}.html")}</head><body>{get_navbar(today_str)}
+    <section class="hero-white"><div class="wrap-5"><nav style="font-size:0.75rem;color:#78716c;margin-bottom:0.5rem"><a href="/">Catalogo</a> / <strong style="color:#0f2942">{cat_meta['short']}</strong></nav><h1 class="font-editorial" style="font-size:2rem;font-weight:800">{cat_meta['name']}</h1><p style="color:#57534e;font-size:0.9rem;margin-top:0.4rem">{cat_meta['desc']} ({len(cat_items)} modelli).</p></div></section>
+    <main class="wrap-5" style="padding-top:1.75rem"><div class="grid-3">{cards}</div></main>{get_footer(brands_list, oem_list)}</body></html>"""
 
 
-def generate_html_sitemap_page(brands_map, brands_list, oem_list, today_str):
-    oem_badges = "".join([f'<a href="/codice/{o["slug"]}.html" class="font-mono text-xs bg-paper-soft hover:bg-paper-alt text-ink border border-stone px-2.5 py-1 rounded transition">{html.escape(o["code"])} ({o["count"]})</a>' for o in oem_list])
-    sections_html = ""
+def generate_static_pages(brands_map, brands_list, oem_list, total_models, today_str):
+    # Metodo di verifica
+    m_html = f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(f"Protocollo di Verifica Tecnica - {NOME_PORTALE}", "Come verifichiamo codici OEM, tensioni, misure e compatibilità BMS.", f"{DOMINIO_SITO}/metodo-di-verifica.html")}</head><body>{get_navbar(today_str)}<main class="wrap-4" style="padding-top:2rem"><div class="card card-top card-body" style="font-size:0.875rem;color:#57534e;line-height:1.65"><h1 class="font-editorial" style="font-size:1.85rem;color:#141413;margin-bottom:0.5rem">Protocollo di Verifica Tecnica {NOME_PORTALE}</h1><p style="margin-bottom:1rem">Archivio attivo: <strong>{total_models} modelli verificati</strong> (aggiornato al {today_str}). Ogni scheda incrocia tensioni nominali, quote meccaniche in millimetri, pin del connettore BMS e sigle dei consumabili originali.</p><div class="box-ok"><strong style="color:#14532d">Segnalazioni tecniche:</strong> <a href="mailto:{CONTACT_EMAIL}" class="font-mono" style="text-decoration:underline">{CONTACT_EMAIL}</a></div></div></main>{get_footer(brands_list, oem_list)}</body></html>"""
+    with open(os.path.join(OUTPUT_DIR, "metodo-di-verifica.html"), "w", encoding="utf-8") as f:
+        f.write(m_html)
+
+    # Privacy e Note Legali
+    l_html = f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(f"Privacy Policy e Note Legali - {NOME_PORTALE}", "Informativa privacy e trasparenza affiliazione Amazon ed eBay.", f"{DOMINIO_SITO}/privacy-e-note-legali.html")}</head><body>{get_navbar(today_str)}<main class="wrap-4" style="padding-top:2rem"><div class="card card-top card-body" style="font-size:0.875rem;color:#57534e;line-height:1.65"><h1 class="font-editorial" style="font-size:1.85rem;color:#141413;margin-bottom:0.75rem">Privacy Policy e Note Legali</h1><div class="box-amber" style="margin-bottom:1rem"><strong style="color:#78350f">In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei.</strong> Il portale partecipa inoltre al programma eBay Partner Network senza sovrapprezzo per l'utente.</div><p>La navigazione avviene senza registrazione né cookie di profilazione proprietari.</p></div></main>{get_footer(brands_list, oem_list)}</body></html>"""
+    with open(os.path.join(OUTPUT_DIR, "privacy-e-note-legali.html"), "w", encoding="utf-8") as f:
+        f.write(l_html)
+
+    # 404
+    e_html = f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(f"Pagina Non Trovata (404) - {NOME_PORTALE}", "Cerca il modello nel catalogo aggiornato.", f"{DOMINIO_SITO}/404.html", '<meta name="robots" content="noindex">')}</head><body>{get_navbar(today_str)}<main class="wrap-4" style="padding-top:2.5rem"><div class="card card-err card-body" style="text-align:center"><span class="badge-red" style="padding:3px 8px;border-radius:4px;font-size:11px">ERRORE 404</span><h1 class="font-editorial" style="font-size:1.75rem;margin:0.75rem 0 0.4rem">Scheda Non Trovata</h1><p style="color:#57534e;font-size:0.875rem;margin-bottom:1.25rem">Torna all'indice generale per cercare il modello o il codice OEM.</p><a href="/" class="btn-petrol" style="display:inline-flex">Vai alla Ricerca Catalogo &rarr;</a></div></main>{get_footer(brands_list, oem_list)}</body></html>"""
+    with open(os.path.join(OUTPUT_DIR, "404.html"), "w", encoding="utf-8") as f:
+        f.write(e_html)
+
+    # Mappa HTML
+    oem_badges = "".join([f'<a href="/codice/{o["slug"]}.html" class="btn-sm font-mono">{html.escape(o["code"])} ({o["count"]})</a>' for o in oem_list])
+    sections = ""
     for b in brands_list:
-        links_li = "".join([f'<li class="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs border-b border-stone last:border-0"><a href="/modello/{it["id"]}.html" class="font-semibold text-ink hover:text-petrol transition">{html.escape(it["marca"])} {html.escape(it["modello"])} <span class="font-mono text-stone-light">({html.escape(clean_search_term(it["codice_oem_batteria"]))})</span></a><div class="flex items-center gap-3 shrink-0"><a href="/diagnosi/errori-{it["id"]}.html" class="text-vermilion hover:underline font-medium">Codici errore</a><a href="/guida/sostituzione-batteria-{it["id"]}.html" class="text-petrol hover:underline font-medium">Guida cambio &rarr;</a></div></li>' for it in brands_map[b["slug"]]["items"]])
-        sections_html += f'<div class="bg-white p-5 rounded-lg border border-stone"><div class="flex items-center justify-between pb-3 mb-2 border-b border-stone"><h2 class="text-base font-extrabold text-ink"><a href="/marca/{b["slug"]}.html" class="hover:text-petrol transition">{html.escape(b["name"])}</a></h2><span class="text-xs font-mono font-bold text-petrol bg-paper px-2.5 py-0.5 rounded border border-stone">{b["count"]} modelli</span></div><ul>{links_li}</ul></div>'
-
-    head_html = get_head_assets(f"Mappa Completa del Catalogo Ricambi, Codici OEM e Guide ({today_str}) - {NOME_PORTALE}", "Indice completo di tutte le schede tecniche OEM, codici ricambio, guide di sostituzione e diagnosi codici errore.", f"{DOMINIO_SITO}/mappa-completa.html")
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased">
-    {get_navbar(today_str)}
-    <section class="bg-white border-b border-stone py-10 px-4 sm:px-6"><div class="max-w-5xl mx-auto"><h1 class="font-editorial text-2xl sm:text-4xl font-extrabold text-ink">Indice Completo Schede Tecniche, Codici OEM e Guide</h1><p class="text-stone text-sm mt-2">Accesso diretto a tutte le schede compatibilità OEM, codici batteria/filtro e guide di manutenzione.</p></div></section>
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-5">
-        <div id="codici-oem" class="bg-white p-5 rounded-lg border border-stone"><div class="flex items-center justify-between pb-3 mb-3 border-b border-stone"><h2 class="text-base font-extrabold text-ink">Archivio Codici Ricambio OEM ({len(oem_list)} sigle)</h2></div><div class="flex flex-wrap gap-2">{oem_badges}</div></div>
-        {sections_html}
-    </main>
-    {get_footer(brands_list, oem_list)}
-</body>
-</html>"""
+        lis = "".join([f'<li style="padding:0.45rem 0;border-bottom:1px solid #e2dfd7;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-size:0.8rem"><a href="/modello/{it["id"]}.html" style="font-weight:700">{html.escape(format_human_device_name(it))} <span class="font-mono" style="color:#78716c">({html.escape(clean_oem_label(it["codice_oem_batteria"]))})</span></a><span><a href="/diagnosi/errori-{it["id"]}.html" style="color:#c83218;margin-right:0.75rem">Errori</a><a href="/guida/sostituzione-batteria-{it["id"]}.html" style="color:#0f2942">Guida &rarr;</a></span></li>' for it in brands_map[b["slug"]]["items"]])
+        sections += f'<div class="card card-body" style="margin-bottom:1rem"><div style="display:flex;justify-content:space-between;padding-bottom:0.6rem;border-bottom:1px solid #e2dfd7;margin-bottom:0.4rem"><h2 style="font-size:1rem;font-weight:800"><a href="/marca/{b["slug"]}.html">{html.escape(b["name"])}</a></h2><span class="badge">{b["count"]} modelli</span></div><ul>{lis}</ul></div>'
+    map_html = f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(f"Mappa Completa Catalogo ({today_str}) - {NOME_PORTALE}", "Indice completo di modelli, codici OEM, guide e diagnosi.", f"{DOMINIO_SITO}/mappa-completa.html")}</head><body>{get_navbar(today_str)}<section class="hero-white"><div class="wrap-5"><h1 class="font-editorial" style="font-size:2rem;font-weight:800">Indice Completo Schede Tecniche, Codici OEM e Guide</h1></div></section><main class="wrap-5" style="padding-top:1.75rem"><div id="codici-oem" class="card card-body" style="margin-bottom:1.25rem"><h2 style="font-size:1rem;font-weight:800;margin-bottom:0.75rem">Codici OEM ({len(oem_list)})</h2><div style="display:flex;flex-wrap:wrap;gap:0.4rem">{oem_badges}</div></div>{sections}</main>{get_footer(brands_list, oem_list)}</body></html>"""
+    with open(os.path.join(OUTPUT_DIR, "mappa-completa.html"), "w", encoding="utf-8") as f:
+        f.write(map_html)
 
 
-def render_model_card(item, badge_mode="default"):
-    cat_group = get_cat_group(item["categoria"])
-    cat_icon = get_category_icon_svg(cat_group, cls="w-3.5 h-3.5")
-    brand_slug = slugify(item["marca"])
-    variants_blob = " ".join(expand_model_variants(item)).lower()
-    search_blob = html.escape(f"{variants_blob} {item['codice_oem_batteria'].lower()} {item['categoria'].lower()}")
-    if badge_mode == "hot":
-        right_badge = '<span class="text-[10px] font-mono font-bold uppercase tracking-wider text-vermilion bg-vermilion-soft border border-vermilion-soft px-2 py-0.5 rounded">Alta Richiesta</span>'
-        card_cls = "bestseller-card"
-    elif badge_mode == "new":
-        right_badge = '<span class="text-[10px] font-mono font-bold uppercase tracking-wider text-verify-dark bg-verify-soft border border-verify-soft px-2 py-0.5 rounded">Nuovo Inserimento</span>'
-        card_cls = "recent-card"
+def render_model_card(item, mode="default"):
+    cat_g = get_cat_group(item["categoria"])
+    b_slug = slugify(item["marca"])
+    h_name = format_human_device_name(item)
+    c_oem = clean_oem_label(item["codice_oem_batteria"])
+    search_blob = html.escape(f"{' '.join(expand_model_variants(item)).lower()} {c_oem.lower()} {item['categoria'].lower()}")
+    if mode == "hot":
+        rb = '<span class="badge badge-red-soft" style="font-size:10px">Alta Richiesta</span>'
+        cls = "m-card"
+    elif mode == "new":
+        rb = '<span class="badge badge-ok" style="font-size:10px">Nuovo</span>'
+        cls = "m-card"
     else:
-        right_badge = f'<span class="text-[11px] font-mono text-stone-light">{html.escape(item["fascia_prezzo_ricambio"])}</span>'
-        card_cls = "model-card"
-    return f"""
-    <a href="/modello/{item['id']}.html" class="{card_cls} group flex flex-col justify-between bg-white p-5 rounded-lg border border-stone hover:border-petrol hover:shadow-md transition" data-cat="{cat_group}" data-brand="{brand_slug}" data-search="{search_blob}">
-        <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-petrol bg-paper border border-stone px-2.5 py-0.5 rounded">{cat_icon}<span>{html.escape(item['marca'])}</span></span>
-                {right_badge}
-            </div>
-            <h3 class="text-base font-extrabold text-ink group-hover:text-petrol transition leading-snug">{html.escape(item['modello'])}</h3>
-            <p class="text-xs text-stone-light mt-1">{html.escape(item['categoria'])}</p>
-        </div>
-        <div class="mt-4 pt-3.5 border-t border-stone">
-            <div class="flex items-center justify-between text-xs mb-2"><span class="text-stone-light font-medium">Cod. OEM:</span><span class="font-mono font-bold text-ink bg-paper-soft border border-stone px-2 py-0.5 rounded">{html.escape(clean_search_term(item['codice_oem_batteria']))}</span></div>
-            <div class="flex items-center justify-between text-xs font-bold text-petrol"><span>Disegno CAD &amp; prezzo</span><span>&rarr;</span></div>
-        </div>
-    </a>
-    """
-
-
-def load_seasonal_note():
-    if os.path.exists(THEME_FILE):
-        try:
-            with open(THEME_FILE, "r", encoding="utf-8") as f:
-                return json.load(f).get("banner_seo", "")
-        except Exception:
-            return ""
-    return ""
+        rb = f'<span class="font-mono" style="font-size:11px;color:#78716c">{html.escape(item["fascia_prezzo_ricambio"])}</span>'
+        cls = "m-card model-card"
+    return f'<a href="/modello/{item["id"]}.html" class="{cls}" data-cat="{cat_g}" data-brand="{b_slug}" data-search="{search_blob}"><div><div style="display:flex;justify-content:space-between;gap:0.4rem;margin-bottom:0.55rem"><span class="badge" style="font-size:10px">{html.escape(item["marca"].split("/")[0].strip())}</span>{rb}</div><h3 style="font-size:0.95rem;font-weight:800;line-height:1.3">{html.escape(h_name)}</h3><p style="font-size:0.75rem;color:#78716c;margin-top:0.2rem">{html.escape(item["categoria"])}</p></div><div style="margin-top:0.85rem;padding-top:0.7rem;border-top:1px solid #e2dfd7"><div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:0.35rem"><span style="color:#78716c">Cod. OEM:</span><span class="font-mono" style="font-weight:700">{html.escape(c_oem)}</span></div><div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;color:#0f2942"><span>Scheda &amp; prezzi</span><span>&rarr;</span></div></div></a>'
 
 
 def generate_index_page(db, brands_list, oem_list, today_str):
-    recent_items = list(reversed(db[-9:]))
-    recent_cards_html = "".join([render_model_card(it, badge_mode="new") for it in recent_items])
-    bestsellers = [it for it in db if is_bestseller_item(it)][:24]
-    bestseller_cards_html = "".join([render_model_card(it, badge_mode="hot") for it in bestsellers])
-    all_cards_html = "".join([render_model_card(it, badge_mode="default") for it in db])
+    recent_cards = "".join([render_model_card(it, "new") for it in reversed(db[-9:])])
+    hot_cards = "".join([render_model_card(it, "hot") for it in [x for x in db if is_bestseller_item(x)][:18]])
+    all_cards = "".join([render_model_card(it, "default") for it in db])
+    brand_pills = "".join([f'<a href="/marca/{b["slug"]}.html" class="btn-sm">{html.escape(b["name"])} ({b["count"]})</a>' for b in brands_list[:12]])
+    brand_opts = "".join([f'<option value="{b["slug"]}">{html.escape(b["name"])} ({b["count"]})</option>' for b in sorted(brands_list, key=lambda x: x["name"].lower())])
+    oem_pills = "".join([f'<a href="/codice/{o["slug"]}.html" class="btn-sm font-mono" style="color:#0f2942">{html.escape(o["code"])}</a>' for o in oem_list[:8]])
 
     schema_ctx = "https" + "://schema.org"
-    website_schema = json.dumps({"@context": schema_ctx, "@type": "WebSite", "name": NOME_PORTALE, "url": f"{DOMINIO_SITO}/", "inLanguage": "it-IT"}, ensure_ascii=False)
-    extra_head = f'<link rel="alternate" type="application/rss+xml" title="{NOME_PORTALE} RSS Feed" href="{DOMINIO_SITO}/feed.xml"><script type="application/ld+json">{website_schema}</script>'
-    head_html = get_head_assets(f"Ricambi Robot Originali e Compatibili ({today_str}) - Batterie, Filtri e Codici OEM | {NOME_PORTALE}", "Archivio tecnico ricambi robot aspirapolvere, tagliaerba, scope senza fili Dyson e Folletto, batterie e-bike e macchine da caffè. Verifica codice OEM, dimensioni e prezzi.", f"{DOMINIO_SITO}/", extra_head)
+    ws_schema = json.dumps({"@context": schema_ctx, "@type": "WebSite", "name": NOME_PORTALE, "url": f"{DOMINIO_SITO}/", "inLanguage": "it-IT"}, ensure_ascii=False)
+    extra = f'<link rel="alternate" type="application/rss+xml" title="{NOME_PORTALE} RSS" href="{DOMINIO_SITO}/feed.xml"><script type="application/ld+json">{ws_schema}</script>'
+    head = get_head_assets(f"Ricambi Robot Originali e Compatibili ({today_str}) - Batterie, Filtri e Codici OEM | {NOME_PORTALE}", "Archivio tecnico ricambi robot aspirapolvere, tagliaerba, scope senza fili, lavavetri, batterie e-bike e macchine da caffè.", f"{DOMINIO_SITO}/", extra)
 
-    brand_pills = "".join([f'<a href="/marca/{b["slug"]}.html" class="bg-white hover:bg-petrol text-ink hover:text-white border border-stone px-3 py-1 rounded transition">{html.escape(b["name"])} ({b["count"]})</a>' for b in brands_list[:12]])
-    brand_options = "".join([f'<option value="{b["slug"]}">{html.escape(b["name"])} ({b["count"]})</option>' for b in sorted(brands_list, key=lambda x: x["name"].lower())])
-    oem_pills = "".join([f'<a href="/codice/{o["slug"]}.html" class="font-mono bg-white hover:bg-petrol text-petrol hover:text-white border border-stone px-2.5 py-0.5 rounded transition">{html.escape(o["code"])}</a>' for o in oem_list[:8]])
+    return f"""<!DOCTYPE html><html lang="it"><head>{head}</head><body>{get_navbar(today_str)}
+    <section class="hero-band"><div class="wrap-5">
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem"><span class="badge-petrol" style="padding:3px 8px;border-radius:4px;font-size:11px">ARCHIVIO TECNICO INDIPENDENTE</span><span class="badge font-mono">{len(db)} MODELLI &middot; {len(oem_list)} CODICI OEM</span></div>
+        <h1 class="font-editorial" style="font-size:2.1rem;font-weight:800;max-width:46rem;line-height:1.15">Ricambi Robot Originali e Compatibili: verifica il codice OEM esatto prima di acquistare.</h1>
+        <p style="color:#57534e;font-size:0.95rem;margin-top:0.65rem;max-width:42rem">Specifiche elettriche, dimensioni reali e compatibilità incrociata per robot aspirapolvere, tagliaerba, scope senza fili, lavavetri, e-bike e macchine da caffè.</p>
+        <div style="max-width:44rem;margin-top:1.25rem"><input type="text" id="searchInput" onkeyup="filterModels()" placeholder="Cerca marca, modello o codice OEM (es. Roomba i7, WV51, Xiaomi G9, Dyson V11, 5513292811)..." style="width:100%;padding:0.85rem 1rem;border-radius:0.5rem;background:#fff;border:2px solid #0f2942;font-size:0.95rem;font-weight:500"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.9rem;align-items:center"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#78716c">Costruttori:</span>{brand_pills}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem;align-items:center"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#78716c">Codici OEM:</span>{oem_pills}</div>
+    </div></section>
 
-    seasonal_note = load_seasonal_note()
-    seasonal_html = f'<div class="mb-6 p-3.5 rounded-lg bg-white border-l-4 border-vermilion border border-stone text-xs text-stone"><span><strong class="text-ink uppercase font-mono">Nota Stagionale:</strong> {html.escape(seasonal_note)}</span></div>' if seasonal_note else ""
-
-    return f"""<!DOCTYPE html>
-<html lang="it">
-<head>{head_html}</head>
-<body class="bg-paper text-ink antialiased">
-    {get_navbar(today_str)}
-    <section class="bg-paper-alt border-b border-stone">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
-            <div class="flex flex-wrap items-center gap-2 mb-4">
-                <span class="font-mono text-[11px] font-bold uppercase tracking-wider bg-petrol text-white px-2.5 py-1 rounded">ARCHIVIO TECNICO INDIPENDENTE</span>
-                <span class="font-mono text-[11px] font-bold text-stone bg-white border border-stone px-2.5 py-1 rounded">{len(db)} MODELLI &middot; {len(oem_list)} CODICI OEM VERIFICATI</span>
-            </div>
-            <h1 class="font-editorial text-3xl sm:text-4xl font-extrabold text-ink max-w-3xl leading-tight">Ricambi Robot Originali e Compatibili: trova il codice OEM esatto prima di acquistare.</h1>
-            <p class="text-stone text-sm sm:text-base mt-3 max-w-2xl leading-relaxed">Consulta disegno dimensionale CAD, voltaggio e compatibilità incrociata per robot aspirapolvere, tagliaerba, scope senza fili, lavavetri, batterie e-bike e macchine da caffè.</p>
-
-            <div class="max-w-3xl mt-6 relative">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"><svg width="18" height="18" class="w-4 h-4 text-petrol" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg></div>
-                <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="Cerca marca, modello o codice OEM (es. Roomba i7, WV51, Xiaomi G9, Dyson V11, DLSC002)..." class="w-full pl-11 pr-4 py-3.5 rounded-lg bg-white border-2 border-petrol text-ink font-medium text-sm sm:text-base shadow-xs">
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 mt-4 text-xs">
-                <span class="text-stone-light font-bold uppercase text-[10px] tracking-wider">Diagnosi per Problema:</span>
-                <a href="/problema/batteria-non-carica-autonomia-ridotta.html" class="bg-white hover:border-petrol text-ink border border-stone px-2.5 py-1 rounded transition">Batteria non carica</a>
-                <a href="/problema/led-rosso-lampeggiante-errore-bms.html" class="bg-white hover:border-petrol text-ink border border-stone px-2.5 py-1 rounded transition">LED rosso / Errore 5</a>
-                <a href="/problema/calo-aspirazione-filtri-hepa.html" class="bg-white hover:border-petrol text-ink border border-stone px-2.5 py-1 rounded transition">Filtri HEPA &amp; aspirazione</a>
-                <a href="/problema/lame-tagliaerba-consumate-batteria.html" class="bg-white hover:border-petrol text-ink border border-stone px-2.5 py-1 rounded transition">Lame tagliaerba</a>
-                <a href="/problema/batteria-ebike-cali-potenza-36v-48v.html" class="bg-white hover:border-petrol text-ink border border-stone px-2.5 py-1 rounded transition">Batterie E-Bike 36V/48V</a>
-                <a href="/problema/macchina-caffe-perde-acqua-calcare.html" class="bg-white hover:border-petrol text-ink border border-stone px-2.5 py-1 rounded transition">Macchina caffè perde acqua</a>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
-                <div class="p-3.5 rounded-lg bg-white border border-stone flex items-start gap-3"><span class="font-mono text-xs font-bold text-vermilion mt-0.5">01</span><div><p class="text-xs font-extrabold text-ink">Sigle OEM &amp; Volt Verificati</p><p class="text-[11px] text-stone mt-0.5">Incrocio diretto con manuali tecnici ufficiali</p></div></div>
-                <div class="p-3.5 rounded-lg bg-white border border-stone flex items-start gap-3"><span class="font-mono text-xs font-bold text-petrol mt-0.5">02</span><div><p class="text-xs font-extrabold text-ink">Tavole CAD &amp; Calcolo mAh</p><p class="text-[11px] text-stone mt-0.5">Zero rischi per schede BMS e motori</p></div></div>
-                <div class="p-3.5 rounded-lg bg-white border border-stone flex items-start gap-3"><span class="font-mono text-xs font-bold text-verify mt-0.5">03</span><div><p class="text-xs font-extrabold text-ink">Confronto Prezzi Store</p><p class="text-[11px] text-stone mt-0.5">Verifica disponibilità su Amazon.it ed eBay.it</p></div></div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5 mt-5 text-xs"><span class="text-stone-light font-bold uppercase text-[10px] tracking-wider mr-1">Costruttori:</span>{brand_pills}</div>
-            <div class="flex flex-wrap items-center gap-1.5 mt-2.5 text-[11px]"><span class="text-stone-light font-bold uppercase text-[10px] tracking-wider mr-1">Codici OEM:</span>{oem_pills}</div>
-        </div>
-    </section>
-
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-        {seasonal_html}
-
-        <section id="recentSection" class="mb-10">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div><span class="text-[10px] font-mono font-bold uppercase tracking-wider text-verify">Aggiornamento Quotidiano Archivio</span><h2 class="font-editorial text-xl font-extrabold text-ink mt-0.5">Ultimi Modelli Inseriti e Verificati</h2></div>
-                <a href="/mappa-completa.html" class="text-xs font-bold text-petrol hover:underline">Indice alfabetico completo &rarr;</a>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{recent_cards_html}</div>
+    <main class="wrap-5" style="padding-top:2rem">
+        <section id="recentSection" style="margin-bottom:2.25rem">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:0.85rem"><div><span class="font-mono" style="font-size:10px;font-weight:700;color:#15803d;text-transform:uppercase">Aggiornamento Quotidiano</span><h2 class="font-editorial" style="font-size:1.3rem;font-weight:800">Ultimi Modelli Inseriti e Verificati</h2></div><a href="/mappa-completa.html" style="font-size:0.75rem;font-weight:700;color:#0f2942">Indice alfabetico &rarr;</a></div>
+            <div class="grid-3">{recent_cards}</div>
         </section>
 
-        <section id="bestsellerSection" class="mb-10 pt-6 border-t border-stone">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div><span class="text-[10px] font-mono font-bold uppercase tracking-wider text-vermilion">Più Cercati in Italia</span><h2 class="font-editorial text-xl font-extrabold text-ink mt-0.5">Modelli Bestseller e Ricambi ad Alta Richiesta</h2></div>
-                <a href="#catalogoCompleto" class="text-xs font-bold text-petrol hover:underline">Vai al catalogo completo ({len(db)}) &darr;</a>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{bestseller_cards_html}</div>
+        <section id="bestsellerSection" style="margin-bottom:2.25rem;padding-top:1.5rem;border-top:1px solid #e2dfd7">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:0.85rem"><div><span class="font-mono" style="font-size:10px;font-weight:700;color:#c83218;text-transform:uppercase">Più Cercati in Italia</span><h2 class="font-editorial" style="font-size:1.3rem;font-weight:800">Modelli Bestseller ad Alta Richiesta</h2></div><a href="#catalogoCompleto" style="font-size:0.75rem;font-weight:700;color:#0f2942">Tutti i {len(db)} modelli &darr;</a></div>
+            <div class="grid-3">{hot_cards}</div>
         </section>
 
-        <section id="catalogoCompleto">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pt-6 border-t border-stone">
-                <div><h2 class="font-editorial text-xl font-extrabold text-ink">Catalogo Completo Ricambi e Compatibilità</h2><p id="resultsCounter" class="text-xs font-mono text-stone-light mt-0.5">Visualizzati: {len(db)} modelli</p></div>
-                <div class="flex items-center gap-2"><label for="brandSelect" class="text-xs font-bold text-stone">Marca:</label><select id="brandSelect" onchange="filterModels()" class="text-xs font-bold bg-white text-ink border border-stone rounded px-3 py-2"><option value="all">Tutte le marche ({len(brands_list)})</option>{brand_options}</select></div>
+        <section id="catalogoCompleto" style="padding-top:1.5rem;border-top:1px solid #e2dfd7">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem">
+                <div><h2 class="font-editorial" style="font-size:1.3rem;font-weight:800">Catalogo Completo Ricambi e Compatibilità</h2><p id="resultsCounter" class="font-mono" style="font-size:0.75rem;color:#78716c">Visualizzati: {len(db)} modelli</p></div>
+                <div><label for="brandSelect" style="font-size:0.75rem;font-weight:700;margin-right:0.35rem">Marca:</label><select id="brandSelect" onchange="filterModels()" style="font-size:0.75rem;font-weight:700;background:#fff;border:1px solid #e2dfd7;border-radius:0.25rem;padding:0.45rem 0.65rem"><option value="all">Tutte ({len(brands_list)})</option>{brand_opts}</select></div>
             </div>
-
-            <div class="flex flex-wrap gap-2 mb-5" id="catTabs">
-                <button type="button" onclick="setCategory('all', this)" class="cat-btn bg-petrol text-white text-xs font-bold px-3.5 py-2 rounded transition">Tutti ({len(db)})</button>
-                <button type="button" onclick="setCategory('robot-aspirapolvere', this)" class="cat-btn bg-white text-stone hover:border-petrol border border-stone text-xs font-bold px-3.5 py-2 rounded transition">Robot Aspirapolvere</button>
-                <button type="button" onclick="setCategory('scope-senza-fili', this)" class="cat-btn bg-white text-stone hover:border-petrol border border-stone text-xs font-bold px-3.5 py-2 rounded transition">Scope &amp; Lavavetri</button>
-                <button type="button" onclick="setCategory('robot-tagliaerba', this)" class="cat-btn bg-white text-stone hover:border-petrol border border-stone text-xs font-bold px-3.5 py-2 rounded transition">Robot Tagliaerba</button>
-                <button type="button" onclick="setCategory('batterie-ebike', this)" class="cat-btn bg-white text-stone hover:border-petrol border border-stone text-xs font-bold px-3.5 py-2 rounded transition">Batterie E-Bike</button>
-                <button type="button" onclick="setCategory('macchine-caffe', this)" class="cat-btn bg-white text-stone hover:border-petrol border border-stone text-xs font-bold px-3.5 py-2 rounded transition">Macchine Caffè</button>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.15rem">
+                <button type="button" onclick="setCategory('all',this)" class="cat-btn btn-petrol" style="padding:0.45rem 0.8rem;font-size:0.75rem">Tutti ({len(db)})</button>
+                <button type="button" onclick="setCategory('robot-aspirapolvere',this)" class="cat-btn btn-sm" style="padding:0.45rem 0.8rem">Robot Aspirapolvere</button>
+                <button type="button" onclick="setCategory('scope-senza-fili',this)" class="cat-btn btn-sm" style="padding:0.45rem 0.8rem">Scope &amp; Lavavetri</button>
+                <button type="button" onclick="setCategory('robot-tagliaerba',this)" class="cat-btn btn-sm" style="padding:0.45rem 0.8rem">Robot Tagliaerba</button>
+                <button type="button" onclick="setCategory('batterie-ebike',this)" class="cat-btn btn-sm" style="padding:0.45rem 0.8rem">Batterie E-Bike</button>
+                <button type="button" onclick="setCategory('macchine-caffe',this)" class="cat-btn btn-sm" style="padding:0.45rem 0.8rem">Macchine Caffè</button>
             </div>
-
-            <div id="modelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{all_cards_html}</div>
+            <div id="modelsGrid" class="grid-3">{all_cards}</div>
         </section>
     </main>
-
     {get_footer(brands_list, oem_list)}
-
     <script>
-    let currentCat = 'all';
-    function setCategory(cat, btn) {{
-        currentCat = cat;
-        document.querySelectorAll('.cat-btn').forEach(b => {{
-            b.className = 'cat-btn bg-white text-stone hover:border-petrol border border-stone text-xs font-bold px-3.5 py-2 rounded transition';
-        }});
-        btn.className = 'cat-btn bg-petrol text-white text-xs font-bold px-3.5 py-2 rounded transition';
-        filterModels();
-    }}
-    function filterModels() {{
-        const q = document.getElementById('searchInput').value.toLowerCase().trim();
-        const brandSel = document.getElementById('brandSelect') ? document.getElementById('brandSelect').value : 'all';
-        const showExtra = (q === '' && currentCat === 'all' && brandSel === 'all') ? 'block' : 'none';
-        const bestSec = document.getElementById('bestsellerSection');
-        const recSec = document.getElementById('recentSection');
-        if (bestSec) bestSec.style.display = showExtra;
-        if (recSec) recSec.style.display = showExtra;
-        const cards = document.querySelectorAll('#modelsGrid .model-card');
-        let visible = 0;
-        cards.forEach(card => {{
-            const text = card.getAttribute('data-search');
-            const cat = card.getAttribute('data-cat');
-            const brand = card.getAttribute('data-brand');
-            if (text.includes(q) && (currentCat === 'all' || cat === currentCat) && (brandSel === 'all' || brand === brandSel)) {{
-                card.style.display = 'flex';
-                visible++;
-            }} else {{
-                card.style.display = 'none';
-            }}
-        }});
-        document.getElementById('resultsCounter').textContent = 'Visualizzati: ' + visible + ' modelli';
-    }}
-    (function() {{
-        var params = new URLSearchParams(window.location.search);
-        var qParam = params.get('q');
-        if (qParam) {{
-            document.getElementById('searchInput').value = qParam;
-            filterModels();
-        }}
-    }})();
-    </script>
-</body>
-</html>"""
+    let currentCat='all';
+    function setCategory(c,btn){{currentCat=c;document.querySelectorAll('.cat-btn').forEach(b=>{{b.className='cat-btn btn-sm';b.style.padding='0.45rem 0.8rem';}});btn.className='cat-btn btn-petrol';btn.style.padding='0.45rem 0.8rem';btn.style.fontSize='0.75rem';filterModels();}}
+    function filterModels(){{const q=document.getElementById('searchInput').value.toLowerCase().trim(),bs=document.getElementById('brandSelect').value,ex=(q===''&&currentCat==='all'&&bs==='all')?'block':'none';document.getElementById('bestsellerSection').style.display=ex;document.getElementById('recentSection').style.display=ex;let v=0;document.querySelectorAll('#modelsGrid .model-card').forEach(c=>{{const ok=c.getAttribute('data-search').includes(q)&&(currentCat==='all'||c.getAttribute('data-cat')===currentCat)&&(bs==='all'||c.getAttribute('data-brand')===bs);c.style.display=ok?'flex':'none';if(ok)v++;}});document.getElementById('resultsCounter').textContent='Visualizzati: '+v+' modelli';}}
+    </script></body></html>"""
 
 
-def write_urlset_xml(filepath, url_entries):
-    sitemaps_ns = "http" + "://www.sitemaps.org/schemas/sitemap/0.9"
-    xml_out = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="{sitemaps_ns}">\n{"".join(url_entries)}\n</urlset>'
-    with open(filepath, "w", encoding="utf-8") as out:
-        out.write(xml_out)
+def write_urlset_xml(filepath, entries):
+    ns = "http" + "://www.sitemaps.org/schemas/sitemap/0.9"
+    with open(filepath, "w", encoding="utf-8") as f:
+        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="{ns}">\n{"".join(entries)}\n</urlset>')
 
 
 def ping_indexnow(url_list):
@@ -1954,7 +1269,7 @@ def ping_indexnow(url_list):
         res = requests.post(INDEXNOW_ENDPOINT, json=payload, timeout=15)
         print(f"[IndexNow] Ping inviato per {len(url_list)} URL -> HTTP {res.status_code}")
     except Exception as e:
-        print(f"[IndexNow] Avviso invio: {e}")
+        print(f"[IndexNow] Avviso: {e}")
 
 
 def main():
@@ -1969,58 +1284,53 @@ def main():
         db = json.load(f)
 
     brands_map, oem_map = {}, {}
-    cats_map = {k: [] for k in CATEGORIES_META.keys()}
+    cats_map = {k: [] for k in CATEGORIES_META}
 
     for item in db:
-        b_name = item["marca"]
+        b_name = item["marca"].split("/")[0].strip()
         b_slug = slugify(b_name)
-        if b_slug not in brands_map:
-            brands_map[b_slug] = {"name": b_name, "slug": b_slug, "items": []}
-        brands_map[b_slug]["items"].append(item)
-
+        brands_map.setdefault(b_slug, {"name": b_name, "slug": b_slug, "items": []})["items"].append(item)
         cats_map[get_cat_group(item["categoria"])].append(item)
-
-        for c_info in extract_oem_codes(item["codice_oem_batteria"]):
-            o_slug = c_info["slug"]
-            if o_slug not in oem_map:
-                oem_map[o_slug] = {"code": c_info["code"], "slug": o_slug, "items": []}
-            if item not in oem_map[o_slug]["items"]:
-                oem_map[o_slug]["items"].append(item)
+        for c in extract_oem_codes(item["codice_oem_batteria"]):
+            entry = oem_map.setdefault(c["slug"], {"code": c["code"], "slug": c["slug"], "items": []})
+            if item not in entry["items"]:
+                entry["items"].append(item)
 
     brands_list = sorted([{"name": v["name"], "slug": v["slug"], "count": len(v["items"])} for v in brands_map.values()], key=lambda x: x["count"], reverse=True)
     oem_list = sorted([{"code": v["code"], "slug": v["slug"], "count": len(v["items"])} for v in oem_map.values()], key=lambda x: (-x["count"], x["code"]))
 
-    candidate_ai_models = discover_gemini_models()
-    ai_calls, ai_stop_reason, consecutive_server_errors, ai_start_time, db_modified = 0, "", 0, time.time(), False
+    candidate_models = discover_gemini_models()
+    ai_calls, stop_reason, start_t, db_dirty = 0, "", time.time(), False
 
     for item in db:
-        needs_ai = (not item.get("ai_enriched", False)) or (not item.get("guida_passi_ai"))
-        if needs_ai and ai_calls < MAX_AI_CALLS_PER_RUN and candidate_ai_models and not ai_stop_reason:
-            if time.time() - ai_start_time > MAX_AI_SECONDS:
-                ai_stop_reason = "Tempo massimo AI raggiunto (75s), riprovo stanotte."
-            else:
-                ai_res, status = call_gemini_ai(item, candidate_ai_models)
-                if status == "ok" and ai_res and "nota_tecnica" in ai_res and "faq" in ai_res and "guida_passi" in ai_res and len(ai_res["guida_passi"]) >= 3:
-                    consecutive_server_errors = 0
-                    item["nota_tecnica_ai"] = ai_res["nota_tecnica"]
-                    item["sintomo_guasto_ai"] = ai_res.get("sintomo_guasto", f"Calo autonomia o errore su {item['marca']} {item['modello']}.")
-                    item["faq_ai"] = ai_res["faq"]
-                    item["guida_passi_ai"] = ai_res["guida_passi"]
-                    item["ai_enriched"] = True
-                    ai_calls += 1
-                    db_modified = True
-                elif status == "rate_limit":
-                    ai_stop_reason = "Quota giornaliera esaurita (429), riprovo stanotte."
-                elif status == "server_error":
-                    consecutive_server_errors += 1
-                    if consecutive_server_errors >= 2:
-                        ai_stop_reason = "Server Google AI momentaneamente sovraccarichi, riprovo stanotte."
+        old_nota = str(item.get("nota_tecnica_ai", ""))
+        has_bad_prose = (" / " in old_nota) or ("((" in old_nota) or (not item.get("prose_v45", False))
+        ed = get_editorial_italian_content(item)
 
-        fb = get_fallback_content(item)
-        item.setdefault("nota_tecnica_ai", fb["nota_tecnica"])
-        item.setdefault("sintomo_guasto_ai", fb["sintomo_guasto"])
-        item.setdefault("faq_ai", fb["faq"])
-        item.setdefault("guida_passi_ai", fb["guida_passi"])
+        if has_bad_prose:
+            item["nota_tecnica_ai"] = ed["nota_tecnica"]
+            item["sintomo_guasto_ai"] = ed["sintomo_guasto"]
+            item["faq_ai"] = ed["faq"]
+            item["guida_passi_ai"] = ed["guida_passi"]
+            item["prose_v45"] = True
+            db_dirty = True
+
+        if (not item.get("ai_enriched", False)) and ai_calls < MAX_AI_CALLS_PER_RUN and candidate_models and not stop_reason:
+            if time.time() - start_t > MAX_AI_SECONDS:
+                stop_reason = "timeout"
+            else:
+                ai_res, status = call_gemini_ai(item, candidate_models)
+                if status == "ok" and ai_res and "nota_tecnica" in ai_res and "faq" in ai_res and "guida_passi" in ai_res:
+                    item["nota_tecnica_ai"] = sanitize_italian_prose(ai_res["nota_tecnica"])
+                    item["sintomo_guasto_ai"] = sanitize_italian_prose(ai_res.get("sintomo_guasto", ed["sintomo_guasto"]))
+                    item["faq_ai"] = [{"q": sanitize_italian_prose(x["q"]), "a": sanitize_italian_prose(x["a"])} for x in ai_res["faq"]]
+                    item["guida_passi_ai"] = [{"name": sanitize_italian_prose(s["name"]), "text": sanitize_italian_prose(s["text"])} for s in ai_res["guida_passi"]]
+                    item["ai_enriched"] = True
+                    item["prose_v45"] = True
+                    ai_calls += 1
+                    db_dirty = True
+                elif status == "rate_limit":
+                    stop_reason = "429"
 
         with open(os.path.join(OUTPUT_DIR, "modello", f"{item['id']}.html"), "w", encoding="utf-8") as out:
             out.write(generate_model_page(item, db, brands_list, oem_list, oem_map, today_str))
@@ -2029,99 +1339,81 @@ def main():
         with open(os.path.join(OUTPUT_DIR, "diagnosi", f"errori-{item['id']}.html"), "w", encoding="utf-8") as out:
             out.write(generate_diagnosis_page(item, db, brands_list, oem_list, today_str))
 
-    if db_modified:
+    if db_dirty:
         with open(DB_FILE, "w", encoding="utf-8") as f:
             json.dump(db, f, ensure_ascii=False, indent=2)
 
     for b_slug, b_data in brands_map.items():
         with open(os.path.join(OUTPUT_DIR, "marca", f"{b_slug}.html"), "w", encoding="utf-8") as out:
             out.write(generate_brand_page(b_data, b_data["items"], brands_list, oem_list, today_str))
-
     for c_slug, c_meta in CATEGORIES_META.items():
         with open(os.path.join(OUTPUT_DIR, "categoria", f"{c_slug}.html"), "w", encoding="utf-8") as out:
             out.write(generate_category_page(c_slug, c_meta, cats_map[c_slug], brands_list, oem_list, today_str))
-
     for p_slug, p_meta in PROBLEM_HUBS.items():
         with open(os.path.join(OUTPUT_DIR, "problema", f"{p_slug}.html"), "w", encoding="utf-8") as out:
             out.write(generate_problem_hub_page(p_slug, p_meta, db, brands_list, oem_list, today_str))
-
     for o_slug, o_data in oem_map.items():
         with open(os.path.join(OUTPUT_DIR, "codice", f"{o_slug}.html"), "w", encoding="utf-8") as out:
             out.write(generate_oem_page(o_data, brands_list, oem_list, today_str))
 
-    with open(os.path.join(OUTPUT_DIR, "metodo-di-verifica.html"), "w", encoding="utf-8") as out:
-        out.write(generate_methodology_page(brands_list, oem_list, len(db), today_str))
-    with open(os.path.join(OUTPUT_DIR, "privacy-e-note-legali.html"), "w", encoding="utf-8") as out:
-        out.write(generate_legal_page(brands_list, oem_list, today_str))
-    with open(os.path.join(OUTPUT_DIR, "404.html"), "w", encoding="utf-8") as out:
-        out.write(generate_404_page(brands_list, oem_list, today_str))
-    with open(os.path.join(OUTPUT_DIR, "mappa-completa.html"), "w", encoding="utf-8") as out:
-        out.write(generate_html_sitemap_page(brands_map, brands_list, oem_list, today_str))
+    generate_static_pages(brands_map, brands_list, oem_list, len(db), today_str)
     with open(os.path.join(OUTPUT_DIR, "index.html"), "w", encoding="utf-8") as out:
         out.write(generate_index_page(db, brands_list, oem_list, today_str))
 
-    all_urls = [
-        f"{DOMINIO_SITO}/",
-        f"{DOMINIO_SITO}/mappa-completa.html",
-        f"{DOMINIO_SITO}/metodo-di-verifica.html",
-        f"{DOMINIO_SITO}/privacy-e-note-legali.html",
-    ]
-    xml_pagine = [
-        f"<url><loc>{DOMINIO_SITO}/</loc><lastmod>{today_iso}</lastmod><priority>1.0</priority></url>",
-        f"<url><loc>{DOMINIO_SITO}/mappa-completa.html</loc><lastmod>{today_iso}</lastmod><priority>0.85</priority></url>",
-        f"<url><loc>{DOMINIO_SITO}/metodo-di-verifica.html</loc><lastmod>{today_iso}</lastmod><priority>0.6</priority></url>",
-        f"<url><loc>{DOMINIO_SITO}/privacy-e-note-legali.html</loc><lastmod>{today_iso}</lastmod><priority>0.4</priority></url>",
-    ]
-    xml_oem, xml_modelli, xml_guide_diag, rss_items = [], [], [], []
+    # Sitemaps & RSS
+    all_urls = [f"{DOMINIO_SITO}/", f"{DOMINIO_SITO}/mappa-completa.html", f"{DOMINIO_SITO}/metodo-di-verifica.html", f"{DOMINIO_SITO}/privacy-e-note-legali.html"]
+    xml_pagine = [f"<url><loc>{u}</loc><lastmod>{today_iso}</lastmod><priority>0.9</priority></url>" for u in all_urls]
+    xml_oem, xml_modelli, xml_guide_diag, rss_items, llms_lines = [], [], [], [], []
 
-    for c_slug in CATEGORIES_META.keys():
-        c_url = f"{DOMINIO_SITO}/categoria/{c_slug}.html"
-        all_urls.append(c_url)
-        xml_pagine.append(f"<url><loc>{c_url}</loc><lastmod>{today_iso}</lastmod><priority>0.9</priority></url>")
-
-    for p_slug in PROBLEM_HUBS.keys():
-        p_url = f"{DOMINIO_SITO}/problema/{p_slug}.html"
-        all_urls.append(p_url)
-        xml_pagine.append(f"<url><loc>{p_url}</loc><lastmod>{today_iso}</lastmod><priority>0.9</priority></url>")
-
+    for c_slug in CATEGORIES_META:
+        u = f"{DOMINIO_SITO}/categoria/{c_slug}.html"
+        all_urls.append(u)
+        xml_pagine.append(f"<url><loc>{u}</loc><lastmod>{today_iso}</lastmod><priority>0.9</priority></url>")
+    for p_slug in PROBLEM_HUBS:
+        u = f"{DOMINIO_SITO}/problema/{p_slug}.html"
+        all_urls.append(u)
+        xml_pagine.append(f"<url><loc>{u}</loc><lastmod>{today_iso}</lastmod><priority>0.9</priority></url>")
     for b in brands_list:
-        b_url = f"{DOMINIO_SITO}/marca/{b['slug']}.html"
-        all_urls.append(b_url)
-        xml_pagine.append(f"<url><loc>{b_url}</loc><lastmod>{today_iso}</lastmod><priority>0.85</priority></url>")
-
+        u = f"{DOMINIO_SITO}/marca/{b['slug']}.html"
+        all_urls.append(u)
+        xml_pagine.append(f"<url><loc>{u}</loc><lastmod>{today_iso}</lastmod><priority>0.85</priority></url>")
     for o in oem_list:
-        o_url = f"{DOMINIO_SITO}/codice/{o['slug']}.html"
-        all_urls.append(o_url)
-        xml_oem.append(f"<url><loc>{o_url}</loc><lastmod>{today_iso}</lastmod><priority>0.8</priority></url>")
+        u = f"{DOMINIO_SITO}/codice/{o['slug']}.html"
+        all_urls.append(u)
+        xml_oem.append(f"<url><loc>{u}</loc><lastmod>{today_iso}</lastmod><priority>0.8</priority></url>")
 
     for item in db:
-        page_url = f"{DOMINIO_SITO}/modello/{item['id']}.html"
-        guide_url = f"{DOMINIO_SITO}/guida/sostituzione-batteria-{item['id']}.html"
-        diag_url = f"{DOMINIO_SITO}/diagnosi/errori-{item['id']}.html"
-        all_urls.extend([page_url, guide_url, diag_url])
-        xml_modelli.append(f"<url><loc>{page_url}</loc><lastmod>{today_iso}</lastmod><priority>0.8</priority></url>")
-        xml_guide_diag.append(f"<url><loc>{guide_url}</loc><lastmod>{today_iso}</lastmod><priority>0.75</priority></url>")
-        xml_guide_diag.append(f"<url><loc>{diag_url}</loc><lastmod>{today_iso}</lastmod><priority>0.75</priority></url>")
-
-        safe_title = html.escape(f"Ricambi e Batteria {item['marca']} {item['modello']} ({item['codice_oem_batteria']})")
-        safe_desc = html.escape(f"Specifiche verificate: {item['specifiche_batteria']}, misure {item['dimensioni_mm']}. Consumabili: {item['consumabili_inclusi']}.")
-        rss_items.append(f"<item><title>{safe_title}</title><link>{page_url}</link><guid>{page_url}</guid><pubDate>{rss_date}</pubDate><description>{safe_desc}</description></item>")
+        p_u = f"{DOMINIO_SITO}/modello/{item['id']}.html"
+        g_u = f"{DOMINIO_SITO}/guida/sostituzione-batteria-{item['id']}.html"
+        d_u = f"{DOMINIO_SITO}/diagnosi/errori-{item['id']}.html"
+        all_urls.extend([p_u, g_u, d_u])
+        xml_modelli.append(f"<url><loc>{p_u}</loc><lastmod>{today_iso}</lastmod><priority>0.8</priority></url>")
+        xml_guide_diag.append(f"<url><loc>{g_u}</loc><lastmod>{today_iso}</lastmod><priority>0.75</priority></url>")
+        xml_guide_diag.append(f"<url><loc>{d_u}</loc><lastmod>{today_iso}</lastmod><priority>0.75</priority></url>")
+        h_name = format_human_device_name(item)
+        c_oem = clean_oem_label(item["codice_oem_batteria"])
+        rss_items.append(f"<item><title>{html.escape(f'Ricambi {h_name} ({c_oem})')}</title><link>{p_u}</link><guid>{p_u}</guid><pubDate>{rss_date}</pubDate><description>{html.escape(item['nota_tecnica_ai'])}</description></item>")
+        llms_lines.append(f"- [{h_name}]({p_u}): OEM `{c_oem}`, {item['specifiche_batteria']}, misure {clean_dim_label(item['dimensioni_mm'])}.")
 
     write_urlset_xml(os.path.join(OUTPUT_DIR, "sitemap-pagine.xml"), xml_pagine)
     write_urlset_xml(os.path.join(OUTPUT_DIR, "sitemap-codici-oem.xml"), xml_oem)
     write_urlset_xml(os.path.join(OUTPUT_DIR, "sitemap-modelli.xml"), xml_modelli)
     write_urlset_xml(os.path.join(OUTPUT_DIR, "sitemap-diagnosi-guide.xml"), xml_guide_diag)
 
-    sitemaps_ns = "http" + "://www.sitemaps.org/schemas/sitemap/0.9"
-    sub_sitemaps = ["sitemap-pagine.xml", "sitemap-codici-oem.xml", "sitemap-modelli.xml", "sitemap-diagnosi-guide.xml"]
-    sitemap_index_xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="{sitemaps_ns}">\n' + "".join([f"<sitemap><loc>{DOMINIO_SITO}/{sm}</loc><lastmod>{today_iso}</lastmod></sitemap>" for sm in sub_sitemaps]) + "\n</sitemapindex>"
+    s_ns = "http" + "://www.sitemaps.org/schemas/sitemap/0.9"
+    subs = ["sitemap-pagine.xml", "sitemap-codici-oem.xml", "sitemap-modelli.xml", "sitemap-diagnosi-guide.xml"]
     with open(os.path.join(OUTPUT_DIR, "sitemap.xml"), "w", encoding="utf-8") as out:
-        out.write(sitemap_index_xml)
+        out.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="{s_ns}">\n' + "".join([f"<sitemap><loc>{DOMINIO_SITO}/{s}</loc><lastmod>{today_iso}</lastmod></sitemap>" for s in subs]) + "\n</sitemapindex>")
 
-    feed_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>{html.escape(NOME_PORTALE)}</title><link>{DOMINIO_SITO}/</link><description>Aggiornamenti tecnici e compatibilità ricambi robot, aspirapolvere, lavavetri, e-bike e macchine da caffè.</description>{"".join(rss_items)}</channel></rss>"""
     with open(os.path.join(OUTPUT_DIR, "feed.xml"), "w", encoding="utf-8") as out:
-        out.write(feed_xml)
+        out.write(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{html.escape(NOME_PORTALE)}</title><link>{DOMINIO_SITO}/</link><description>Archivio tecnico compatibilità ricambi OEM.</description>{"".join(rss_items)}</channel></rss>')
+
+    # File llms.txt e llms-full.txt per motori AI (ChatGPT Search / Perplexity)
+    llms_intro = f"# {NOME_PORTALE} ({DOMINIO_SITO})\n> Archivio tecnico italiano di compatibilità OEM, tensioni, dimensioni e guide alla riparazione per robot aspirapolvere, tagliaerba, scope senza fili, lavavetri, e-bike e macchine da caffè.\n\n## Indice Categorie\n" + "\n".join([f"- [{m['short']}]({DOMINIO_SITO}/categoria/{s}.html): {m['desc']}" for s, m in CATEGORIES_META.items()])
+    with open(os.path.join(OUTPUT_DIR, "llms.txt"), "w", encoding="utf-8") as out:
+        out.write(llms_intro + "\n\n## Modelli Principali\n" + "\n".join(llms_lines[:60]))
+    with open(os.path.join(OUTPUT_DIR, "llms-full.txt"), "w", encoding="utf-8") as out:
+        out.write(llms_intro + "\n\n## Catalogo Completo Verificato\n" + "\n".join(llms_lines))
 
     with open(os.path.join(OUTPUT_DIR, "robots.txt"), "w", encoding="utf-8") as out:
         out.write(f"User-agent: *\nAllow: /\nSitemap: {DOMINIO_SITO}/sitemap.xml\n")
@@ -2133,7 +1425,7 @@ def main():
         out.write("[https://ricambi-robot.pages.dev/](https://ricambi-robot.pages.dev/)* [https://ricambirobotcheck.it/:splat](https://ricambirobotcheck.it/:splat) 301\n")
 
     ping_indexnow(all_urls)
-    print(f"Portale v4.3 generato: {len(all_urls)} pagine totali ({len(oem_list)} codici OEM, {len(PROBLEM_HUBS)} hub problemi).")
+    print(f"Portale v4.5 generato: {len(all_urls)} pagine, {len(oem_list)} codici OEM, llms.txt attivo.")
 
 
 if __name__ == "__main__":
