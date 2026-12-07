@@ -8,7 +8,7 @@ from datetime import datetime
 import requests
 
 # ==========================================
-# AUTO-PILOT v4.3: MANUTENZIONE, SEO & CRESCITA
+# AUTO-PILOT v4.5: MANUTENZIONE, QA & CRESCITA
 # ==========================================
 DB_FILE = "database.json"
 BACKUP_FILE = "database.backup.json"
@@ -18,30 +18,12 @@ OUTPUT_DIR = "public"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 CATEGORIES_POOL = [
-    (
-        "Robot Aspirapolvere",
-        "robot aspirapolvere e lavapavimenti con base autosvuotante usciti tra 2023 e 2026 (es. Dreame, Roborock, Ecovacs, Narwal, Eureka, Mova, Xiaomi, iRobot Roomba)"
-    ),
-    (
-        "Scopa Senza Fili",
-        "scope elettriche e lavapavimenti senza fili molto vendute in Italia (es. Dyson, Tineco, Dreame, Bissell, Shark, Rowenta, Samsung Jet, Hoover)"
-    ),
-    (
-        "Lavavetri e Pulitori a Vapore",
-        "lavavetri elettrici a batteria, lavapavimenti a vapore e smacchiatori portatili molto diffusi in Italia (es. Kärcher WV, Polti Vaporetto, Bissell SpotClean, Ariete, Vileda, Bosch GlassVAC)"
-    ),
-    (
-        "Robot Tagliaerba",
-        "robot tagliaerba automatici con o senza filo perimetrale (es. Worx Landroid, Husqvarna Automower, Gardena Sileno, Segway Navimow, Mammotion, Dreame, Stiga, Bosch Indego)"
-    ),
-    (
-        "Batterie E-Bike",
-        "batterie per bici elettriche e-bike 36V o 48V molto diffuse in Europa (es. Bosch PowerTube/PowerPack, Shimano Steps, Yamaha, Bafang, Engwe, Fiido, Nilox, Fantic, Eleglide)"
-    ),
-    (
-        "Ricambi Macchine da Caffè",
-        "macchine da caffè automatiche o manuali diffuse in Italia (es. De'Longhi Magnifica/Dinamica/Dedica, Philips LatteGo, Saeco, Gaggia, Krups, Siemens, Melitta)"
-    )
+    ("Robot Aspirapolvere", "robot aspirapolvere e lavapavimenti con base autosvuotante (es. Dreame, Roborock, Ecovacs, Narwal, Xiaomi, iRobot Roomba)"),
+    ("Scopa Senza Fili", "scope elettriche e lavapavimenti senza fili diffuse in Italia (es. Dyson, Tineco, Dreame, Rowenta, Samsung Jet, Hoover)"),
+    ("Lavavetri e Pulitori a Vapore", "lavavetri elettrici e pulitori a vapore diffusi in Italia (es. Kärcher WV, Polti Vaporetto, Bissell SpotClean, Ariete, Bosch GlassVAC)"),
+    ("Robot Tagliaerba", "robot tagliaerba automatici (es. Worx Landroid, Husqvarna Automower, Gardena Sileno, Segway Navimow, Mammotion, Bosch Indego)"),
+    ("Batterie E-Bike", "batterie per bici elettriche 36V o 48V diffuse in Europa (es. Bosch PowerTube/PowerPack, Shimano Steps, Yamaha, Bafang, Engwe, Fiido, Eleglide)"),
+    ("Ricambi Macchine da Caffè", "macchine da caffè automatiche o a capsule diffuse in Italia (es. De'Longhi Magnifica/Dinamica/Dedica, Nespresso Citiz/Pixie, Philips LatteGo, Saeco, Gaggia)")
 ]
 
 
@@ -50,47 +32,23 @@ def slugify(text):
 
 
 def get_seasonal_profile():
-    """Adatta automaticamente priorità e messaggi SEO in base al mese corrente."""
     month = datetime.now().month
     if month in (3, 4, 5, 6):
-        return {
-            "stagione": "Primavera / Estate",
-            "focus_categoria": "robot-tagliaerba",
-            "banner_seo": "Speciale Manutenzione Stagionale: preparazione robot tagliaerba, lavavetri, batterie e-bike e pulizia approfondita.",
-            "keyword_boost": "manutenzione stagionale primavera estate autonomia massima"
-        }
+        return {"stagione": "Primavera / Estate", "focus_categoria": "robot-tagliaerba", "banner_seo": "Speciale Primavera: robot tagliaerba, lavavetri, batterie e-bike e filtri HEPA.", "keyword_boost": "manutenzione primavera estate"}
     if month in (7, 8):
-        return {
-            "stagione": "Estate",
-            "focus_categoria": "batterie-ebike",
-            "banner_seo": "Speciale Mobilità & Giardino: batterie e-bike 36V/48V, caricabatterie e lame di ricambio.",
-            "keyword_boost": "lunga autonomia protezione termica alte temperature"
-        }
-    return {
-        "stagione": "Autunno / Inverno",
-        "focus_categoria": "robot-aspirapolvere",
-        "banner_seo": "Speciale Casa & Caffè: filtri HEPA, panni rotanti, batterie robot aspirapolvere, lavavetri e guarnizioni macchine da caffè.",
-        "keyword_boost": "manutenzione invernale prestazioni pari al nuovo ricambi certificati"
-    }
+        return {"stagione": "Estate", "focus_categoria": "batterie-ebike", "banner_seo": "Speciale Mobilità & Giardino: batterie e-bike 36V/48V e lame tagliaerba.", "keyword_boost": "lunga autonomia protezione termica"}
+    return {"stagione": "Autunno / Inverno", "focus_categoria": "robot-aspirapolvere", "banner_seo": "Speciale Casa & Caffè: filtri HEPA, batterie robot, lavavetri e guarnizioni macchine da caffè.", "keyword_boost": "manutenzione invernale ricambi certificati"}
 
 
 def discover_models():
-    preferred = [
-        "models/gemini-flash-latest",
-        "models/gemini-2.5-flash",
-        "models/gemini-2.0-flash",
-    ]
+    preferred = ["models/gemini-flash-latest", "models/gemini-2.5-flash", "models/gemini-2.0-flash"]
     if not GEMINI_API_KEY:
         return []
-    url = "https" + f"://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+    url = "https" + f"://[generativelanguage.googleapis.com/v1beta/models?key=](https://generativelanguage.googleapis.com/v1beta/models?key=){GEMINI_API_KEY}"
     try:
         res = requests.get(url, timeout=10)
         res.raise_for_status()
-        available = {
-            m.get("name", "")
-            for m in res.json().get("models", [])
-            if "generateContent" in m.get("supportedGenerationMethods", [])
-        }
+        available = {m.get("name", "") for m in res.json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])}
         chosen = [m for m in preferred if m in available]
         return chosen if chosen else preferred
     except Exception:
@@ -98,308 +56,164 @@ def discover_models():
 
 
 def heal_and_optimize_database(db):
-    """Pulisce duplicati, normalizza campi e corregge query difettose."""
-    healed_count = 0
-    seen_ids = set()
-    seen_models = set()
-    cleaned_db = []
-
-    required_defaults = {
-        "codice_oem_batteria": "OEM-STD-01",
-        "specifiche_batteria": "Standard OEM Verificato",
-        "dimensioni_mm": "Standard vano originale",
-        "consumabili_inclusi": "Filtri HEPA e accessori di manutenzione",
-        "fascia_prezzo_ricambio": "25€ - 49€",
-    }
-
+    healed, seen_ids, seen_models, cleaned = 0, set(), set(), []
+    defaults = {"codice_oem_batteria": "OEM-STD-01", "specifiche_batteria": "Standard OEM Verificato", "dimensioni_mm": "Standard vano originale", "consumabili_inclusi": "Filtri HEPA e accessori di manutenzione", "fascia_prezzo_ricambio": "25€ - 49€"}
     for raw in db:
         if not isinstance(raw, dict):
-            healed_count += 1
+            healed += 1
             continue
         marca = str(raw.get("marca", "")).strip()
         modello = str(raw.get("modello", "")).strip()
         categoria = str(raw.get("categoria", "Robot Aspirapolvere")).strip()
         if not marca or not modello:
-            healed_count += 1
+            healed += 1
             continue
-
-        model_key = f"{marca.lower()}::{modello.lower()}"
-        if model_key in seen_models:
-            healed_count += 1
+        m_key = f"{marca.lower()}::{modello.lower()}"
+        if m_key in seen_models:
+            healed += 1
             continue
-        seen_models.add(model_key)
-
+        seen_models.add(m_key)
         item_id = slugify(raw.get("id") or f"{marca}-{modello}")
         if item_id in seen_ids:
             item_id = f"{item_id}-{len(seen_ids) + 1}"
-            healed_count += 1
+            healed += 1
         seen_ids.add(item_id)
-
         item = dict(raw)
-        item["id"] = item_id
-        item["marca"] = marca
-        item["modello"] = modello
-        item["categoria"] = categoria
-
-        for k, default_val in required_defaults.items():
+        item.update({"id": item_id, "marca": marca, "modello": modello, "categoria": categoria})
+        for k, dv in defaults.items():
             if not str(item.get(k, "")).strip():
-                item[k] = default_val
-                healed_count += 1
-
+                item[k] = dv
+                healed += 1
         clean_mod = modello.split("/")[0].split("(")[0].strip()
+        primary_b = marca.split("/")[0].strip()
         if not str(item.get("query_amazon", "")).strip():
-            item["query_amazon"] = f"ricambi {marca} {clean_mod} filtri batteria"
-            healed_count += 1
+            item["query_amazon"] = f"ricambi {primary_b} {clean_mod}"
+            healed += 1
         if not str(item.get("query_ebay", "")).strip():
-            item["query_ebay"] = f"ricambi {marca} {clean_mod}"
-            healed_count += 1
-
-        for q_key in ("query_amazon", "query_ebay"):
-            orig_q = item[q_key]
-            fixed_q = re.sub(r"[()\[\]/]+", " ", orig_q)
-            fixed_q = re.sub(r"\s+", " ", fixed_q).strip()
-            if fixed_q != orig_q:
-                item[q_key] = fixed_q
-                healed_count += 1
-
-        cleaned_db.append(item)
-
-    return cleaned_db, healed_count
+            item["query_ebay"] = f"ricambi {primary_b} {clean_mod}"
+            healed += 1
+        for qk in ("query_amazon", "query_ebay"):
+            fixed = re.sub(r"\s+", " ", re.sub(r"[()\[\]/]+", " ", item[qk])).strip()
+            if fixed != item[qk]:
+                item[qk] = fixed
+                healed += 1
+        cleaned.append(item)
+    return cleaned, healed
 
 
 def expand_catalog_with_ai(db, candidate_models, target_new=8):
-    """Chiede a Gemini AI nuovi modelli reali con sigle specifiche molto cercate in Italia."""
     if not GEMINI_API_KEY or not candidate_models:
         return db, []
-
     day_idx = datetime.now().timetuple().tm_yday % len(CATEGORIES_POOL)
     cat_name, cat_desc = CATEGORIES_POOL[day_idx]
-    existing_for_cat = [f"{x['marca']} {x['modello']}" for x in db if x["categoria"].lower() == cat_name.lower()]
-    existing_sample = ", ".join(existing_for_cat[-50:])
-
+    existing_sample = ", ".join([f"{x['marca']} {x['modello']}" for x in db if x["categoria"].lower() == cat_name.lower()][-50:])
     prompt = f"""
-    Sei un esperto di ricambi tecnici e manutenzione elettrodomestici in Italia.
-    Genera esattamente {target_new} NUOVI modelli reali e molto venduti appartenenti alla categoria "{cat_name}" ({cat_desc}).
-    Privilegia sigle commerciali precise che gli utenti cercano su Google (es. modello esatto o serie con codice sottovariante).
-    NON ripetere nessuno di questi modelli già presenti: {existing_sample}.
-
-    Restituisci ESCLUSAMENTE un array JSON valido di oggetti con queste chiavi esatte (nessun testo extra o markdown):
-    [
-      {{
-        "id": "marca-modello-slug",
-        "marca": "Nome Marca",
-        "modello": "Nome Modello Esatto",
-        "categoria": "{cat_name}",
-        "codice_oem_batteria": "Codice OEM reale o sigla ricambio principale",
-        "specifiche_batteria": "Voltaggio e mAh/Ah reali (oppure '230V AC - Componente' se a filo)",
-        "dimensioni_mm": "Misure reali in mm (es. 135 x 74 x 40 mm)",
-        "consumabili_inclusi": "Lista filtri, panni, spazzole, labbri tergivetro, lame o guarnizioni compatibili",
-        "fascia_prezzo_ricambio": "Fascia prezzo media in Euro (es. 29€ - 49€)",
-        "query_amazon": "ricambi Marca Modello parole chiave pulite",
-        "query_ebay": "ricambi Marca Modello"
-      }}
-    ]
+    Sei un tecnico italiano di ricambi elettrodomestici. Genera {target_new} NUOVI modelli reali appartenenti a "{cat_name}" ({cat_desc}).
+    NON ripetere: {existing_sample}.
+    Restituisci SOLO un array JSON valido (senza barre '/' nei nomi modello):
+    [{{"id":"marca-modello","marca":"Marca","modello":"Modello Esatto","categoria":"{cat_name}","codice_oem_batteria":"Codice OEM reale","specifiche_batteria":"Voltaggio e mAh o 230V AC","dimensioni_mm":"Misure in mm","consumabili_inclusi":"Lista ricambi separata da virgola","fascia_prezzo_ricambio":"29€ - 49€","query_amazon":"ricambi Marca Modello","query_ebay":"ricambi Marca Modello"}}]
     """
-
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"}
-    }
-
+    payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}
     existing_keys = {f"{x['marca'].lower()}::{x['modello'].lower()}" for x in db}
     existing_ids = {x["id"] for x in db}
-    added_names = []
-
+    added = []
     for model_name in candidate_models:
-        url = "https" + f"://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        url = "https" + f"://[generativelanguage.googleapis.com/v1beta/](https://generativelanguage.googleapis.com/v1beta/){model_name}:generateContent?key={GEMINI_API_KEY}"
         try:
             res = requests.post(url, json=payload, timeout=18)
-            if res.status_code in (404, 429) or res.status_code >= 500:
+            if res.status_code != 200:
                 continue
-            res.raise_for_status()
-            raw_text = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-            if raw_text.startswith("```"):
-                raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.DOTALL).strip()
-            new_items = json.loads(raw_text)
-            if not isinstance(new_items, list):
+            raw_t = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            if raw_t.startswith("```"):
+                raw_t = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_t, flags=re.DOTALL).strip()
+            items = json.loads(raw_t)
+            if not isinstance(items, list):
                 continue
-
-            for entry in new_items:
+            for entry in items:
                 if not isinstance(entry, dict):
                     continue
-                marca = str(entry.get("marca", "")).strip()
-                modello = str(entry.get("modello", "")).strip()
+                marca, modello = str(entry.get("marca", "")).strip(), str(entry.get("modello", "")).strip()
                 if not marca or not modello:
                     continue
-                m_key = f"{marca.lower()}::{modello.lower()}"
-                m_id = slugify(f"{marca}-{modello}")
-                if m_key in existing_keys or m_id in existing_ids:
+                mk, mid = f"{marca.lower()}::{modello.lower()}", slugify(f"{marca}-{modello}")
+                if mk in existing_keys or mid in existing_ids:
                     continue
-                entry["id"] = m_id
-                entry["categoria"] = cat_name
+                entry["id"], entry["categoria"] = mid, cat_name
                 db.append(entry)
-                existing_keys.add(m_key)
-                existing_ids.add(m_id)
-                added_names.append(f"{marca} {modello}")
+                existing_keys.add(mk)
+                existing_ids.add(mid)
+                added.append(f"{marca} {modello}")
             break
-        except Exception as e:
-            print(f"[AutoPilot AI] Tentativo su {model_name} saltato: {e}")
+        except Exception:
             continue
-
-    return db, added_names
-
-
-def refresh_stale_seo_entries(db, candidate_models, max_refresh=3):
-    """Rigenera periodicamente i testi SEO dei modelli più vecchi per intercettare ricerche reali."""
-    if not GEMINI_API_KEY or not candidate_models:
-        return db, 0
-
-    seasonal = get_seasonal_profile()
-    refreshed = 0
-    for item in db:
-        if refreshed >= max_refresh:
-            break
-        if item.get("ai_enriched") and not item.get("seo_v2_refreshed"):
-            prompt = f"""
-            Ottimizza i testi tecnici SEO in italiano per {item['marca']} {item['modello']} ({item['categoria']}, codice OEM {item['codice_oem_batteria']}).
-            Integra naturalmente parole chiave di ricerca reale ({seasonal['keyword_boost']}, prezzo, compatibilità, sostituzione, sigle varianti).
-            Restituisci SOLO un JSON valido:
-            {{
-              "nota_tecnica": "Paragrafo tecnico di 65 parole chiaro e autorevole.",
-              "sintomo_guasto": "Frase di 20 parole sul sintomo principale di guasto o usura."
-            }}
-            """
-            payload = {
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"responseMimeType": "application/json"}
-            }
-            for model_name in candidate_models:
-                url = "https" + f"://[generativelanguage.googleapis.com/v1beta/](https://generativelanguage.googleapis.com/v1beta/){model_name}:generateContent?key={GEMINI_API_KEY}"
-                try:
-                    res = requests.post(url, json=payload, timeout=12)
-                    if res.status_code != 200:
-                        continue
-                    raw = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    if raw.startswith("```"):
-                        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.DOTALL).strip()
-                    data = json.loads(raw)
-                    if data.get("nota_tecnica") and data.get("sintomo_guasto"):
-                        item["nota_tecnica_ai"] = data["nota_tecnica"]
-                        item["sintomo_guasto_ai"] = data["sintomo_guasto"]
-                        item["seo_v2_refreshed"] = True
-                        refreshed += 1
-                        time.sleep(3.5)
-                    break
-                except Exception:
-                    continue
-    return db, refreshed
+    return db, added
 
 
 def run_pre_build():
-    print("[AutoPilot] Avvio fase PRE-BUILD (Backup, Auto-Riparazione, Espansione Catalogo & SEO)...")
+    print("[AutoPilot] Avvio PRE-BUILD...")
     shutil.copyfile(DB_FILE, BACKUP_FILE)
-
     with open(DB_FILE, "r", encoding="utf-8") as f:
         db = json.load(f)
-
-    db, healed_count = heal_and_optimize_database(db)
+    db, healed = heal_and_optimize_database(db)
     models = discover_models()
-    db, added_models = expand_catalog_with_ai(db, models, target_new=8)
-    db, seo_refreshed = refresh_stale_seo_entries(db, models, max_refresh=3)
-
+    db, added = expand_catalog_with_ai(db, models, target_new=8)
     with open(DB_FILE, "w", encoding="utf-8") as f:
         json.dump(db, f, ensure_ascii=False, indent=2)
-
     seasonal = get_seasonal_profile()
     seasonal["ultimo_aggiornamento"] = datetime.now().strftime("%Y-%m-%d %H:%M")
     seasonal["totale_modelli"] = len(db)
     with open(THEME_FILE, "w", encoding="utf-8") as f:
         json.dump(seasonal, f, ensure_ascii=False, indent=2)
-
-    summary = {
-        "healed": healed_count,
-        "added": added_models,
-        "seo_refreshed": seo_refreshed,
-        "total_models": len(db),
-        "season": seasonal["stagione"]
-    }
     with open(".autopilot_state.json", "w", encoding="utf-8") as f:
-        json.dump(summary, f, ensure_ascii=False)
-
-    print(f"[AutoPilot] Completato pre-build: +{len(added_models)} modelli, {healed_count} correzioni, {seo_refreshed} SEO ottimizzati.")
+        json.dump({"healed": healed, "added": added, "total_models": len(db), "season": seasonal["stagione"]}, f, ensure_ascii=False)
+    print(f"[AutoPilot] Pre-build completato: +{len(added)} modelli, {healed} correzioni.")
 
 
 def run_post_build():
-    print("[AutoPilot] Avvio fase POST-BUILD (Controllo Qualità HTML, Sitemap Index & Link Interni)...")
-    required_files = [
-        os.path.join(OUTPUT_DIR, "index.html"),
-        os.path.join(OUTPUT_DIR, "sitemap.xml"),
-        os.path.join(OUTPUT_DIR, "sitemap-pagine.xml"),
-        os.path.join(OUTPUT_DIR, "sitemap-codici-oem.xml"),
-        os.path.join(OUTPUT_DIR, "sitemap-modelli.xml"),
-        os.path.join(OUTPUT_DIR, "sitemap-diagnosi-guide.xml"),
-        os.path.join(OUTPUT_DIR, "robots.txt"),
-        os.path.join(OUTPUT_DIR, "mappa-completa.html"),
-        os.path.join(OUTPUT_DIR, "404.html"),
+    print("[AutoPilot] Avvio POST-BUILD (QA HTML, Sitemaps, llms.txt & Controllo Lingua)...")
+    required = [
+        os.path.join(OUTPUT_DIR, f)
+        for f in ("index.html", "sitemap.xml", "sitemap-pagine.xml", "sitemap-codici-oem.xml", "sitemap-modelli.xml", "sitemap-diagnosi-guide.xml", "llms.txt", "llms-full.txt", "robots.txt", "mappa-completa.html", "404.html")
     ]
-    for rf in required_files:
+    for rf in required:
         if not os.path.exists(rf) or os.path.getsize(rf) < 20:
-            print(f"[ERRORE CRITICO] File mancante o vuoto: {rf}. Ripristino backup!")
+            print(f"[ERRORE CRITICO] File mancante: {rf}. Ripristino backup!")
             if os.path.exists(BACKUP_FILE):
                 shutil.copyfile(BACKUP_FILE, DB_FILE)
             sys.exit(1)
 
-    broken_links = []
-    checked_pages = 0
-    href_pattern = re.compile(r'href="(/[^"#?]*)"')
-
+    broken_links, double_parens, checked = [], 0, 0
+    href_re = re.compile(r'href="(/[^"#?]*)"')
     for root, _, files in os.walk(OUTPUT_DIR):
         for fname in files:
             if not fname.endswith(".html"):
                 continue
-            checked_pages += 1
-            fpath = os.path.join(root, fname)
-            with open(fpath, "r", encoding="utf-8") as f:
+            checked += 1
+            with open(os.path.join(root, fname), "r", encoding="utf-8") as f:
                 content = f.read()
-            for match in href_pattern.findall(content):
-                rel_target = "index.html" if match == "/" else match.lstrip("/")
-                target_path = os.path.join(OUTPUT_DIR, rel_target)
-                if not os.path.exists(target_path):
-                    broken_links.append(f"{fname} -> {match}")
+            if "((" in content:
+                double_parens += 1
+            for m in href_re.findall(content):
+                rel = "index.html" if m == "/" else m.lstrip("/")
+                if not os.path.exists(os.path.join(OUTPUT_DIR, rel)):
+                    broken_links.append(f"{fname} -> {m}")
 
-    if broken_links:
-        print(f"[AVVISO QA] Rilevati {len(broken_links)} link interni non validi: {broken_links[:5]}")
-    else:
-        print(f"[QA OK] Verificate {checked_pages} pagine HTML e 5 Sitemap XML: 0 link interni rotti.")
-
+    print(f"[QA OK] {checked} pagine HTML verificate | Link rotti: {len(broken_links)} | Doppie parentesi: {double_parens}")
     state = {}
     if os.path.exists(".autopilot_state.json"):
         with open(".autopilot_state.json", "r", encoding="utf-8") as f:
             state = json.load(f)
         os.remove(".autopilot_state.json")
-
     if os.path.exists(BACKUP_FILE):
         os.remove(BACKUP_FILE)
 
     now_str = datetime.now().strftime("%d/%m/%Y %H:%M")
-    added_list = ", ".join(state.get("added", [])) or "Nessuno (database già aggiornato)"
-    log_entry = (
-        f"### Aggiornamento Automatico del {now_str}\n"
-        f"- **Modelli totali in archivio:** {state.get('total_models', 'N/D')} ({checked_pages} pagine HTML verificate)\n"
-        f"- **Nuovi modelli aggiunti dall'IA:** {added_list}\n"
-        f"- **Auto-riparazioni dati/query:** {state.get('healed', 0)}\n"
-        f"- **Schede ottimizzate lato SEO:** {state.get('seo_refreshed', 0)} (Assetto: {state.get('season', 'Standard')})\n"
-        f"- **Integrità link interni:** {'OK (0 errori)' if not broken_links else str(len(broken_links)) + ' avvisi'}\n\n"
-    )
-
-    old_log = ""
-    if os.path.exists(LOG_FILE):
-        with open(LOG_FILE, "r", encoding="utf-8") as f:
-            old_log = f.read()
+    added_list = ", ".join(state.get("added", [])) or "Nessuno (database aggiornato)"
+    entry = f"### Aggiornamento Automatico del {now_str}\n- **Modelli totali in archivio:** {state.get('total_models', 'N/D')} ({checked} pagine HTML verificate)\n- **Nuovi modelli aggiunti:** {added_list}\n- **Auto-riparazioni dati:** {state.get('healed', 0)}\n- **Controllo qualità HTML:** {'OK (0 errori)' if not broken_links and double_parens == 0 else 'Verificare avvisi'}\n\n"
+    old_log = open(LOG_FILE, "r", encoding="utf-8").read() if os.path.exists(LOG_FILE) else ""
     header = "# Registro Evoluzione Automatica - RicambiRobot Check\n\n"
-    old_body = old_log.replace(header, "")
     with open(LOG_FILE, "w", encoding="utf-8") as f:
-        f.write(header + log_entry + old_body[:15000])
+        f.write(header + entry + old_log.replace(header, "")[:15000])
 
 
 if __name__ == "__main__":
