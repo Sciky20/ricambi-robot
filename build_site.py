@@ -2,13 +2,15 @@ import html
 import json
 import os
 import re
+import struct
 import time
 import urllib.parse
+import zlib
 from datetime import datetime
 import requests
 
 # ==========================================
-# CONFIGURAZIONE PORTALE (v4.5 EDITORIAL PRO)
+# CONFIGURAZIONE PORTALE (v4.5.1 RSS COVER)
 # ==========================================
 NOME_PORTALE = "RicambiRobot Check"
 DOMINIO_SITO = "https" + "://ricambirobotcheck.it"
@@ -884,7 +886,6 @@ def generate_model_page(item, db, brands_list, oem_list, oem_map, today_str):
 
     variants_badge = f'<p class="font-mono" style="font-size:0.75rem;color:#0f2942;background:#fff;border:1px solid #e2dfd7;padding:0.35rem 0.65rem;border-radius:0.25rem;margin-top:0.65rem;display:inline-block">Sigle compatibili: <strong>{html.escape(", ".join(variants))}</strong></p>' if len(variants) > 1 else ""
 
-    # Calcolatore mAh o Sicurezza 230V
     if wired:
         calc_html = f'<div id="calcolatore" class="box-soft" style="margin-bottom:1.5rem"><strong style="font-size:0.75rem;text-transform:uppercase;display:block;margin-bottom:0.6rem">Protocollo Sicurezza Manutenzione 230V AC</strong><div class="grid-3" style="font-size:0.75rem;color:#57534e"><div style="background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #e2dfd7"><strong style="color:#141413;display:block">01. Spina scollegata</strong>Operare sempre a dispositivo spento, freddo e scollegato dalla rete 230V.</div><div style="background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #e2dfd7"><strong style="color:#141413;display:block">02. Codice {html.escape(clean_oem)}</strong>Controllare che guarnizioni e flange combacino senza gioco.</div><div style="background:#fff;padding:0.7rem;border-radius:0.375rem;border:1px solid #e2dfd7"><strong style="color:#141413;display:block">03. Risciacquo e Tenuta</strong>Eseguire un test di funzionamento prima dell\'uso ordinario.</div></div></div>'
     else:
@@ -1154,22 +1155,18 @@ def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, oem_list,
 
 
 def generate_static_pages(brands_map, brands_list, oem_list, total_models, today_str):
-    # Metodo di verifica
     m_html = f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(f"Protocollo di Verifica Tecnica - {NOME_PORTALE}", "Come verifichiamo codici OEM, tensioni, misure e compatibilità BMS.", f"{DOMINIO_SITO}/metodo-di-verifica.html")}</head><body>{get_navbar(today_str)}<main class="wrap-4" style="padding-top:2rem"><div class="card card-top card-body" style="font-size:0.875rem;color:#57534e;line-height:1.65"><h1 class="font-editorial" style="font-size:1.85rem;color:#141413;margin-bottom:0.5rem">Protocollo di Verifica Tecnica {NOME_PORTALE}</h1><p style="margin-bottom:1rem">Archivio attivo: <strong>{total_models} modelli verificati</strong> (aggiornato al {today_str}). Ogni scheda incrocia tensioni nominali, quote meccaniche in millimetri, pin del connettore BMS e sigle dei consumabili originali.</p><div class="box-ok"><strong style="color:#14532d">Segnalazioni tecniche:</strong> <a href="mailto:{CONTACT_EMAIL}" class="font-mono" style="text-decoration:underline">{CONTACT_EMAIL}</a></div></div></main>{get_footer(brands_list, oem_list)}</body></html>"""
     with open(os.path.join(OUTPUT_DIR, "metodo-di-verifica.html"), "w", encoding="utf-8") as f:
         f.write(m_html)
 
-    # Privacy e Note Legali
     l_html = f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(f"Privacy Policy e Note Legali - {NOME_PORTALE}", "Informativa privacy e trasparenza affiliazione Amazon ed eBay.", f"{DOMINIO_SITO}/privacy-e-note-legali.html")}</head><body>{get_navbar(today_str)}<main class="wrap-4" style="padding-top:2rem"><div class="card card-top card-body" style="font-size:0.875rem;color:#57534e;line-height:1.65"><h1 class="font-editorial" style="font-size:1.85rem;color:#141413;margin-bottom:0.75rem">Privacy Policy e Note Legali</h1><div class="box-amber" style="margin-bottom:1rem"><strong style="color:#78350f">In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei.</strong> Il portale partecipa inoltre al programma eBay Partner Network senza sovrapprezzo per l'utente.</div><p>La navigazione avviene senza registrazione né cookie di profilazione proprietari.</p></div></main>{get_footer(brands_list, oem_list)}</body></html>"""
     with open(os.path.join(OUTPUT_DIR, "privacy-e-note-legali.html"), "w", encoding="utf-8") as f:
         f.write(l_html)
 
-    # 404
     e_html = f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(f"Pagina Non Trovata (404) - {NOME_PORTALE}", "Cerca il modello nel catalogo aggiornato.", f"{DOMINIO_SITO}/404.html", '<meta name="robots" content="noindex">')}</head><body>{get_navbar(today_str)}<main class="wrap-4" style="padding-top:2.5rem"><div class="card card-err card-body" style="text-align:center"><span class="badge-red" style="padding:3px 8px;border-radius:4px;font-size:11px">ERRORE 404</span><h1 class="font-editorial" style="font-size:1.75rem;margin:0.75rem 0 0.4rem">Scheda Non Trovata</h1><p style="color:#57534e;font-size:0.875rem;margin-bottom:1.25rem">Torna all'indice generale per cercare il modello o il codice OEM.</p><a href="/" class="btn-petrol" style="display:inline-flex">Vai alla Ricerca Catalogo &rarr;</a></div></main>{get_footer(brands_list, oem_list)}</body></html>"""
     with open(os.path.join(OUTPUT_DIR, "404.html"), "w", encoding="utf-8") as f:
         f.write(e_html)
 
-    # Mappa HTML
     oem_badges = "".join([f'<a href="/codice/{o["slug"]}.html" class="btn-sm font-mono">{html.escape(o["code"])} ({o["count"]})</a>' for o in oem_list])
     sections = ""
     for b in brands_list:
@@ -1262,6 +1259,108 @@ def write_urlset_xml(filepath, entries):
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="{ns}">\n{"".join(entries)}\n</urlset>')
 
 
+def generate_pinterest_cover_png(filepath):
+    """Genera una copertina PNG 1000x1500 (formato 2:3 Pinterest) senza librerie esterne."""
+    w, h = 1000, 1500
+    c_petrol = bytes((15, 41, 66))
+    c_grid = bytes((22, 53, 92))
+    c_paper = bytes((246, 245, 240))
+    c_vermilion = bytes((200, 50, 24))
+    c_sky = bytes((125, 211, 252))
+    c_ink = bytes((20, 20, 19))
+    c_stone = bytes((226, 223, 215))
+    c_green = bytes((21, 128, 61))
+
+    rows = [bytearray(c_petrol * w) for _ in range(h)]
+
+    def fill_rect(x0, y0, x1, y1, color_b):
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(w, x1), min(h, y1)
+        if x1 <= x0 or y1 <= y0:
+            return
+        span = color_b * (x1 - x0)
+        for y in range(y0, y1):
+            rows[y][x0 * 3:x1 * 3] = span
+
+    for gx in range(0, w, 50):
+        fill_rect(gx, 0, gx + 2, h, c_grid)
+    for gy in range(0, h, 50):
+        fill_rect(0, gy, w, gy + 2, c_grid)
+
+    fill_rect(0, 0, w, 24, c_vermilion)
+    fill_rect(0, h - 24, w, h, c_vermilion)
+
+    fill_rect(90, 140, 910, 1360, c_paper)
+    fill_rect(90, 140, 910, 156, c_vermilion)
+
+    fill_rect(260, 320, 740, 620, c_petrol)
+    fill_rect(280, 340, 720, 600, c_grid)
+    fill_rect(420, 292, 580, 320, c_vermilion)
+    fill_rect(330, 400, 490, 540, c_sky)
+    fill_rect(510, 400, 670, 540, c_paper)
+
+    font_5x7 = {
+        "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+        "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+        "C": ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+        "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+        "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+        "F": ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+        "G": ["01111", "10000", "10000", "10111", "10001", "10001", "01111"],
+        "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+        "I": ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+        "K": ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+        "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+        "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+        "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+        "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+        "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+        "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+        "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+        "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+        "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+        "V": ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
+        "Z": ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+        ".": ["00000", "00000", "00000", "00000", "00000", "01100", "01100"],
+        " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+    }
+
+    def draw_centered_text(text, y_top, scale, color_b):
+        chars = [c for c in text.upper() if c in font_5x7]
+        if not chars:
+            return
+        total_w = len(chars) * (6 * scale) - scale
+        x_cursor = (w - total_w) // 2
+        for ch in chars:
+            glyph = font_5x7[ch]
+            for r_idx, row_bits in enumerate(glyph):
+                for c_idx, bit in enumerate(row_bits):
+                    if bit == "1":
+                        px0 = x_cursor + c_idx * scale
+                        py0 = y_top + r_idx * scale
+                        fill_rect(px0, py0, px0 + scale, py0 + scale, color_b)
+            x_cursor += 6 * scale
+
+    draw_centered_text("RICAMBIROBOT", 710, 11, c_ink)
+    draw_centered_text("CHECK OEM", 815, 11, c_vermilion)
+    fill_rect(180, 930, 820, 936, c_stone)
+    draw_centered_text("ARCHIVIO TECNICO", 985, 7, c_petrol)
+    draw_centered_text("COMPATIBILITA VERIFICATA", 1070, 5, c_green)
+    fill_rect(180, 1160, 820, 1250, c_petrol)
+    draw_centered_text("RICAMBIROBOTCHECK.IT", 1188, 5, c_paper)
+
+    raw_data = b"".join(b"\x00" + bytes(r) for r in rows)
+    compressed = zlib.compress(raw_data, level=6)
+
+    def png_chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+    png_bytes = b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", ihdr) + png_chunk(b"IDAT", compressed) + png_chunk(b"IEND", b"")
+    with open(filepath, "wb") as f:
+        f.write(png_bytes)
+
+
 def ping_indexnow(url_list):
     host = DOMINIO_SITO.replace("https://", "").replace("http://", "").strip("/")
     payload = {"host": host, "key": INDEXNOW_KEY, "keyLocation": f"{DOMINIO_SITO}/{INDEXNOW_KEY}.txt", "urlList": url_list[:10000]}
@@ -1279,6 +1378,12 @@ def main():
     today_str = datetime.now().strftime("%d/%m/%Y")
     today_iso = datetime.now().strftime("%Y-%m-%d")
     rss_date = datetime.now().strftime("%a, %d %b %Y 03:00:00 +0000")
+
+    cover_filename = "pinterest-cover.png"
+    cover_path = os.path.join(OUTPUT_DIR, cover_filename)
+    generate_pinterest_cover_png(cover_path)
+    cover_size = os.path.getsize(cover_path)
+    cover_url = f"{DOMINIO_SITO}/{cover_filename}"
 
     with open(DB_FILE, "r", encoding="utf-8") as f:
         db = json.load(f)
@@ -1360,7 +1465,6 @@ def main():
     with open(os.path.join(OUTPUT_DIR, "index.html"), "w", encoding="utf-8") as out:
         out.write(generate_index_page(db, brands_list, oem_list, today_str))
 
-    # Sitemaps & RSS
     all_urls = [f"{DOMINIO_SITO}/", f"{DOMINIO_SITO}/mappa-completa.html", f"{DOMINIO_SITO}/metodo-di-verifica.html", f"{DOMINIO_SITO}/privacy-e-note-legali.html"]
     xml_pagine = [f"<url><loc>{u}</loc><lastmod>{today_iso}</lastmod><priority>0.9</priority></url>" for u in all_urls]
     xml_oem, xml_modelli, xml_guide_diag, rss_items, llms_lines = [], [], [], [], []
@@ -1392,7 +1496,13 @@ def main():
         xml_guide_diag.append(f"<url><loc>{d_u}</loc><lastmod>{today_iso}</lastmod><priority>0.75</priority></url>")
         h_name = format_human_device_name(item)
         c_oem = clean_oem_label(item["codice_oem_batteria"])
-        rss_items.append(f"<item><title>{html.escape(f'Ricambi {h_name} ({c_oem})')}</title><link>{p_u}</link><guid>{p_u}</guid><pubDate>{rss_date}</pubDate><description>{html.escape(item['nota_tecnica_ai'])}</description></item>")
+        rss_items.append(
+            f'<item><title>{html.escape(f"Ricambi {h_name} ({c_oem})")}</title>'
+            f'<link>{p_u}</link><guid>{p_u}</guid><pubDate>{rss_date}</pubDate>'
+            f'<description>{html.escape(item["nota_tecnica_ai"])}</description>'
+            f'<enclosure url="{cover_url}" length="{cover_size}" type="image/png" />'
+            f'<media:content url="{cover_url}" type="image/png" medium="image" width="1000" height="1500" /></item>'
+        )
         llms_lines.append(f"- [{h_name}]({p_u}): OEM `{c_oem}`, {item['specifiche_batteria']}, misure {clean_dim_label(item['dimensioni_mm'])}.")
 
     write_urlset_xml(os.path.join(OUTPUT_DIR, "sitemap-pagine.xml"), xml_pagine)
@@ -1406,9 +1516,15 @@ def main():
         out.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="{s_ns}">\n' + "".join([f"<sitemap><loc>{DOMINIO_SITO}/{s}</loc><lastmod>{today_iso}</lastmod></sitemap>" for s in subs]) + "\n</sitemapindex>")
 
     with open(os.path.join(OUTPUT_DIR, "feed.xml"), "w", encoding="utf-8") as out:
-        out.write(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{html.escape(NOME_PORTALE)}</title><link>{DOMINIO_SITO}/</link><description>Archivio tecnico compatibilità ricambi OEM.</description>{"".join(rss_items)}</channel></rss>')
+        out.write(
+            f'<?xml version="1.0" encoding="UTF-8"?>'
+            f'<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">'
+            f'<channel><title>{html.escape(NOME_PORTALE)}</title><link>{DOMINIO_SITO}/</link>'
+            f'<description>Archivio tecnico compatibilità ricambi OEM.</description>'
+            f'<image><url>{cover_url}</url><title>{html.escape(NOME_PORTALE)}</title><link>{DOMINIO_SITO}/</link></image>'
+            f'{"".join(rss_items)}</channel></rss>'
+        )
 
-    # File llms.txt e llms-full.txt per motori AI (ChatGPT Search / Perplexity)
     llms_intro = f"# {NOME_PORTALE} ({DOMINIO_SITO})\n> Archivio tecnico italiano di compatibilità OEM, tensioni, dimensioni e guide alla riparazione per robot aspirapolvere, tagliaerba, scope senza fili, lavavetri, e-bike e macchine da caffè.\n\n## Indice Categorie\n" + "\n".join([f"- [{m['short']}]({DOMINIO_SITO}/categoria/{s}.html): {m['desc']}" for s, m in CATEGORIES_META.items()])
     with open(os.path.join(OUTPUT_DIR, "llms.txt"), "w", encoding="utf-8") as out:
         out.write(llms_intro + "\n\n## Modelli Principali\n" + "\n".join(llms_lines[:60]))
@@ -1425,7 +1541,7 @@ def main():
         out.write("[https://ricambi-robot.pages.dev/](https://ricambi-robot.pages.dev/)* [https://ricambirobotcheck.it/:splat](https://ricambirobotcheck.it/:splat) 301\n")
 
     ping_indexnow(all_urls)
-    print(f"Portale v4.5 generato: {len(all_urls)} pagine, {len(oem_list)} codici OEM, llms.txt attivo.")
+    print(f"Portale v4.5.1 generato: {len(all_urls)} pagine, copertina PNG e feed RSS attivi.")
 
 
 if __name__ == "__main__":
