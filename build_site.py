@@ -10,19 +10,26 @@ from datetime import datetime
 import requests
 
 # ==========================================
-# CONFIGURAZIONE PORTALE (ricambirobotcheck.it v4.5 CleanTech Lab)
+# CONFIGURAZIONE PORTALE (ricambirobotcheck.it v4.6 CleanTech Lab)
 # ==========================================
 NOME_PORTALE = "RicambiRobot Check"
-DOMINIO_SITO = "https://ricambirobotcheck.it"
-INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
+DOMINIO_SITO = "https" + "://ricambirobotcheck.it"
+INDEXNOW_ENDPOINT = "https" + "://api.indexnow.org/indexnow"
 AMAZON_TAG = "ricambirobot-21"
 EBAY_CAMPID = "5339253914"
 
-# Configurazione Awin (Publisher ID già attivo; compila i 3 campi vuoti appena approvato il primo advertiser)
+# Router Multi-Merchant Awin (Publisher ID attivo; compila i MID appena approvati)
 AWIN_PUBLISHER_ID = "3184976"
-AWIN_MERCHANT_ID = ""      # Es. ID numerico di Unieuro IT, Back Market IT, Comet IT o iRobot IT
-AWIN_MERCHANT_NAME = ""    # Es. "Unieuro", "Back Market" o "iRobot"
-AWIN_SEARCH_BASE = ""      # Es. "https://www.unieuro.it/online/cerca?q={query}"
+
+# 1. Ricambi, Filtri & Store Ufficiali (es. iRobot IT, Dyson IT, Unieuro IT, Comet IT)
+AWIN_KIT_MID = ""          # Es. ID numerico iRobot IT / Dyson IT / Unieuro IT
+AWIN_KIT_NAME = ""         # Es. "iRobot Store" o "Unieuro"
+AWIN_KIT_SEARCH = ""       # Es. "https" + "://www.unieuro.it/online/cerca?q={query}"
+
+# 2. Alternativa Ricondizionata Certificata (es. Back Market IT)
+AWIN_REFURB_MID = ""       # Es. ID numerico Back Market IT
+AWIN_REFURB_NAME = "Back Market"
+AWIN_REFURB_SEARCH = "https" + "://www.backmarket.it/it-it/search?q={query}"
 
 INDEXNOW_KEY = os.environ.get("INDEXNOW_KEY", "7c3b9e1a4f8d2056b1e9c4a7d2f8b310")
 CONTACT_EMAIL = "redazione@ricambirobotcheck.it"
@@ -118,6 +125,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
 .tile-warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 0.65rem; padding: 1rem; }
 .cad-box { background: var(--slate); border: 1px solid #1e293b; border-radius: 0.8rem; padding: 1.1rem; color: #fff; margin-bottom: 1.5rem; }
 .verify-banner { background: linear-gradient(135deg, #f0fdfa 0%, #ecfdf5 100%); border: 1px solid #5eead4; border-left: 5px solid var(--teal); border-radius: 0.75rem; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
+.refurb-card { background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%); color: #f8fafc; border: 1px solid #115e59; border-left: 4px solid #5eead4; border-radius: 0.75rem; padding: 1.1rem; }
 
 /* TAGS & CHIPS */
 .tag { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 11px; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); }
@@ -202,6 +210,12 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
   .dash-grid { grid-template-columns: 1.65fr 1fr; align-items: start; }
   .sticky-side { position: sticky; top: 5.15rem; }
 }
+@media print {
+  .top-strip, .nav-bar, .v-tabs, .mob-dock, .cookie-bar, .site-footer, .no-print { display: none !important; }
+  body { background: #fff; }
+  .dash-grid { display: block; }
+  .panel, .data-box, .verify-banner { box-shadow: none; break-inside: avoid; }
+}
 """
 
 COMMON_JS = """
@@ -269,7 +283,7 @@ def pick_first(raw, keys, default=""):
 
 
 def normalize_robot_item(raw):
-    """Adatta qualsiasi schema storico di database.json ai campi v4.5 senza mai andare in errore."""
+    """Adatta qualsiasi schema storico di database.json ai campi v4.6 senza mai andare in errore."""
     item = dict(raw)
     item["marca"] = pick_first(item, ["marca", "brand", "produttore"], "Robot")
     item["modello"] = pick_first(item, ["modello", "model", "nome"], "Modello Standard")
@@ -375,14 +389,15 @@ def get_cat_group(categoria):
     return "robot-aspirapolvere"
 
 
-def build_awin_link(query_ricambio, slug_modello):
-    if not (AWIN_PUBLISHER_ID and AWIN_MERCHANT_ID and AWIN_SEARCH_BASE):
+def build_awin_search(mid, search_template, query_str, clickref):
+    if not (AWIN_PUBLISHER_ID and mid and search_template):
         return ""
-    dest_url = AWIN_SEARCH_BASE.format(query=urllib.parse.quote_plus(query_ricambio))
+    dest_url = search_template.format(query=urllib.parse.quote_plus(query_str))
     encoded_dest = urllib.parse.quote(dest_url, safe="")
-    clean_ref = urllib.parse.quote(slug_modello[:45], safe="")
+    clean_ref = urllib.parse.quote(str(clickref)[:45], safe="")
+    awin_host = "https" + "://www.awin1.com/cread.php"
     return (
-        f"https://www.awin1.com/cread.php?awinmid={AWIN_MERCHANT_ID}"
+        f"{awin_host}?awinmid={mid}"
         f"&awinaffid={AWIN_PUBLISHER_ID}&clickref={clean_ref}&ued={encoded_dest}"
     )
 
@@ -485,7 +500,7 @@ def discover_gemini_models():
     preferred = ["models/gemini-flash-latest", "models/gemini-2.5-flash", "models/gemini-2.0-flash"]
     if not GEMINI_API_KEY:
         return []
-    url = "https://generativelanguage.googleapis.com/v1beta/models"
+    url = "https" + "://generativelanguage.googleapis.com/v1beta/models"
     try:
         res = requests.get(url, headers={"x-goog-api-key": GEMINI_API_KEY}, timeout=10)
         res.raise_for_status()
@@ -529,7 +544,7 @@ def call_gemini_ai(item, candidate_models):
     payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}
     saw_rate_limit = False
     for model_name in list(candidate_models):
-        url = f"https://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent"
+        url = "https" + f"://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent"
         try:
             res = requests.post(url, headers={"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"}, json=payload, timeout=12)
             if res.status_code == 404:
@@ -598,10 +613,10 @@ def build_affiliate_links(item, suffix=""):
     raw_det = "detergente pavimento robot aspirapolvere non schiumogeno"
 
     tag_s = f"-{suffix}" if suffix else ""
-    amz_base = "[https://www.amazon.it/s](https://www.amazon.it/s)"
-    eby_base = "[https://www.ebay.it/sch/i.html](https://www.ebay.it/sch/i.html)"
-    awin_kit = build_awin_link(raw_kit, f"{item['id']}-kit{tag_s}")
-    awin_bat = build_awin_link(raw_batt, f"{item['id']}-bat{tag_s}")
+    amz_base = "https" + "://www.amazon.it/s"
+    eby_base = "https" + "://www.ebay.it/sch/i.html"
+    awin_kit = build_awin_search(AWIN_KIT_MID, AWIN_KIT_SEARCH, raw_kit, f"{item['id']}-kit{tag_s}")
+    awin_refurb = build_awin_search(AWIN_REFURB_MID, AWIN_REFURB_SEARCH, d_name, f"{item['id']}-refurb{tag_s}")
 
     return (
         f"{amz_base}?k={urllib.parse.quote_plus(raw_kit)}&tag={AMAZON_TAG}",
@@ -613,13 +628,13 @@ def build_affiliate_links(item, suffix=""):
         f"{eby_base}?_nkw={urllib.parse.quote_plus(raw_batt)}&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={item['id']}-bat{tag_s}&toolid=10001&mkevt=1",
         f"{amz_base}?k={urllib.parse.quote_plus(raw_det)}&tag={AMAZON_TAG}",
         awin_kit,
-        awin_bat
+        awin_refurb
     )
 
 
 def get_head_assets(title, desc, canonical_url, extra_head=""):
-    fonts_api = "[https://fonts.googleapis.com](https://fonts.googleapis.com)"
-    fonts_cdn = "[https://fonts.gstatic.com](https://fonts.gstatic.com)"
+    fonts_api = "https" + "://fonts.googleapis.com"
+    fonts_cdn = "https" + "://fonts.gstatic.com"
     return f"""<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical_url}"><meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:site_name" content="{NOME_PORTALE}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical_url}"><link rel="preconnect" href="{fonts_api}"><link rel="preconnect" href="{fonts_cdn}" crossorigin><link href="{fonts_api}/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"><style>{CORE_CSS}</style>{extra_head}"""
 
 
@@ -635,21 +650,32 @@ def get_footer(brands_list, batt_list):
     return f"""<footer class="site-footer"><div class="shell"><div style="border-bottom:1px solid #1e293b;padding-bottom:1.35rem;margin-bottom:1.35rem;font-size:0.75rem;line-height:1.8"><p style="margin-bottom:0.45rem"><strong style="color:#f8fafc">Categorie:</strong> {cat_links} &middot; <a href="/mappa-completa/" style="color:#5eead4;font-weight:700">Indice Completo Sito</a></p><p style="margin-bottom:0.45rem"><strong style="color:#f8fafc">Guide Manutenzione:</strong> {prob_links}</p><p style="margin-bottom:0.45rem"><strong style="color:#f8fafc">Marchi Supportati:</strong> {brand_links}</p><p><strong style="color:#f8fafc">Pacchi Batteria Li-Ion:</strong> {batt_links}</p></div><div class="cols-3" style="font-size:0.75rem;line-height:1.65;padding-bottom:1.35rem;border-bottom:1px solid #1e293b"><div><strong style="color:#f8fafc;display:block;margin-bottom:0.3rem">{NOME_PORTALE} Italia</strong>Archivio tecnico indipendente. I marchi citati (Roborock, Dreame, iRobot, Roomba, Dyson, Xiaomi, Ecovacs, Tineco) appartengono ai rispettivi proprietari e sono usati al solo scopo descrittivo di compatibilità (Art. 21 CPI).</div><div><strong style="color:#f8fafc;display:block;margin-bottom:0.3rem">Verifica Specifiche</strong>Dati incrociati con sigle scocca, classe filtri HEPA e specifiche elettriche Li-Ion. <a href="/metodo-di-verifica/" style="color:#5eead4;font-weight:700">Protocollo &rarr;</a></div><div><strong style="color:#f8fafc;display:block;margin-bottom:0.3rem">Trasparenza Affiliazione</strong>In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei. Il portale partecipa inoltre a eBay Partner Network e Awin senza sovrapprezzo per l'utente.</div></div><div style="padding-top:1.1rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;font-size:0.75rem"><span>&copy; {datetime.now().year} {NOME_PORTALE} &mdash; ricambirobotcheck.it</span><div style="display:flex;gap:1rem"><a href="/metodo-di-verifica/">Metodo</a><a href="/privacy-e-note-legali/">Privacy &amp; Note Legali</a><a href="/mappa-completa/">Mappa Sito</a><a href="/" style="color:#5eead4;font-weight:700">Torna su &uarr;</a></div></div></div></footer><div id="gdprBanner" class="cookie-bar"><span>Questo sito non utilizza cookie di profilazione proprietari; i link verso gli store partner utilizzano parametri tecnici di attribuzione affiliata. <a href="/privacy-e-note-legali/" style="color:#5eead4;text-decoration:underline">Informativa</a></span><button type="button" onclick="dismissCookieBar()" class="cta-teal" style="padding:0.4rem 0.85rem;font-size:0.74rem;white-space:nowrap">Ho capito</button></div>"""
 
 
-def get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, page_url, suffix="side", awin_kit="", awin_bat=""):
+def get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, page_url, suffix="side", awin_kit="", awin_refurb=""):
     d_name = format_device_name(item)
     oem_s = clean_search_term(item["codice_oem"])
     batt_s = extract_batt_short(item["batteria_specifiche"])
     code_js = oem_s.replace("'", "\\'")
     btn_id = f"copyBtn_{suffix}"
+    wa_base = "https" + "://[api.whatsapp.com/send?text=](https://api.whatsapp.com/send?text=)"
     wa_text = urllib.parse.quote(f"Scheda Ricambi {d_name} (Sigla {oem_s}): {page_url}")
-    wa_url = f"[https://api.whatsapp.com/send?text=](https://api.whatsapp.com/send?text=){wa_text}"
+    wa_url = f"{wa_base}{wa_text}"
 
-    awin_label = html.escape(AWIN_MERCHANT_NAME) if AWIN_MERCHANT_NAME else "Store Partner"
-    awin_kit_btn = f'<a id="sideAwinKit" href="{awin_kit}" target="_blank" rel="nofollow sponsored noopener" class="cta-awin" style="padding:0.72rem 1rem;font-size:0.82rem">Verifica su {awin_label} (30gg) &rarr;</a>' if awin_kit else ""
-    awin_bat_btn = f'<a href="{awin_bat}" target="_blank" rel="nofollow sponsored noopener" class="cta-awin" style="padding:0.7rem 1rem;font-size:0.8rem">Verifica su {awin_label} &rarr;</a>' if awin_bat else ""
+    kit_lbl = html.escape(AWIN_KIT_NAME) if AWIN_KIT_NAME else "Store Partner"
+    refurb_lbl = html.escape(AWIN_REFURB_NAME) if AWIN_REFURB_NAME else "Back Market"
+    awin_kit_btn = f'<a id="sideAwinKit" href="{awin_kit}" target="_blank" rel="nofollow sponsored noopener" class="cta-awin" style="padding:0.72rem 1rem;font-size:0.82rem">Verifica su {kit_lbl} (30gg) &rarr;</a>' if awin_kit else ""
+
+    refurb_block = f"""<div class="refurb-card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.45rem">
+            <span class="font-mono" style="font-size:10px;font-weight:700;color:#5eead4;text-transform:uppercase">ALTERNATIVA RICONDIZIONATA</span>
+            <span class="font-mono" style="font-size:10px;color:#cbd5e1">{refurb_lbl}</span>
+        </div>
+        <p style="font-size:0.82rem;font-weight:700;margin-bottom:0.35rem">Riparare non conviene più?</p>
+        <p style="font-size:0.74rem;color:#e2e8f0;line-height:1.45;margin-bottom:0.75rem">Confronta il prezzo di un {html.escape(d_name)} ricondizionato certificato con garanzia 12 mesi.</p>
+        <a href="{awin_refurb}" target="_blank" rel="nofollow sponsored noopener" class="cta-teal" style="padding:0.65rem 0.9rem;font-size:0.78rem">Vedi Offerte su {refurb_lbl} &rarr;</a>
+    </div>""" if awin_refurb else ""
 
     return f"""<div id="prezzi" style="display:flex;flex-direction:column;gap:1rem">
-        <div class="panel" style="border:2px solid var(--teal);padding:1.25rem">
+        <div class="panel no-print" style="border:2px solid var(--teal);padding:1.25rem">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem">
                 <span class="tag tag-teal">01. KIT MANUTENZIONE</span>
                 <span class="font-mono" style="font-weight:800;font-size:0.85rem;color:var(--teal-dark)">{html.escape(item['fascia_prezzo_kit'])}</span>
@@ -665,7 +691,7 @@ def get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz
             <p style="font-size:10px;color:var(--muted);margin-top:0.65rem;line-height:1.4">Link affiliati: nessun costo extra per te, supporta il database tecnico.</p>
         </div>
 
-        <div class="panel" style="padding:1.25rem">
+        <div class="panel no-print" style="padding:1.25rem">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.6rem">
                 <span class="tag tag-sky">02. BATTERIA LI-ION</span>
                 <span class="font-mono" style="font-weight:700;font-size:0.8rem;color:var(--muted)">{html.escape(item['fascia_prezzo_batteria'])}</span>
@@ -674,11 +700,10 @@ def get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz
             <div style="display:flex;flex-direction:column;gap:0.5rem">
                 <a href="{amz_bat}" target="_blank" rel="nofollow sponsored noopener" class="cta-teal" style="padding:0.7rem 1rem;font-size:0.8rem">Batteria su Amazon.it &rarr;</a>
                 <a href="{eby_bat}" target="_blank" rel="nofollow sponsored noopener" class="cta-slate" style="padding:0.7rem 1rem;font-size:0.8rem">Batteria su eBay.it &rarr;</a>
-                {awin_bat_btn}
             </div>
         </div>
 
-        <div class="panel" style="padding:1.15rem">
+        <div class="panel no-print" style="padding:1.15rem">
             <span class="tag" style="margin-bottom:0.65rem">03. FILTRI &amp; CURA ROBOT</span>
             <div style="display:flex;flex-direction:column;gap:0.55rem;margin-top:0.4rem">
                 <a href="{amz_hepa}" target="_blank" rel="nofollow sponsored noopener" class="tile-soft" style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;font-size:0.79rem;font-weight:700"><span>Filtri HEPA &amp; Sacchetti Polvere</span><span style="color:var(--teal-dark);white-space:nowrap">Amazon &rarr;</span></a>
@@ -686,25 +711,28 @@ def get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz
             </div>
         </div>
 
+        {refurb_block}
+
         <div class="tile-teal">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.65rem">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.65rem">
                 <strong style="font-size:11px;text-transform:uppercase;color:#115e59">Checklist Compatibilità</strong>
-                <div style="display:flex;gap:0.35rem">
+                <div class="no-print" style="display:flex;gap:0.35rem">
                     <button type="button" id="{btn_id}" onclick="copyCodeText('{code_js}', '{btn_id}')" class="pill-btn">Copia Sigla</button>
                     <a href="{wa_url}" target="_blank" rel="noopener" class="pill-btn" style="color:#115e59">WhatsApp</a>
+                    <button type="button" onclick="window.print()" class="pill-btn">Stampa / PDF</button>
                 </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:0.45rem;font-size:0.75rem">
                 <div onclick="togglePreCheck(this)" data-checked="0" style="cursor:pointer;background:#fff;padding:0.6rem 0.75rem;border-radius:0.5rem;border:1px solid #5eead4">
-                    <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:var(--muted);font-weight:700">1. SIGLA SCOCCA</span><span class="chk-state font-mono" style="color:var(--teal-dark);font-weight:700">Tocca per confermare</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:var(--muted);font-weight:700">1. SIGLA SCOCCA</span><span class="chk-state font-mono no-print" style="color:var(--teal-dark);font-weight:700">Tocca per confermare</span></div>
                     <strong class="font-mono" style="color:#115e59;display:block;margin-top:2px">{html.escape(item['codice_oem'])}</strong>
                 </div>
                 <div onclick="togglePreCheck(this)" data-checked="0" style="cursor:pointer;background:#fff;padding:0.6rem 0.75rem;border-radius:0.5rem;border:1px solid #5eead4">
-                    <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:var(--muted);font-weight:700">2. FILTRO HEPA</span><span class="chk-state font-mono" style="color:var(--teal-dark);font-weight:700">Tocca per confermare</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:var(--muted);font-weight:700">2. FILTRO HEPA</span><span class="chk-state font-mono no-print" style="color:var(--teal-dark);font-weight:700">Tocca per confermare</span></div>
                     <strong style="display:block;margin-top:2px">{html.escape(item['filtro_hepa'])}</strong>
                 </div>
                 <div onclick="togglePreCheck(this)" data-checked="0" style="cursor:pointer;background:#fff;padding:0.6rem 0.75rem;border-radius:0.5rem;border:1px solid #5eead4">
-                    <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:var(--muted);font-weight:700">3. VOLT &amp; MAH</span><span class="chk-state font-mono" style="color:var(--teal-dark);font-weight:700">Tocca per confermare</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:var(--muted);font-weight:700">3. VOLT &amp; MAH</span><span class="chk-state font-mono no-print" style="color:var(--teal-dark);font-weight:700">Tocca per confermare</span></div>
                     <strong class="font-mono" style="display:block;margin-top:2px">{html.escape(item['batteria_specifiche'])}</strong>
                 </div>
             </div>
@@ -723,7 +751,7 @@ def get_related_grid(item, db):
 
 
 def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
-    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_bat = build_affiliate_links(item)
+    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item)
     brand_slug = slugify(item["marca"])
     cat_slug = get_cat_group(item["categoria"])
     prob_slug = get_problem_hub_for_item(item)
@@ -750,8 +778,10 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
     amz_tag_js = json.dumps(AMAZON_TAG)
     eby_camp_js = json.dumps(EBAY_CAMPID)
     item_id_js = json.dumps(item["id"])
+    amz_s_js = json.dumps("https" + "://www.amazon.it/s?k=")
+    eby_s_js = json.dumps("https" + "://www.ebay.it/sch/i.html?_nkw=")
 
-    quick_cfg_html = f"""<div class="panel" style="padding:1.25rem;margin-bottom:1.25rem;border:1px solid var(--border-strong);background:#fff">
+    quick_cfg_html = f"""<div class="panel no-print" style="padding:1.25rem;margin-bottom:1.25rem;border:1px solid var(--border-strong);background:#fff">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem">
             <strong class="font-display" style="font-size:0.95rem">Configuratore Rapido Ricambi {html.escape(d_name)}</strong>
             <span class="tag tag-teal">Aggiorna link Amazon / eBay</span>
@@ -767,7 +797,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
         </div>
     </div>
     <script>
-    var RCFG_NAME = {d_name_js}, RCFG_BATT = {batt_s_js}, RCFG_TAG = {amz_tag_js}, RCFG_EBY = {eby_camp_js}, RCFG_ID = {item_id_js};
+    var RCFG_NAME = {d_name_js}, RCFG_BATT = {batt_s_js}, RCFG_TAG = {amz_tag_js}, RCFG_EBY = {eby_camp_js}, RCFG_ID = {item_id_js}, AMZ_S = {amz_s_js}, EBY_S = {eby_s_js};
     function selectRobotKit(mode, btn) {{
         document.querySelectorAll('.rk-pill').forEach(function(b) {{ b.classList.remove('pill-active'); }});
         btn.classList.add('pill-active');
@@ -786,9 +816,9 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
             titleTxt = 'Batteria ' + RCFG_BATT;
             subTxt = 'Ripristino autonomia originale ' + RCFG_NAME;
         }}
-        var uAmz = '[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=)' + encodeURIComponent(qComp) + '&tag=' + RCFG_TAG;
-        var uOem = '[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=)' + encodeURIComponent(qOem) + '&tag=' + RCFG_TAG;
-        var uEby = '[https://www.ebay.it/sch/i.html?_nkw=](https://www.ebay.it/sch/i.html?_nkw=)' + encodeURIComponent(qComp) + '&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid=' + RCFG_EBY + '&customid=' + RCFG_ID + '-' + mode + '&toolid=10001&mkevt=1';
+        var uAmz = AMZ_S + encodeURIComponent(qComp) + '&tag=' + RCFG_TAG;
+        var uOem = AMZ_S + encodeURIComponent(qOem) + '&tag=' + RCFG_TAG;
+        var uEby = EBY_S + encodeURIComponent(qComp) + '&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid=' + RCFG_EBY + '&customid=' + RCFG_ID + '-' + mode + '&toolid=10001&mkevt=1';
         var elAmz = document.getElementById('sideAmzKit'); if (elAmz) elAmz.href = uAmz;
         var elOem = document.getElementById('sideAmzKitOem'); if (elOem) elOem.href = uOem;
         var elEby = document.getElementById('sideEbyKit'); if (elEby) elEby.href = uEby;
@@ -804,7 +834,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
 
     mah_base = extract_mah_value(item["batteria_specifiche"])
     volt_base = extract_volt_value(item["batteria_specifiche"])
-    calc_html = f"""<div id="calcolatore" class="panel" style="padding:1.35rem;margin-bottom:1.5rem">
+    calc_html = f"""<div id="calcolatore" class="panel no-print" style="padding:1.35rem;margin-bottom:1.5rem">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem"><strong style="font-size:0.8rem;text-transform:uppercase">Calcolatore Capacità Batteria (mAh) &amp; Autonomia</strong><span class="tag tag-teal">Standard: {volt_base}V / {mah_base}mAh</span></div>
         <p style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem">Inserisci i mAh della batteria di ricambio che stai valutando per {html.escape(d_name)} (mantenendo sempre il voltaggio <strong>{volt_base}V</strong>):</p>
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
@@ -820,7 +850,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
         faq_schema.append({"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}})
         faq_html += f'<div class="tile-soft" style="margin-bottom:0.75rem"><h3 style="font-size:0.95rem;font-weight:700"><span class="font-mono" style="color:var(--teal-dark);margin-right:0.45rem">Q.</span>{html.escape(f["q"])}</h3><p style="font-size:0.85rem;color:var(--muted);margin-top:0.4rem;line-height:1.6">{html.escape(f["a"])}</p></div>'
 
-    schema_ctx = "[https://schema.org](https://schema.org)"
+    schema_ctx = "https" + "://schema.org"
     schemas_graph = json.dumps({
         "@context": schema_ctx,
         "@graph": [
@@ -831,7 +861,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
     }, ensure_ascii=False)
 
     head_html = get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas_graph}</script>')
-    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="model", awin_kit=awin_kit, awin_bat=awin_bat)
+    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="model", awin_kit=awin_kit, awin_refurb=awin_refurb)
 
     return f"""<!DOCTYPE html><html lang="it"><head>{head_html}</head><body>{get_navbar(today_str)}
     <section class="sub-hero"><div class="shell">
@@ -893,7 +923,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
 
                 {calc_html}
 
-                <div class="panel" style="padding:1.35rem;margin-bottom:1.5rem;border-left:4px solid var(--teal);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
+                <div class="panel no-print" style="padding:1.35rem;margin-bottom:1.5rem;border-left:4px solid var(--teal);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem">
                     <div style="flex:1;min-width:220px"><span style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--teal-dark)">Manutenzione &amp; Errori</span><p style="font-size:0.85rem;font-weight:700;margin-top:0.2rem">{html.escape(item['sintomo_guasto_ai'])}</p></div>
                     <div style="display:flex;gap:0.5rem"><a href="/diagnosi/errori-{item['id']}/" class="pill-btn" style="padding:0.55rem 0.85rem">Errori</a><a href="/guida/manutenzione-{item['id']}/" class="cta-teal" style="padding:0.55rem 0.95rem;font-size:0.78rem">Guida Cambio &rarr;</a></div>
                 </div>
@@ -912,7 +942,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
             <aside class="sticky-side">{sidebar_html}</aside>
         </div>
 
-        <div style="margin-top:2.25rem"><h2 style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:0.85rem">Altri Modelli Verificati ({html.escape(item['marca'])})</h2><div class="cols-4">{get_related_grid(item, db)}</div></div>
+        <div class="no-print" style="margin-top:2.25rem"><h2 style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:0.85rem">Altri Modelli Verificati ({html.escape(item['marca'])})</h2><div class="cols-4">{get_related_grid(item, db)}</div></div>
     </main>
 
     {get_footer(brands_list, batt_list)}
@@ -922,7 +952,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
 
 
 def generate_kit_page(item, db, brands_list, batt_list, today_str):
-    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_bat = build_affiliate_links(item, suffix="kit")
+    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item, suffix="kit")
     brand_slug = slugify(item["marca"])
     d_name = format_device_name(item)
     oem_s = clean_search_term(item["codice_oem"])
@@ -932,7 +962,7 @@ def generate_kit_page(item, db, brands_list, batt_list, today_str):
     title = f"Kit Ricambi {d_name}: Spazzole, Filtri HEPA, Panni e Sacchetti ({today_str})"
     desc = f"Guida ai ricambi consumabili per {d_name} ({oem_s}): {item['spazzola_principale']}, {item['filtro_hepa']} e {item['sacchetti_panni']}."
 
-    schema_ctx = "[https://schema.org](https://schema.org)"
+    schema_ctx = "https" + "://schema.org"
     schemas = json.dumps({
         "@context": schema_ctx,
         "@graph": [
@@ -941,7 +971,7 @@ def generate_kit_page(item, db, brands_list, batt_list, today_str):
         ]
     }, ensure_ascii=False)
 
-    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="kit", awin_kit=awin_kit, awin_bat=awin_bat)
+    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="kit", awin_kit=awin_kit, awin_refurb=awin_refurb)
 
     return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas}</script>')}</head><body>{get_navbar(today_str)}
     <section class="sub-hero"><div class="shell">
@@ -983,12 +1013,12 @@ def generate_kit_page(item, db, brands_list, batt_list, today_str):
             </div>
             <aside class="sticky-side">{sidebar_html}</aside>
         </div>
-        <div style="margin-top:2rem"><div class="cols-4">{get_related_grid(item, db)}</div></div>
+        <div class="no-print" style="margin-top:2rem"><div class="cols-4">{get_related_grid(item, db)}</div></div>
     </main>{get_footer(brands_list, batt_list)}{COMMON_JS}</body></html>"""
 
 
 def generate_robot_battery_page(item, db, brands_list, batt_list, today_str):
-    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_bat = build_affiliate_links(item, suffix="batt")
+    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item, suffix="batt")
     brand_slug = slugify(item["marca"])
     d_name = format_device_name(item)
     batt_s = extract_batt_short(item["batteria_specifiche"])
@@ -1000,7 +1030,7 @@ def generate_robot_battery_page(item, db, brands_list, batt_list, today_str):
     title = f"Batteria di Ricambio {d_name} ({batt_s}): Voltaggio, Connettore e Prezzi ({today_str})"
     desc = f"Specifiche batteria Li-Ion per {d_name}: {item['batteria_specifiche']}. Guida alla sostituzione del pacco batteria e confronto prezzi online."
 
-    schema_ctx = "[https://schema.org](https://schema.org)"
+    schema_ctx = "https" + "://schema.org"
     schemas = json.dumps({
         "@context": schema_ctx,
         "@graph": [
@@ -1009,7 +1039,7 @@ def generate_robot_battery_page(item, db, brands_list, batt_list, today_str):
         ]
     }, ensure_ascii=False)
 
-    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="batt", awin_kit=awin_kit, awin_bat=awin_bat)
+    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="batt", awin_kit=awin_kit, awin_refurb=awin_refurb)
 
     return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas}</script>')}</head><body>{get_navbar(today_str)}
     <section class="sub-hero"><div class="shell">
@@ -1055,12 +1085,12 @@ def generate_robot_battery_page(item, db, brands_list, batt_list, today_str):
             </div>
             <aside class="sticky-side">{sidebar_html}</aside>
         </div>
-        <div style="margin-top:2rem"><div class="cols-4">{get_related_grid(item, db)}</div></div>
+        <div class="no-print" style="margin-top:2rem"><div class="cols-4">{get_related_grid(item, db)}</div></div>
     </main>{get_footer(brands_list, batt_list)}{COMMON_JS}</body></html>"""
 
 
 def generate_guide_page(item, db, brands_list, batt_list, today_str):
-    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_bat = build_affiliate_links(item, suffix="guida")
+    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item, suffix="guida")
     brand_slug = slugify(item["marca"])
     d_name = format_device_name(item)
     oem_s = clean_search_term(item["codice_oem"])
@@ -1069,10 +1099,10 @@ def generate_guide_page(item, db, brands_list, batt_list, today_str):
 
     title = f"Guida Manutenzione e Cambio Ricambi {d_name} - Procedura {today_str}"
     desc = f"Come sostituire spazzole, filtro HEPA, panni e batteria su {d_name} ({oem_s}) e azzerare i contatori dell'app."
-    schema_ctx = "[https://schema.org](https://schema.org)"
+    schema_ctx = "https" + "://schema.org"
     schemas = json.dumps({"@context": schema_ctx, "@graph": [{"@type": "HowTo", "name": title, "description": desc, "step": [{"@type": "HowToStep", "name": s["name"], "text": s["text"]} for s in steps]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": d_name, "item": f"{DOMINIO_SITO}/modello/{item['id']}/"}, {"@type": "ListItem", "position": 3, "name": "Guida Manutenzione", "item": canonical_url}]}]}, ensure_ascii=False)
     steps_html = "".join([f'<div class="tile-soft" style="display:flex;gap:0.9rem;margin-bottom:0.85rem"><div class="logo-icon font-mono" style="width:2.1rem;height:2.1rem;font-size:0.78rem;font-weight:800;flex-shrink:0">0{i}</div><div><h3 style="font-size:0.95rem;font-weight:800">{html.escape(s["name"])}</h3><p style="font-size:0.85rem;color:var(--muted);margin-top:0.3rem;line-height:1.6">{html.escape(s["text"])}</p></div></div>' for i, s in enumerate(steps, 1)])
-    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="guide", awin_kit=awin_kit, awin_bat=awin_bat)
+    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="guide", awin_kit=awin_kit, awin_refurb=awin_refurb)
 
     return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas}</script>')}</head><body>{get_navbar(today_str)}
     <section class="sub-hero"><div class="shell"><nav style="font-size:0.75rem;color:var(--muted);margin-bottom:0.65rem"><a href="/">Catalogo</a> / <a href="/marca/{brand_slug}/">{html.escape(item['marca'])}</a> / <a href="/modello/{item['id']}/">{html.escape(d_name)}</a> / <strong style="color:var(--text)">Guida Manutenzione</strong></nav><span class="tag tag-teal">PROCEDURA MANUTENZIONE</span><h1 class="font-display" style="font-size:1.85rem;font-weight:800;margin-top:0.6rem">Sostituzione Ricambi e Manutenzione {html.escape(d_name)}</h1><p style="color:var(--muted);font-size:0.9rem;margin-top:0.4rem">{html.escape(item['sintomo_guasto_ai'])} Codice riferimento: <strong class="font-mono" style="color:var(--teal-dark)">{html.escape(oem_s)}</strong>.</p>{get_device_nav_tabs(item, "guida")}</div></section>
@@ -1088,12 +1118,12 @@ def generate_guide_page(item, db, brands_list, batt_list, today_str):
             </div>
             <aside class="sticky-side">{sidebar_html}</aside>
         </div>
-        <div style="margin-top:2rem"><div class="cols-4">{get_related_grid(item, db)}</div></div>
+        <div class="no-print" style="margin-top:2rem"><div class="cols-4">{get_related_grid(item, db)}</div></div>
     </main>{get_footer(brands_list, batt_list)}{COMMON_JS}</body></html>"""
 
 
 def generate_diagnosis_page(item, db, brands_list, batt_list, today_str):
-    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_bat = build_affiliate_links(item, suffix="diagnosi")
+    amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item, suffix="diagnosi")
     brand_slug = slugify(item["marca"])
     d_name = format_device_name(item)
     oem_s = clean_search_term(item["codice_oem"])
@@ -1101,11 +1131,9 @@ def generate_diagnosis_page(item, db, brands_list, batt_list, today_str):
     title = f"Errori e Problemi {d_name}: Spazzola Bloccata, Filtro e Batteria ({today_str})"
     desc = f"Tabella diagnosi rapida per errori spazzola, calo aspirazione e problemi batteria su {d_name} ({oem_s})."
     rows = "".join([f'<tr><td data-lbl="Errore" style="font-weight:700;color:#991b1b;background:#fef2f2">{html.escape(e)}</td><td data-lbl="Causa" style="color:var(--muted)">{html.escape(c)}</td><td data-lbl="Soluzione" style="font-weight:700;color:#115e59">{html.escape(f)}</td></tr>' for e, c, f in get_diagnostic_rows(item)])
-    schema_ctx = "[https://schema.org](https://schema.org)"
-    schemas = json.dumps({"@context": schema_ctx, "@graph": [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f"Perché {d_name} segnala errore spazzola o perde potenza di aspirazione?", "acceptedAnswer": {"@type": "Answer", "text": f"{item['sintomo_guasto_ai']} Verifica filtro HEPA e rullo principale."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": d_name, "item": f"{DOMINIO_SITO}/modello/{item['id']}/"}, {"@type": "ListItem", "position": 3, "name": "Errori e Diagnosi", "item": canonical_url}]}]}, ensure_ascii=False)
-    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="diag", awin_kit=awin_kit, awin_bat=awin_bat)
+    sidebar_html = get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, canonical_url, suffix="diag", awin_kit=awin_kit, awin_refurb=awin_refurb)
 
-    return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{schemas}</script>')}</head><body>{get_navbar(today_str)}
+    return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), canonical_url, '<meta name="robots" content="noindex, follow">')}</head><body>{get_navbar(today_str)}
     <section class="sub-hero"><div class="shell"><nav style="font-size:0.75rem;color:var(--muted);margin-bottom:0.65rem"><a href="/">Catalogo</a> / <a href="/marca/{brand_slug}/">{html.escape(item['marca'])}</a> / <a href="/modello/{item['id']}/">{html.escape(d_name)}</a> / <strong style="color:var(--text)">Errori &amp; Diagnosi</strong></nav><span class="tag-red" style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800">DIAGNOSI DISPOSITIVO</span><h1 class="font-display" style="font-size:1.85rem;font-weight:800;margin-top:0.6rem">Diagnosi Errori, Aspirazione e Batteria {html.escape(d_name)}</h1><p style="color:var(--muted);font-size:0.9rem;margin-top:0.4rem">Individua la causa dell'anomalia su {html.escape(d_name)} (<strong class="font-mono" style="color:var(--teal-dark)">{html.escape(oem_s)}</strong>) e il ricambio risolutivo.</p>{get_device_nav_tabs(item, "diagnosi")}</div></section>
     <main class="shell" style="padding-top:1.75rem;padding-bottom:2rem">
         <div class="dash-grid">
@@ -1115,7 +1143,7 @@ def generate_diagnosis_page(item, db, brands_list, batt_list, today_str):
             </div>
             <aside class="sticky-side">{sidebar_html}</aside>
         </div>
-        <div style="margin-top:2rem"><div class="cols-4">{get_related_grid(item, db)}</div></div>
+        <div class="no-print" style="margin-top:2rem"><div class="cols-4">{get_related_grid(item, db)}</div></div>
     </main>{get_footer(brands_list, batt_list)}{COMMON_JS}</body></html>"""
 
 
@@ -1124,7 +1152,7 @@ def generate_brand_page(brand_info, brand_items, brands_list, batt_list, today_s
     canonical_url = f"{DOMINIO_SITO}/marca/{brand_slug}/"
     title = f"Ricambi {brand_name}: Spazzole, Filtri HEPA e Batterie per Modello ({today_str})"
     desc = f"Archivio compatibilità per i {len(brand_items)} modelli {brand_name}: kit manutenzione, filtri HEPA, sacchetti e batterie Li-Ion."
-    schema_ctx = "[https://schema.org](https://schema.org)"
+    schema_ctx = "https" + "://schema.org"
     bc_schema = json.dumps({"@context": schema_ctx, "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": brand_name, "item": canonical_url}]}, ensure_ascii=False)
     table_rows = ""
     for it in brand_items:
@@ -1140,11 +1168,13 @@ def generate_batt_hub_page(batt_entry, brands_list, batt_list, today_str):
     canonical_url = f"{DOMINIO_SITO}/batteria/{b_slug}/"
     title = f"Batteria Robot Li-Ion {b_lbl}: Modelli Compatibili e Prezzi ({today_str})"
     desc = f"Elenco dei {len(items)} robot aspirapolvere e scope elettriche compatibili con pacco batteria {b_lbl}."
-    schema_ctx = "[https://schema.org](https://schema.org)"
+    schema_ctx = "https" + "://schema.org"
     bc_schema = json.dumps({"@context": schema_ctx, "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": "Batterie Li-Ion", "item": f"{DOMINIO_SITO}/problema/robot-non-torna-base-batteria-scarica/"}, {"@type": "ListItem", "position": 3, "name": b_lbl, "item": canonical_url}]}, ensure_ascii=False)
+    amz_s = "https" + "://www.amazon.it/s?k="
+    eby_s = "https" + "://www.ebay.it/sch/i.html?_nkw="
     q_b = urllib.parse.quote_plus(f"batteria robot aspirapolvere {b_lbl}")
-    amz_u = f"[https://www.amazon.it/s?k=](https://www.amazon.it/s?k=){q_b}&tag={AMAZON_TAG}"
-    eby_u = f"[https://www.ebay.it/sch/i.html?_nkw=](https://www.ebay.it/sch/i.html?_nkw=){q_b}&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid=batt-{b_slug}&toolid=10001&mkevt=1"
+    amz_u = f"{amz_s}{q_b}&tag={AMAZON_TAG}"
+    eby_u = f"{eby_s}{q_b}&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid=batt-{b_slug}&toolid=10001&mkevt=1"
     rows = "".join([f'<tr><td data-lbl="Modello" style="font-weight:700"><a href="/modello/{it["id"]}/" style="color:var(--teal-dark)">{html.escape(format_device_name(it))}</a></td><td data-lbl="Sigla" class="font-mono">{html.escape(it["codice_oem"])}</td><td data-lbl="Specifica" class="font-mono">{html.escape(it["batteria_specifiche"])}</td><td style="text-align:right"><a href="/modello/{it["id"]}/" class="pill-btn">Scheda &rarr;</a></td></tr>' for it in items])
     return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(desc), canonical_url, f'<script type="application/ld+json">{bc_schema}</script>')}</head><body>{get_navbar(today_str)}
     <main class="shell-narrow" style="padding-top:1.75rem"><div class="panel panel-accent"><div class="panel-hdr"><span class="tag tag-sky">SPECIFICA BATTERIA LI-ION</span><h1 class="font-display" style="font-size:1.85rem;font-weight:800;margin-top:0.6rem">Pacco Batteria <span class="font-mono" style="color:var(--sky-dark)">{html.escape(b_lbl)}</span></h1><p style="color:var(--muted);font-size:0.9rem;margin-top:0.4rem">Compatibile con {len(items)} modelli verificati nell'archivio.</p></div>
@@ -1155,7 +1185,7 @@ def generate_batt_hub_page(batt_entry, brands_list, batt_list, today_str):
 def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, batt_list, today_str):
     canonical_url = f"{DOMINIO_SITO}/categoria/{cat_slug}/"
     title = f"{cat_meta['name']} - Archivio Tecnico {today_str}"
-    schema_ctx = "[https://schema.org](https://schema.org)"
+    schema_ctx = "https" + "://schema.org"
     bc_schema = json.dumps({"@context": schema_ctx, "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": cat_meta["short"], "item": canonical_url}]}, ensure_ascii=False)
     cards = "".join([render_device_card(it, "default") for it in cat_items])
     return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(cat_meta['desc']), canonical_url, f'<script type="application/ld+json">{bc_schema}</script>')}</head><body>{get_navbar(today_str)}
@@ -1166,7 +1196,7 @@ def generate_category_page(cat_slug, cat_meta, cat_items, brands_list, batt_list
 def generate_problem_hub_page(prob_slug, prob_meta, db, brands_list, batt_list, today_str):
     canonical_url = f"{DOMINIO_SITO}/problema/{prob_slug}/"
     title = f"{prob_meta['title']} ({today_str}) - {NOME_PORTALE}"
-    schema_ctx = "[https://schema.org](https://schema.org)"
+    schema_ctx = "https" + "://schema.org"
     bc_schema = json.dumps({"@context": schema_ctx, "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": prob_meta["short"], "item": canonical_url}]}, ensure_ascii=False)
     rows = "".join([f'<tr><td data-lbl="Modello" style="font-weight:700"><a href="/modello/{it["id"]}/" style="color:var(--teal-dark)">{html.escape(format_device_name(it))}</a></td><td data-lbl="Filtro">{html.escape(it["filtro_hepa"].split("(")[0].strip())}</td><td data-lbl="Batteria" class="font-mono">{html.escape(extract_batt_short(it["batteria_specifiche"]))}</td><td style="text-align:right"><a href="/modello/{it["id"]}/" class="pill-btn">Scheda &rarr;</a></td></tr>' for it in db[:80]])
     return f"""<!DOCTYPE html><html lang="it"><head>{get_head_assets(html.escape(title), html.escape(prob_meta['desc']), canonical_url, f'<script type="application/ld+json">{bc_schema}</script>')}</head><body>{get_navbar(today_str)}
@@ -1253,7 +1283,7 @@ def generate_index_page(db, brands_map, brands_list, batt_list, today_str):
         ]
     brand_models_json = json.dumps(brand_models_data, ensure_ascii=False).replace("</", "<\\/")
 
-    schema_ctx = "[https://schema.org](https://schema.org)"
+    schema_ctx = "https" + "://schema.org"
     ws_schema = json.dumps({"@context": schema_ctx, "@type": "WebSite", "name": NOME_PORTALE, "url": f"{DOMINIO_SITO}/", "inLanguage": "it-IT"}, ensure_ascii=False)
     extra = f'<link rel="alternate" type="application/rss+xml" title="{NOME_PORTALE} RSS" href="{DOMINIO_SITO}/feed.xml"><script type="application/ld+json">{ws_schema}</script>'
     head = get_head_assets(f"Ricambi Robot Aspirapolvere, Filtri HEPA e Batterie ({today_str}) | {NOME_PORTALE}", "Archivio tecnico indipendente di spazzole, filtri HEPA, sacchetti polvere e batterie Li-Ion per Roborock, Dreame, Roomba, Xiaomi, Dyson e Tineco.", f"{DOMINIO_SITO}/", extra)
@@ -1364,7 +1394,7 @@ def generate_index_page(db, brands_map, brands_list, batt_list, today_str):
 
 
 def write_urlset_xml(filepath, entries):
-    ns = "[http://www.sitemaps.org/schemas/sitemap/0.9](http://www.sitemaps.org/schemas/sitemap/0.9)"
+    ns = "http" + "://www.sitemaps.org/schemas/sitemap/0.9"
     with open(filepath, "w", encoding="utf-8") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="{ns}">\n{"".join(entries)}\n</urlset>')
 
@@ -1460,7 +1490,7 @@ def generate_pinterest_cover_png(filepath):
 
 
 def ping_indexnow(url_list):
-    host = DOMINIO_SITO.replace("https://", "").replace("http://", "").strip("/")
+    host = DOMINIO_SITO.replace("https" + "://", "").replace("http" + "://", "").strip("/")
     payload = {"host": host, "key": INDEXNOW_KEY, "keyLocation": f"{DOMINIO_SITO}/{INDEXNOW_KEY}.txt", "urlList": url_list[:10000]}
     try:
         res = requests.post(INDEXNOW_ENDPOINT, json=payload, timeout=15)
@@ -1586,13 +1616,11 @@ def main():
         k_u = f"{DOMINIO_SITO}/kit-ricambi/{item['id']}/"
         b_u = f"{DOMINIO_SITO}/batteria-robot/{item['id']}/"
         g_u = f"{DOMINIO_SITO}/guida/manutenzione-{item['id']}/"
-        d_u = f"{DOMINIO_SITO}/diagnosi/errori-{item['id']}/"
-        all_urls.extend([p_u, k_u, b_u, g_u, d_u])
+        all_urls.extend([p_u, k_u, b_u, g_u])
         xml_modelli.append(f"<url><loc>{p_u}</loc><lastmod>{today_iso}</lastmod><priority>0.85</priority></url>")
         xml_kit_batt.append(f"<url><loc>{k_u}</loc><lastmod>{today_iso}</lastmod><priority>0.8</priority></url>")
         xml_kit_batt.append(f"<url><loc>{b_u}</loc><lastmod>{today_iso}</lastmod><priority>0.8</priority></url>")
         xml_guide_diag.append(f"<url><loc>{g_u}</loc><lastmod>{today_iso}</lastmod><priority>0.75</priority></url>")
-        xml_guide_diag.append(f"<url><loc>{d_u}</loc><lastmod>{today_iso}</lastmod><priority>0.75</priority></url>")
 
         d_name = format_device_name(item)
         oem_s = clean_search_term(item["codice_oem"])
@@ -1611,15 +1639,16 @@ def main():
     write_urlset_xml(os.path.join(OUTPUT_DIR, "sitemap-guide-diagnosi.xml"), xml_guide_diag)
     write_urlset_xml(os.path.join(OUTPUT_DIR, "sitemap-hubs.xml"), xml_hubs)
 
-    s_ns = "[http://www.sitemaps.org/schemas/sitemap/0.9](http://www.sitemaps.org/schemas/sitemap/0.9)"
+    s_ns = "http" + "://www.sitemaps.org/schemas/sitemap/0.9"
     subs = ["sitemap-pagine.xml", "sitemap-modelli.xml", "sitemap-kit-batterie.xml", "sitemap-guide-diagnosi.xml", "sitemap-hubs.xml"]
     with open(os.path.join(OUTPUT_DIR, "sitemap.xml"), "w", encoding="utf-8") as out:
         out.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="{s_ns}">\n' + "".join([f"<sitemap><loc>{DOMINIO_SITO}/{s}</loc><lastmod>{today_iso}</lastmod></sitemap>" for s in subs]) + "\n</sitemapindex>")
 
+    rss_media_ns = "http" + "://search.yahoo.com/mrss/"
     with open(os.path.join(OUTPUT_DIR, "feed.xml"), "w", encoding="utf-8") as out:
         out.write(
             f'<?xml version="1.0" encoding="UTF-8"?>'
-            f'<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">'
+            f'<rss version="2.0" xmlns:media="{rss_media_ns}">'
             f'<channel><title>{html.escape(NOME_PORTALE)}</title><link>{DOMINIO_SITO}/</link>'
             f'<description>Archivio tecnico compatibilità spazzole, filtri HEPA, sacchetti e batterie per robot aspirapolvere e scope elettriche.</description>'
             f'<image><url>{cover_url}</url><title>{html.escape(NOME_PORTALE)}</title><link>{DOMINIO_SITO}/</link></image>'
@@ -1636,11 +1665,15 @@ def main():
         out.write(f"User-agent: *\nAllow: /\nSitemap: {DOMINIO_SITO}/sitemap.xml\n")
     with open(os.path.join(OUTPUT_DIR, f"{INDEXNOW_KEY}.txt"), "w", encoding="utf-8") as out:
         out.write(INDEXNOW_KEY)
+    pages_dev_src = "https" + "://ricambi-robot.pages.dev/*"
+    prod_dst = "https" + "://ricambirobotcheck.it/:splat"
     with open(os.path.join(OUTPUT_DIR, "_redirects"), "w", encoding="utf-8") as out:
-        out.write("[https://ricambi-robot.pages.dev/](https://ricambi-robot.pages.dev/)* [https://ricambirobotcheck.it/:splat](https://ricambirobotcheck.it/:splat) 301\n/guida/sostituzione-:id/ /guida/manutenzione-:id/ 301\n")
+        out.write(f"{pages_dev_src} {prod_dst} 301\n/guida/sostituzione-:id/ /guida/manutenzione-:id/ 301\n")
+    with open(os.path.join(OUTPUT_DIR, "_headers"), "w", encoding="utf-8") as out:
+        out.write("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/*.xml\n  Cache-Control: public, max-age=3600\n")
 
     ping_indexnow(all_urls)
-    print(f"Portale ricambirobotcheck.it v4.5 CleanTech Lab generato: {len(all_urls)} pagine!")
+    print(f"Portale ricambirobotcheck.it v4.6 CleanTech Lab generato: {len(all_urls)} pagine!")
 
 
 if __name__ == "__main__":
