@@ -270,6 +270,39 @@ STORE_CSS = r"""
 """
 CORE_CSS += STORE_CSS
 
+EXTRA_CSS = r"""
+/* UX MODERNA: ricerca istantanea, griglia marche, tabelle mobile senza scroll orizzontale */
+body { font-size: 16px; line-height: 1.6; }
+input, select, textarea { font-size: 16px; }
+img, svg { max-width: 100%; height: auto; }
+.panel, .v-card, .data-box, .store-box, .cat-tile { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04); }
+.panel, .v-card, .data-box, .store-box, .kit-box { border-radius: 1rem; }
+.data-tbl th, .data-tbl td, .store-tbl td, .store-tbl th { overflow-wrap: anywhere; }
+.kit-box { border-width: 2px; position: relative; }
+.kit-box::before { content: "KIT MANUTENZIONE"; position: absolute; top: -0.65rem; left: 1rem; background: #f59e0b; color: #0f172a; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; padding: 2px 9px; border-radius: 999px; }
+.store-badge { white-space: nowrap; }
+.sg-box { margin-top: 0.5rem; background: #fff; border: 1px solid var(--border); border-radius: 0.75rem; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22); overflow: hidden; color: var(--text); }
+.sg-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.7rem 0.95rem; border-top: 1px solid var(--border); font-size: 0.86rem; }
+.sg-item:first-child { border-top: none; }
+.sg-item:hover, .sg-item:focus { background: var(--surface-alt); }
+.sg-oem { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem; color: var(--muted); text-align: right; }
+.sg-empty { padding: 0.8rem 0.95rem; font-size: 0.84rem; color: var(--muted); }
+.brand-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+.brand-chip { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; background: #fff; border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.75rem 0.9rem; font-weight: 700; font-size: 0.86rem; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.15s; }
+.brand-chip:hover { border-color: var(--text); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09); }
+.brand-chip span { font-size: 11px; color: var(--muted); font-weight: 600; }
+@media (min-width: 640px) { .brand-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 960px) { .brand-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 639px) {
+  h1.font-display { font-size: 1.6rem !important; }
+  .data-tbl:not(.mob-stack) tr:has(> th + td) { display: block; padding: 0.7rem 1rem; border-top: 1px solid var(--border); }
+  .data-tbl:not(.mob-stack) tr:has(> th + td) > th, .data-tbl:not(.mob-stack) tr:has(> th + td) > td { display: block; width: 100% !important; border: none; padding: 0.15rem 0; background: transparent; }
+  .data-hdr { flex-wrap: wrap; }
+  main.shell, .shell { overflow-x: clip; }
+}
+"""
+CORE_CSS += EXTRA_CSS
+
 
 def clean_aff_url(u):
     """Restituisce solo URL https:// puliti (niente parentesi Markdown, spazi o schemi diversi)."""
@@ -896,7 +929,7 @@ def get_related_grid(item, db):
 
 def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
     amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item)
-    brand_slug = slugify(item["marca"])
+    brand_slug = brand_key(item)
     cat_slug = get_cat_group(item["categoria"])
     prob_slug = get_problem_hub_for_item(item)
     prob_meta = PROBLEM_HUBS[prob_slug]
@@ -907,7 +940,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
     batt_s = extract_batt_short(item["batteria_specifiche"])
     low_p, high_p = parse_price_range(item["fascia_prezzo_kit"])
 
-    title = f"Ricambi {d_name} ({oem_s}): Kit Spazzole, Filtri HEPA, Sacchetti e Batteria {today_str}"
+    title = f"Ricambi {d_name} ({oem_s}): Spazzole, Filtri HEPA, Sacchetti e Batteria | Kit Manutenzione"
     desc = f"Scheda tecnica ricambi {d_name} ({item['codice_oem']}): spazzole principali e laterali, filtri HEPA, sacchetti polvere, batteria {batt_s} e prezzi."
 
     b_slug, b_label = extract_batt_group_slug(item["batteria_specifiche"])
@@ -1089,7 +1122,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
             <aside class="sticky-side">{sidebar_html}</aside>
         </div>
 
-        <div class="no-print" style="margin-top:2.25rem"><h2 style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:0.85rem">Altri Modelli Verificati ({html.escape(item['marca'])})</h2><div class="cols-4">{get_related_grid(item, db)}</div></div>
+        <div class="no-print" style="margin-top:2.25rem"><h2 style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:0.85rem">Modelli correlati della stessa marca: {html.escape(item['marca'])} &middot; <a href="/marca/{brand_slug}/" style="color:var(--text);text-decoration:underline">vedi tutti</a></h2><div class="cols-4">{get_related_grid(item, db)}</div></div>
     </main>
 
     {get_footer(brands_list, batt_list)}
@@ -1100,7 +1133,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
 
 def generate_kit_page(item, db, brands_list, batt_list, today_str):
     amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item, suffix="kit")
-    brand_slug = slugify(item["marca"])
+    brand_slug = brand_key(item)
     d_name = format_device_name(item)
     oem_s = clean_search_term(item["codice_oem"])
     low_p, high_p = parse_price_range(item["fascia_prezzo_kit"])
@@ -1168,7 +1201,7 @@ def generate_kit_page(item, db, brands_list, batt_list, today_str):
 
 def generate_robot_battery_page(item, db, brands_list, batt_list, today_str):
     amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item, suffix="batt")
-    brand_slug = slugify(item["marca"])
+    brand_slug = brand_key(item)
     d_name = format_device_name(item)
     batt_s = extract_batt_short(item["batteria_specifiche"])
     volt_s = extract_volt_value(item["batteria_specifiche"])
@@ -1242,7 +1275,7 @@ def generate_robot_battery_page(item, db, brands_list, batt_list, today_str):
 
 def generate_guide_page(item, db, brands_list, batt_list, today_str):
     amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item, suffix="guida")
-    brand_slug = slugify(item["marca"])
+    brand_slug = brand_key(item)
     d_name = format_device_name(item)
     oem_s = clean_search_term(item["codice_oem"])
     steps = item["guida_passi_ai"]
@@ -1275,7 +1308,7 @@ def generate_guide_page(item, db, brands_list, batt_list, today_str):
 
 def generate_diagnosis_page(item, db, brands_list, batt_list, today_str):
     amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, awin_kit, awin_refurb = build_affiliate_links(item, suffix="diagnosi")
-    brand_slug = slugify(item["marca"])
+    brand_slug = brand_key(item)
     d_name = format_device_name(item)
     oem_s = clean_search_term(item["codice_oem"])
     canonical_url = f"{DOMINIO_SITO}/diagnosi/errori-{item['id']}/"
@@ -1381,12 +1414,12 @@ def generate_static_pages(brands_map, brands_list, batt_list, total_models, toda
 
 def render_device_card(item, mode="default"):
     cat_g = get_cat_group(item["categoria"])
-    b_slug = slugify(item["marca"])
+    b_slug = brand_key(item)
     d_name = format_device_name(item)
     oem_s = clean_search_term(item["codice_oem"])
     hepa_s = item["filtro_hepa"].split("(")[0].strip()
     batt_s = extract_batt_short(item["batteria_specifiche"])
-    search_blob = html.escape(f"{d_name.lower()} {oem_s.lower()} {hepa_s.lower()} {batt_s.lower()} {item['categoria'].lower()}")
+    search_blob = html.escape(f"{item['marca'].lower()} {d_name.lower()} {oem_s.lower()} {hepa_s.lower()} {batt_s.lower()} {item['categoria'].lower()}")
     badge = '<span class="tag tag-teal" style="font-size:10px">NUOVO</span>' if mode == "new" else f'<span class="font-mono" style="font-size:11px;font-weight:700;color:var(--teal-dark)">{html.escape(item["fascia_prezzo_kit"])}</span>'
     cls = "v-card" if mode == "new" else "v-card model-card"
     return f"""<a href="/modello/{item["id"]}/" class="{cls}" data-cat="{cat_g}" data-brand="{b_slug}" data-search="{search_blob}">
@@ -1404,6 +1437,24 @@ def render_device_card(item, mode="default"):
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">{html.escape(batt_s)}</span></div>
         </div>
     </a>"""
+
+
+
+SEARCH_JS = r"""
+const SEARCH_INDEX = __INDEX__;
+function normQ(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9\/.+ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function matchQ(hay, q) { var h = normQ(hay), t = normQ(q).split(' '); for (var i = 0; i < t.length; i++) { if (t[i] && h.indexOf(t[i]) < 0) return false; } return true; }
+function escQ(s) { return String(s).replace(/[&<>"]/g, function(c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+function instantSuggest() {
+    var box = document.getElementById('sgBox'), inp = document.getElementById('searchInput');
+    if (!box || !inp) return;
+    if (normQ(inp.value).length < 2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    var out = [];
+    for (var i = 0; i < SEARCH_INDEX.length && out.length < 8; i++) { if (matchQ(SEARCH_INDEX[i][5], inp.value)) out.push(SEARCH_INDEX[i]); }
+    box.innerHTML = out.length ? out.map(function(r) { return '<a class="sg-item" href="/modello/' + r[0] + '/"><strong>' + escQ(r[1]) + '</strong><span class="sg-oem">' + escQ(r[2]) + '</span></a>'; }).join('') : '<div class="sg-empty">Nessun risultato: prova con marca, modello o codice OEM.</div>';
+    box.classList.remove('hidden');
+}
+"""
 
 
 def generate_index_page(db, brands_map, brands_list, batt_list, today_str):
@@ -1433,6 +1484,9 @@ def generate_index_page(db, brands_map, brands_list, batt_list, today_str):
             for it in sorted(brands_map[b_sl]["items"], key=lambda x: format_device_name(x).lower())
         ]
     brand_models_json = json.dumps(brand_models_data, ensure_ascii=False).replace("</", "<\\/")
+    search_index = [[it["id"], format_device_name(it), clean_search_term(it["codice_oem"]), it["marca"], brand_key(it), f'{it["marca"]} {format_device_name(it)} {it["codice_oem"]} {it["filtro_hepa"]} {it["batteria_specifiche"]} {it["categoria"]}'] for it in db]
+    search_js = SEARCH_JS.replace("__INDEX__", json.dumps(search_index, ensure_ascii=False).replace("</", "<\\/"))
+    all_brand_links = "".join([f'<a href="/marca/{b["slug"]}/" class="brand-chip">{html.escape(b["name"])}<span>{b["count"]} modelli</span></a>' for b in sorted_brands])
 
     schema_ctx = "https" + "://schema.org"
     ws_schema = json.dumps({"@context": schema_ctx, "@type": "WebSite", "name": NOME_PORTALE, "url": f"{DOMINIO_SITO}/", "inLanguage": "it-IT"}, ensure_ascii=False)
@@ -1461,7 +1515,7 @@ def generate_index_page(db, brands_map, brands_list, batt_list, today_str):
                 <button type="button" onclick="goCfgDevice()" class="cta-teal" style="padding:0.85rem 1.35rem;font-size:0.9rem;white-space:nowrap">Vedi Ricambi &rarr;</button>
             </div>
             <div style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.12)">
-                <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="Oppure cerca per modello, codice scocca o voltaggio (es. S8 Pro Ultra, L10s Ultra, V15, 5200mAh)..." class="search-field">
+                <input type="text" id="searchInput" oninput="filterModels();instantSuggest()" autocomplete="off" aria-label="Cerca modello, marca o codice OEM" placeholder="Oppure cerca per modello, codice scocca o voltaggio (es. S8 Pro Ultra, L10s Ultra, V15, 5200mAh)..." class="search-field"><div id="sgBox" class="sg-box hidden" role="listbox"></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.85rem;align-items:center"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#94a3b8">Marchi:</span>{brand_pills}</div>
             <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem;align-items:center"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#94a3b8">Batterie:</span>{batt_pills}</div>
@@ -1488,6 +1542,8 @@ def generate_index_page(db, brands_map, brands_list, batt_list, today_str):
             <div class="cols-3">{recent_cards}</div>
         </section>
 
+        <section id="tutteMarche" style="margin-bottom:2.25rem"><h2 class="font-display" style="font-size:1.4rem;font-weight:800;margin-bottom:0.85rem">Tutte le marche</h2><div class="brand-grid">{all_brand_links}</div></section>
+
         <section id="catalogoCompleto" style="padding-top:1.5rem;border-top:1px solid var(--border)">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem">
                 <div><h2 class="font-display" style="font-size:1.4rem;font-weight:800">Archivio Completo Dispositivi</h2><p id="resultsCounter" class="font-mono" style="font-size:0.75rem;color:var(--muted)">Visualizzati: {len(db)} modelli</p></div>
@@ -1506,6 +1562,7 @@ def generate_index_page(db, brands_map, brands_list, batt_list, today_str):
     {get_footer(brands_list, batt_list)}
     <script>
     const BRAND_MODELS = {brand_models_json};
+    {search_js}
     function updateCfgModels() {{
         const b = document.getElementById('cfgBrand').value;
         const mSel = document.getElementById('cfgModel');
@@ -1540,7 +1597,7 @@ def generate_index_page(db, brands_map, brands_list, batt_list, today_str):
     }}
     let currentCat='all';
     function setCategory(c,btn){{currentCat=c;document.querySelectorAll('.cat-btn').forEach(b=>{{b.className='cat-btn pill-btn';b.style.padding='0.48rem 0.85rem';}});btn.className='cat-btn cta-slate';btn.style.padding='0.48rem 0.85rem';btn.style.fontSize='0.75rem';filterModels();}}
-    function filterModels(){{const q=document.getElementById('searchInput').value.toLowerCase().trim(),bs=document.getElementById('brandSelect').value,ex=(q===''&&currentCat==='all'&&bs==='all')?'block':'none';document.getElementById('bestsellerSection').style.display=ex;document.getElementById('recentSection').style.display=ex;let v=0;document.querySelectorAll('#modelsGrid .model-card').forEach(c=>{{const ok=c.getAttribute('data-search').includes(q)&&(currentCat==='all'||c.getAttribute('data-cat')===currentCat)&&(bs==='all'||c.getAttribute('data-brand')===bs);c.style.display=ok?'flex':'none';if(ok)v++;}});document.getElementById('resultsCounter').textContent='Visualizzati: '+v+' modelli';}}
+    function filterModels(){{const q=document.getElementById('searchInput').value.toLowerCase().trim(),bs=document.getElementById('brandSelect').value,ex=(q===''&&currentCat==='all'&&bs==='all')?'block':'none';document.getElementById('bestsellerSection').style.display=ex;document.getElementById('recentSection').style.display=ex;let v=0;document.querySelectorAll('#modelsGrid .model-card').forEach(c=>{{const ok=matchQ(c.getAttribute('data-search'),q)&&(currentCat==='all'||c.getAttribute('data-cat')===currentCat)&&(bs==='all'||c.getAttribute('data-brand')===bs);c.style.display=ok?'flex':'none';if(ok)v++;}});document.getElementById('resultsCounter').textContent='Visualizzati: '+v+' modelli';}}
     </script>{COMMON_JS}</body></html>"""
 
 
@@ -1656,7 +1713,35 @@ def ping_indexnow(url_list):
             print(f"[IndexNow] Avviso ({endpoint}): {e}")
 
 
+def brand_key(item):
+    """Slug marca coerente con brands_map (prima parte prima di '/')."""
+    return slugify(item["marca"].split("/")[0].strip())
+
+
+_SEEN_HEAD = {"title": {}, "desc": {}}
+_TITLE_RE = re.compile(r"<title>(.*?)</title>", re.S)
+_DESC_RE = re.compile(r'<meta name="description" content="(.*?)"')
+
+
+def ensure_unique_head(rel_dir, content):
+    """Garantisce <title> e meta description univoci: se gia usati da un'altra pagina aggiunge un riferimento."""
+    tag = rel_dir.strip("/").split("/")[-1] or "home"
+    for kind, rx in (("title", _TITLE_RE), ("desc", _DESC_RE)):
+        m = rx.search(content)
+        if not m:
+            continue
+        val = m.group(1)
+        seen = _SEEN_HEAD[kind]
+        if val in seen and seen[val] != rel_dir:
+            new_val = f"{val} [Rif. {tag}]"
+            content = content.replace(val, new_val)
+            val = new_val
+        seen.setdefault(val, rel_dir)
+    return content
+
+
 def write_dir_html(rel_dir, html_content):
+    html_content = ensure_unique_head(rel_dir, html_content)
     target_dir = os.path.join(OUTPUT_DIR, rel_dir) if rel_dir else OUTPUT_DIR
     os.makedirs(target_dir, exist_ok=True)
     with open(os.path.join(target_dir, "index.html"), "w", encoding="utf-8") as f:

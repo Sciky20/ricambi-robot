@@ -188,9 +188,39 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
   .store-tbl td { border: none; padding: 0.25rem 0; }
   .store-btn { width: 100%; }
 }
+
+/* UX MODERNA: ricerca istantanea, griglia marche, tabelle mobile senza scroll orizzontale */
+body { font-size: 16px; line-height: 1.6; }
+input, select, textarea { font-size: 16px; }
+img, svg { max-width: 100%; height: auto; }
+.panel, .v-card, .data-box, .store-box, .cat-tile { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04); }
+.panel, .v-card, .data-box, .store-box, .kit-box { border-radius: 1rem; }
+.data-tbl th, .data-tbl td, .store-tbl td, .store-tbl th { overflow-wrap: anywhere; }
+.kit-box { border-width: 2px; position: relative; }
+.kit-box::before { content: "KIT MANUTENZIONE"; position: absolute; top: -0.65rem; left: 1rem; background: #f59e0b; color: #0f172a; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; padding: 2px 9px; border-radius: 999px; }
+.store-badge { white-space: nowrap; }
+.sg-box { margin-top: 0.5rem; background: #fff; border: 1px solid var(--border); border-radius: 0.75rem; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22); overflow: hidden; color: var(--text); }
+.sg-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.7rem 0.95rem; border-top: 1px solid var(--border); font-size: 0.86rem; }
+.sg-item:first-child { border-top: none; }
+.sg-item:hover, .sg-item:focus { background: var(--surface-alt); }
+.sg-oem { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem; color: var(--muted); text-align: right; }
+.sg-empty { padding: 0.8rem 0.95rem; font-size: 0.84rem; color: var(--muted); }
+.brand-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+.brand-chip { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; background: #fff; border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.75rem 0.9rem; font-weight: 700; font-size: 0.86rem; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.15s; }
+.brand-chip:hover { border-color: var(--text); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09); }
+.brand-chip span { font-size: 11px; color: var(--muted); font-weight: 600; }
+@media (min-width: 640px) { .brand-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 960px) { .brand-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 639px) {
+  h1.font-display { font-size: 1.6rem !important; }
+  .data-tbl:not(.mob-stack) tr:has(> th + td) { display: block; padding: 0.7rem 1rem; border-top: 1px solid var(--border); }
+  .data-tbl:not(.mob-stack) tr:has(> th + td) > th, .data-tbl:not(.mob-stack) tr:has(> th + td) > td { display: block; width: 100% !important; border: none; padding: 0.15rem 0; background: transparent; }
+  .data-hdr { flex-wrap: wrap; }
+  main.shell, .shell { overflow-x: clip; }
+}
 </style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": "https://ricambirobotcheck.it/"}, {"@type": "ListItem", "position": 2, "name": "Scope Senza Fili", "item": "https://ricambirobotcheck.it/categoria/scope-elettriche/"}]}</script></head><body><div class="top-strip"><strong>ARCHIVIO COMPATIBILITÀ SMART HOME:</strong> Spazzole anti-groviglio, filtri HEPA E11/H13, sacchetti autosvuotanti e batterie Li-Ion.</div><header class="nav-bar"><div class="nav-in"><a href="/" class="logo-link"><div class="logo-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path stroke-linecap="round" d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg></div><div><div style="display:flex;align-items:center;gap:0.4rem"><span class="font-display" style="font-weight:800;font-size:1.15rem;line-height:1;letter-spacing:-0.03em">RicambiRobot</span><span class="tag-mint" style="font-size:10px;padding:1px 6px;border-radius:4px;font-weight:800">CHECK</span></div><span style="font-size:10px;font-weight:600;letter-spacing:0.06em;color:#94a3b8;display:block;margin-top:2px">DATABASE RICAMBI ROBOT &amp; SCOPE</span></div></a><div class="nav-menu"><span class="nav-date">Agg. 13/12/2026</span><a href="/categoria/robot-autosvuotanti/" class="nav-item">Autosvuotanti</a><a href="/categoria/robot-aspirapolvere/" class="nav-item">Robot</a><a href="/categoria/scope-elettriche/" class="nav-item">Scope Senza Fili</a><a href="/categoria/lavapavimenti/" class="nav-item">Lavapavimenti</a><a href="/mappa-completa/" class="nav-cta">Catalogo A-Z</a></div></div></header>
     <section class="sub-hero"><div class="shell"><nav style="font-size:0.75rem;color:var(--muted);margin-bottom:0.5rem"><a href="/">Catalogo</a> / <strong style="color:var(--teal-dark)">Scope Senza Fili</strong></nav><h1 class="font-display" style="font-size:2rem;font-weight:800">Filtri HEPA, Rulli e Batterie per Scope Elettriche Senza Fili</h1><p style="color:var(--muted);font-size:0.9rem;margin-top:0.4rem">Filtri lavabili post-motore, rulli morbide per parquet e pacchi batteria ad alta autonomia per Dyson V8/V10/V11/V15, Dreame e Rowenta. (109 modelli).</p></div></section>
-    <main class="shell" style="padding-top:1.75rem"><div class="cols-3"><a href="/modello/dyson-v8-absolute-animal/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v8 absolute / animal / motorhead verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    <main class="shell" style="padding-top:1.75rem"><div class="cols-3"><a href="/modello/dyson-v8-absolute-animal/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v8 absolute / animal / motorhead verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -204,7 +234,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v10-absolute-cyclone/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson cyclone v10 absolute / animal / motorhead verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-v10-absolute-cyclone/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson cyclone v10 absolute / animal / motorhead verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -218,7 +248,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v11-absolute-torque/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v11 absolute / torque drive / outsize verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-v11-absolute-torque/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v11 absolute / torque drive / outsize verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -232,7 +262,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v15-detect-absolute/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v15 detect absolute / complete verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-v15-detect-absolute/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v15 detect absolute / complete verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -246,7 +276,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v7-motorhead-trigger/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v7 motorhead / fluffy / trigger / animal verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-v7-motorhead-trigger/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v7 motorhead / fluffy / trigger / animal verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -260,7 +290,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v6-dc62-dc59/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v6 / dc62 / dc58 / dc59 / dc74 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-v6-dc62-dc59/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v6 / dc62 / dc58 / dc59 / dc74 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -274,7 +304,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-floor-one-s5/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco floor one s5 / s5 pro 2 / s5 extreme verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/tineco-floor-one-s5/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco floor one s5 / s5 pro 2 / s5 extreme verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -288,7 +318,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-floor-one-s3/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco floor one s3 / ifloor 3 / ifloor breeze verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/tineco-floor-one-s3/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco floor one s3 / ifloor 3 / ifloor breeze verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -302,7 +332,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-pure-one-s11-s12/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco pure one s11 / s12 / a10 / a11 hero verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/tineco-pure-one-s11-s12/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco pure one s11 / s12 / a10 / a11 hero verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -316,7 +346,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-x-force-flex-8-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta x-force flex 8.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/rowenta-x-force-flex-8-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta x-force flex 8.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -330,7 +360,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-x-force-flex-11-60-14-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta x-force flex 11.60 / 14.60 / 15.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/rowenta-x-force-flex-11-60-14-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta x-force flex 11.60 / 14.60 / 15.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -344,7 +374,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/jimmy-jv85-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi-jimmy" data-search="xiaomi jimmy jv85 / jv85 pro / h9 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/jimmy-jv85-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi-jimmy" data-search="xiaomi jimmy xiaomi jimmy jv85 / jv85 pro / h9 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Xiaomi Jimmy</span>
@@ -358,7 +388,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dreame-v11-v12-t20/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame v11 / v12 / t20 / t30 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dreame-v11-v12-t20/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame dreame v11 / v12 / t20 / t30 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dreame</span>
@@ -372,7 +402,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/folletto-vk200-vk140-vk150/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vk140 / vk150 / vk200 / vk220 s verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/folletto-vk200-vk140-vk150/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vorwerk folletto vk140 / vk150 / vk200 / vk220 s verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Vorwerk Folletto</span>
@@ -386,7 +416,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v12-detect-slim/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v12 detect slim / absolute verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-v12-detect-slim/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v12 detect slim / absolute verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -400,7 +430,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-gen5detect-absolute/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson gen5detect absolute verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-gen5detect-absolute/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson gen5detect absolute verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -414,7 +444,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-cyclone-v10-sv27/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson cyclone v10 origin / extra / total clean verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-cyclone-v10-sv27/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson cyclone v10 origin / extra / total clean verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -428,7 +458,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-omni-glide-sv19/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson omni-glide verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-omni-glide-sv19/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson omni-glide verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -442,7 +472,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-micro-1-5kg-sv21/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson micro 1.5kg verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-micro-1-5kg-sv21/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson micro 1.5kg verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -456,7 +486,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-dc35-dc45-dc31/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dc35 / dc44 / dc45 / dc31 / dc34 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dyson-dc35-dc45-dc31/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson dc35 / dc44 / dc45 / dc31 / dc34 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -470,7 +500,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/folletto-vk135-vk136/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vk135 / vk136 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/folletto-vk135-vk136/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vorwerk folletto vk135 / vk136 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Vorwerk Folletto</span>
@@ -484,7 +514,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/folletto-vk130-vk131/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vk130 / vk131 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/folletto-vk130-vk131/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vorwerk folletto vk130 / vk131 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Vorwerk Folletto</span>
@@ -498,7 +528,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/folletto-vb100/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vb100 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/folletto-vb100/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vorwerk folletto vb100 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Vorwerk Folletto</span>
@@ -512,7 +542,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/folletto-vk7s/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vk7s scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/folletto-vk7s/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vorwerk folletto vk7s scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Vorwerk Folletto</span>
@@ -526,7 +556,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dreame-h12-pro-h12-core/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame h12 pro / h12 dual / h11 max lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/dreame-h12-pro-h12-core/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame dreame h12 pro / h12 dual / h11 max lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dreame</span>
@@ -540,7 +570,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dreame-r10-r20-p10/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame r10 / r10 pro / r20 / p10 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dreame-r10-r20-p10/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame dreame r10 / r10 pro / r20 / p10 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dreame</span>
@@ -554,7 +584,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/roborock-dyad-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="roborock" data-search="roborock dyad / dyad pro / dyad pro combo verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/roborock-dyad-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="roborock" data-search="roborock roborock dyad / dyad pro / dyad pro combo verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Roborock</span>
@@ -568,7 +598,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/xiaomi-g9-g10-g11/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi" data-search="xiaomi mi vacuum cleaner g9 / g10 / g10 plus / g11 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/xiaomi-g9-g10-g11/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi" data-search="xiaomi xiaomi mi vacuum cleaner g9 / g10 / g10 plus / g11 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Xiaomi</span>
@@ -582,7 +612,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/cecotec-conga-rockstar-1500-2500/" class="v-card model-card" data-cat="scope-elettriche" data-brand="cecotec-conga" data-search="cecotec conga rockstar 1500 / 2000 / 2500 / 3000 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/cecotec-conga-rockstar-1500-2500/" class="v-card model-card" data-cat="scope-elettriche" data-brand="cecotec-conga" data-search="cecotec conga cecotec conga rockstar 1500 / 2000 / 2500 / 3000 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Cecotec Conga</span>
@@ -596,7 +626,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-air-force-flex-560-760/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta air force flex 560 / 760 / 460 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/rowenta-air-force-flex-560-760/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta air force flex 560 / 760 / 460 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -610,7 +640,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-air-force-360/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta air force 360 / all-in-one verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/rowenta-air-force-360/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta air force 360 / all-in-one verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -624,7 +654,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-floor-one-s7-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco floor one s7 pro / s7 steam verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/tineco-floor-one-s7-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco floor one s7 pro / s7 steam verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -638,7 +668,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-floor-one-s6-switch/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco floor one s6 / stretch s6 / switch s6 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/tineco-floor-one-s6-switch/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco floor one s6 / stretch s6 / switch s6 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -652,7 +682,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/bissell-crosswave-cordless-max/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bissell" data-search="bissell crosswave cordless max / hf3 / x7 pet verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/bissell-crosswave-cordless-max/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bissell" data-search="bissell bissell crosswave cordless max / hf3 / x7 pet verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Bissell</span>
@@ -666,7 +696,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/bissell-spotclean-pro-pet/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bissell" data-search="bissell spotclean pro / pet pro / c3 lavamoquette verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/bissell-spotclean-pro-pet/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bissell" data-search="bissell bissell spotclean pro / pet pro / c3 lavamoquette verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Bissell</span>
@@ -680,7 +710,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/samsung-jet-75-70-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="samsung" data-search="samsung jet 60 / jet 70 / jet 75 / jet 90 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/samsung-jet-75-70-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="samsung" data-search="samsung samsung jet 60 / jet 70 / jet 75 / jet 90 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Samsung</span>
@@ -694,7 +724,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/samsung-bespoke-jet-ai/" class="v-card model-card" data-cat="scope-elettriche" data-brand="samsung" data-search="samsung bespoke jet / bespoke jet ai verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/samsung-bespoke-jet-ai/" class="v-card model-card" data-cat="scope-elettriche" data-brand="samsung" data-search="samsung samsung bespoke jet / bespoke jet ai verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Samsung</span>
@@ -708,7 +738,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/lg-cordzero-a9-kompressor/" class="v-card model-card" data-cat="scope-elettriche" data-brand="lg" data-search="lg cordzero a9 / a9k / a9 master / a9 kompressor verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/lg-cordzero-a9-kompressor/" class="v-card model-card" data-cat="scope-elettriche" data-brand="lg" data-search="lg lg cordzero a9 / a9k / a9 master / a9 kompressor verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">LG</span>
@@ -722,7 +752,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/hoover-h-free-100-500/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover h-free 100 / h-free 300 / h-free 500 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/hoover-h-free-100-500/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover hoover h-free 100 / h-free 300 / h-free 500 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Hoover</span>
@@ -736,7 +766,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/miele-triflex-hx1-hx2/" class="v-card model-card" data-cat="scope-elettriche" data-brand="miele" data-search="miele triflex hx1 / triflex hx2 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/miele-triflex-hx1-hx2/" class="v-card model-card" data-cat="scope-elettriche" data-brand="miele" data-search="miele miele triflex hx1 / triflex hx2 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Miele</span>
@@ -750,7 +780,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/miele-complete-c3-classic-c1/" class="v-card model-card" data-cat="scope-elettriche" data-brand="miele" data-search="miele complete c3 / c2 / classic c1 / guard verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/miele-complete-c3-classic-c1/" class="v-card model-card" data-cat="scope-elettriche" data-brand="miele" data-search="miele miele complete c3 / c2 / classic c1 / guard verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Miele</span>
@@ -764,7 +794,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/miele-duoflex-hx1/" class="v-card model-card" data-cat="scope-elettriche" data-brand="miele" data-search="miele duoflex hx1 total care / cat &amp; dog verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/miele-duoflex-hx1/" class="v-card model-card" data-cat="scope-elettriche" data-brand="miele" data-search="miele miele duoflex hx1 total care / cat &amp; dog verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Miele</span>
@@ -778,7 +808,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/electrolux-well-q6-q7-q8/" class="v-card model-card" data-cat="scope-elettriche" data-brand="electrolux" data-search="electrolux well q6 / well q7 / well q8 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/electrolux-well-q6-q7-q8/" class="v-card model-card" data-cat="scope-elettriche" data-brand="electrolux" data-search="electrolux electrolux well q6 / well q7 / well q8 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Electrolux</span>
@@ -792,7 +822,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/electrolux-ergorapido-eer73-eer77/" class="v-card model-card" data-cat="scope-elettriche" data-brand="electrolux" data-search="electrolux ergorapido eer73 / eer77 / eer85 / zb3013 / zb3212 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/electrolux-ergorapido-eer73-eer77/" class="v-card model-card" data-cat="scope-elettriche" data-brand="electrolux" data-search="electrolux electrolux ergorapido eer73 / eer77 / eer85 / zb3013 / zb3212 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Electrolux</span>
@@ -806,7 +836,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/electrolux-pure-q9-pq91/" class="v-card model-card" data-cat="scope-elettriche" data-brand="electrolux" data-search="electrolux pure q9 / pure q9-p verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/electrolux-pure-q9-pq91/" class="v-card model-card" data-cat="scope-elettriche" data-brand="electrolux" data-search="electrolux electrolux pure q9 / pure q9-p verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Electrolux</span>
@@ -820,7 +850,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/karcher-wd3-wd4-wd5-wd6/" class="v-card model-card" data-cat="scope-elettriche" data-brand="karcher" data-search="karcher wd 3 / wd 4 / wd 5 / wd 6 bidone aspiratutto verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/karcher-wd3-wd4-wd5-wd6/" class="v-card model-card" data-cat="scope-elettriche" data-brand="karcher" data-search="karcher karcher wd 3 / wd 4 / wd 5 / wd 6 bidone aspiratutto verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Karcher</span>
@@ -834,7 +864,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/karcher-fc5-fc7-cordless/" class="v-card model-card" data-cat="scope-elettriche" data-brand="karcher" data-search="karcher fc 5 / fc 7 cordless lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/karcher-fc5-fc7-cordless/" class="v-card model-card" data-cat="scope-elettriche" data-brand="karcher" data-search="karcher karcher fc 5 / fc 7 cordless lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Karcher</span>
@@ -848,7 +878,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/karcher-vc4-vc6-vc7-cordless/" class="v-card model-card" data-cat="scope-elettriche" data-brand="karcher" data-search="karcher vc 4 / vc 6 / vc 7 cordless myhome verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/karcher-vc4-vc6-vc7-cordless/" class="v-card model-card" data-cat="scope-elettriche" data-brand="karcher" data-search="karcher karcher vc 4 / vc 6 / vc 7 cordless myhome verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Karcher</span>
@@ -862,7 +892,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/karcher-wv2-wv5-wv6-lavavetri/" class="v-card model-card" data-cat="scope-elettriche" data-brand="karcher" data-search="karcher wv 2 / wv 5 / wv 6 plus lavavetri verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/karcher-wv2-wv5-wv6-lavavetri/" class="v-card model-card" data-cat="scope-elettriche" data-brand="karcher" data-search="karcher karcher wv 2 / wv 5 / wv 6 plus lavavetri verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Karcher</span>
@@ -876,7 +906,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/parkside-pwd-12-20-25-pnts/" class="v-card model-card" data-cat="scope-elettriche" data-brand="parkside-lidl" data-search="parkside (lidl) pwd 12 / pwd 20 / pwd 25 / pwd 30 / pnts 1300 bidone verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/parkside-pwd-12-20-25-pnts/" class="v-card model-card" data-cat="scope-elettriche" data-brand="parkside-lidl" data-search="parkside (lidl) parkside (lidl) pwd 12 / pwd 20 / pwd 25 / pwd 30 / pnts 1300 bidone verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Parkside (Lidl)</span>
@@ -890,7 +920,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/parkside-phssa-20-li-scopa/" class="v-card model-card" data-cat="scope-elettriche" data-brand="parkside-lidl" data-search="parkside (lidl) phssa 20-li a1 / b2 / c3 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/parkside-phssa-20-li-scopa/" class="v-card model-card" data-cat="scope-elettriche" data-brand="parkside-lidl" data-search="parkside (lidl) parkside (lidl) phssa 20-li a1 / b2 / c3 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Parkside (Lidl)</span>
@@ -904,7 +934,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/parkside-pas-4-b3-aspirabriciole/" class="v-card model-card" data-cat="scope-elettriche" data-brand="parkside-lidl" data-search="parkside (lidl) pas 4 b3 / b4 / pas 18 a1 aspirabriciole verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/parkside-pas-4-b3-aspirabriciole/" class="v-card model-card" data-cat="scope-elettriche" data-brand="parkside-lidl" data-search="parkside (lidl) parkside (lidl) pas 4 b3 / b4 / pas 18 a1 aspirabriciole verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Parkside (Lidl)</span>
@@ -918,7 +948,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/parkside-pwsap-20-li/" class="v-card model-card" data-cat="scope-elettriche" data-brand="parkside-lidl" data-search="parkside (lidl) pwsap 20-li c3 / d4 bidone senza fili x20v verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/parkside-pwsap-20-li/" class="v-card model-card" data-cat="scope-elettriche" data-brand="parkside-lidl" data-search="parkside (lidl) parkside (lidl) pwsap 20-li c3 / d4 bidone senza fili x20v verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Parkside (Lidl)</span>
@@ -932,7 +962,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/black-decker-dustbuster-bhhv320-bhhv520/" class="v-card model-card" data-cat="scope-elettriche" data-brand="black-decker" data-search="black+decker dustbuster bhhv315 / bhhv320 / bhhv520 / dvj325 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/black-decker-dustbuster-bhhv320-bhhv520/" class="v-card model-card" data-cat="scope-elettriche" data-brand="black-decker" data-search="black+decker black+decker dustbuster bhhv315 / bhhv320 / bhhv520 / dvj325 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Black+Decker</span>
@@ -946,7 +976,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/black-decker-powerseries-bhfev182-bhfev362/" class="v-card model-card" data-cat="scope-elettriche" data-brand="black-decker" data-search="black+decker powerseries extreme bhfev182 / bhfev362 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/black-decker-powerseries-bhfev182-bhfev362/" class="v-card model-card" data-cat="scope-elettriche" data-brand="black-decker" data-search="black+decker black+decker powerseries extreme bhfev182 / bhfev362 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Black+Decker</span>
@@ -960,7 +990,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/black-decker-nvc115-nvc215-wda315/" class="v-card model-card" data-cat="scope-elettriche" data-brand="black-decker" data-search="black+decker nvc115 / nvc215 / nvc220 / wda315 / wda320 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/black-decker-nvc115-nvc215-wda315/" class="v-card model-card" data-cat="scope-elettriche" data-brand="black-decker" data-search="black+decker black+decker nvc115 / nvc215 / nvc220 / wda315 / wda320 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Black+Decker</span>
@@ -974,7 +1004,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/black-decker-steam-mop-fsm1616-fsmh1321/" class="v-card model-card" data-cat="scope-elettriche" data-brand="black-decker" data-search="black+decker steam mop fsm1616 / fsm1630 / fsmh1321 lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/black-decker-steam-mop-fsm1616-fsmh1321/" class="v-card model-card" data-cat="scope-elettriche" data-brand="black-decker" data-search="black+decker black+decker steam mop fsm1616 / fsm1630 / fsmh1321 lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Black+Decker</span>
@@ -988,7 +1018,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/makita-dcl180-dcl181-dcl281/" class="v-card model-card" data-cat="scope-elettriche" data-brand="makita" data-search="makita dcl180 / dcl181 / dcl280 / dcl281 / dcl286 18v verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/makita-dcl180-dcl181-dcl281/" class="v-card model-card" data-cat="scope-elettriche" data-brand="makita" data-search="makita makita dcl180 / dcl181 / dcl280 / dcl281 / dcl286 18v verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Makita</span>
@@ -1002,7 +1032,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/makita-cl106-cl107-cl108/" class="v-card model-card" data-cat="scope-elettriche" data-brand="makita" data-search="makita cl106fd / cl107fd / cl108fd 12v max cxt verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/makita-cl106-cl107-cl108/" class="v-card model-card" data-cat="scope-elettriche" data-brand="makita" data-search="makita makita cl106fd / cl107fd / cl108fd 12v max cxt verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Makita</span>
@@ -1016,7 +1046,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/bosch-unlimited-6-7-8-bbs/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch unlimited serie 6 / serie 7 / serie 8 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/bosch-unlimited-6-7-8-bbs/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch bosch unlimited serie 6 / serie 7 / serie 8 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Bosch</span>
@@ -1030,7 +1060,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/bosch-athlet-bch6-bch8/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch athlet bch6 / bch8 / zoo&#x27;o proanimal verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/bosch-athlet-bch6-bch8/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch bosch athlet bch6 / bch8 / zoo&#x27;o proanimal verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Bosch</span>
@@ -1044,7 +1074,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/bosch-readyyy-bbhf214-bbhf220/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch readyy&#x27;y bbhf214 / bbhf216 / bbhf220 / bch3 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/bosch-readyyy-bbhf214-bbhf220/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch bosch readyy&#x27;y bbhf214 / bbhf216 / bbhf220 / bch3 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Bosch</span>
@@ -1058,7 +1088,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/bosch-flexxo-bbh321-bbh325/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch flexxo serie 4 bbh3211 / bbh3251 / bbh3zoo verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/bosch-flexxo-bbh321-bbh325/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch bosch flexxo serie 4 bbh3211 / bbh3251 / bbh3zoo verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Bosch</span>
@@ -1072,7 +1102,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/bosch-move-bhn14090-bhn20l/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch move bhn14090 / bhn14n / bhn20l / bhn24l aspirabriciole verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/bosch-move-bhn14090-bhn20l/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch bosch move bhn14090 / bhn14n / bhn20l / bhn24l aspirabriciole verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Bosch</span>
@@ -1086,7 +1116,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/philips-speedpro-max-xc7042-xc8049/" class="v-card model-card" data-cat="scope-elettriche" data-brand="philips" data-search="philips speedpro max / speedpro max aqua verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/philips-speedpro-max-xc7042-xc8049/" class="v-card model-card" data-cat="scope-elettriche" data-brand="philips" data-search="philips philips speedpro max / speedpro max aqua verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Philips</span>
@@ -1100,7 +1130,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/philips-powerpro-aqua-fc6404-fc6408/" class="v-card model-card" data-cat="scope-elettriche" data-brand="philips" data-search="philips powerpro aqua fc6404 / fc6405 / fc6408 / fc6409 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/philips-powerpro-aqua-fc6404-fc6408/" class="v-card model-card" data-cat="scope-elettriche" data-brand="philips" data-search="philips philips powerpro aqua fc6404 / fc6405 / fc6408 / fc6409 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Philips</span>
@@ -1114,7 +1144,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/philips-aquatrio-9000-xw9383/" class="v-card model-card" data-cat="scope-elettriche" data-brand="philips" data-search="philips aquatrio 9000 / 7000 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/philips-aquatrio-9000-xw9383/" class="v-card model-card" data-cat="scope-elettriche" data-brand="philips" data-search="philips philips aquatrio 9000 / 7000 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Philips</span>
@@ -1128,7 +1158,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/philips-performer-s-bag-fc9331/" class="v-card model-card" data-cat="scope-elettriche" data-brand="philips" data-search="philips performer / powerpro compact / silent verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/philips-performer-s-bag-fc9331/" class="v-card model-card" data-cat="scope-elettriche" data-brand="philips" data-search="philips philips performer / powerpro compact / silent verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Philips</span>
@@ -1142,7 +1172,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/hoover-h-free-200-700-800/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover h-free 200 / h-free 700 / h-free 800 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/hoover-h-free-200-700-800/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover hoover h-free 200 / h-free 700 / h-free 800 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Hoover</span>
@@ -1156,7 +1186,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/hoover-h-force-10-h-upright/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover h-force 10 / h-upright 300 / h-upright 500 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/hoover-h-force-10-h-upright/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover hoover h-force 10 / h-upright 300 / h-upright 500 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Hoover</span>
@@ -1170,7 +1200,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/hoover-rhapsody-ra22/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover rhapsody ra22afg / ra22ptg / ra22se verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/hoover-rhapsody-ra22/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover hoover rhapsody ra22afg / ra22ptg / ra22se verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Hoover</span>
@@ -1184,7 +1214,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-x-force-flex-9-60-12-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta x-force flex 9.60 / 12.60 / 13.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/rowenta-x-force-flex-9-60-12-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta x-force flex 9.60 / 12.60 / 13.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -1198,7 +1228,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-x-pert-6-60-7-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta x-pert 6.60 / x-pert 7.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/rowenta-x-pert-6-60-7-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta x-pert 6.60 / x-pert 7.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -1212,7 +1242,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-silence-force-compact-power/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta silence force / compact power cyclonic verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/rowenta-silence-force-compact-power/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta silence force / compact power cyclonic verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -1226,7 +1256,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-clean-steam-ry75-ry85/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta clean &amp; steam ry7535 / ry7557 / ry8544 / ry8561 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/rowenta-clean-steam-ry75-ry85/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta clean &amp; steam ry7535 / ry7557 / ry8544 / ry8561 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -1240,7 +1270,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/jimmy-h8-h8-pro-h10-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi-jimmy" data-search="xiaomi jimmy h8 / h8 pro / h8 flex / h10 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/jimmy-h8-h8-pro-h10-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi-jimmy" data-search="xiaomi jimmy xiaomi jimmy h8 / h8 pro / h8 flex / h10 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Xiaomi Jimmy</span>
@@ -1254,7 +1284,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/jimmy-jv51-jv53-jv65-jv83/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi-jimmy" data-search="xiaomi jimmy jv51 / jv53 / jv63 / jv65 / jv83 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/jimmy-jv51-jv53-jv65-jv83/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi-jimmy" data-search="xiaomi jimmy xiaomi jimmy jv51 / jv53 / jv63 / jv65 / jv83 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Xiaomi Jimmy</span>
@@ -1268,7 +1298,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/jimmy-bx7-pro-wb73/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi-jimmy" data-search="xiaomi jimmy bx7 pro / wb73 / jv35 aspirapolvere battimaterasso verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
+    </a><a href="/modello/jimmy-bx7-pro-wb73/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi-jimmy" data-search="xiaomi jimmy xiaomi jimmy bx7 pro / wb73 / jv35 aspirapolvere battimaterasso verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Xiaomi Jimmy</span>
@@ -1282,7 +1312,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dreame-h14-h14-pro-h13-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame h14 / h14 pro / h13 pro lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/dreame-h14-h14-pro-h13-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame dreame h14 / h14 pro / h13 pro lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dreame</span>
@@ -1296,7 +1326,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dreame-z10-station-z20-z30/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame z10 station / z20 / z30 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/dreame-z10-station-z20-z30/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame dreame z10 station / z20 / z30 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dreame</span>
@@ -1310,7 +1340,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/xiaomi-truclean-w10-w20/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi" data-search="xiaomi truclean w10 pro / w10 ultra / w20 lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/xiaomi-truclean-w10-w20/" class="v-card model-card" data-cat="scope-elettriche" data-brand="xiaomi" data-search="xiaomi xiaomi truclean w10 pro / w10 ultra / w20 lavapavimenti verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Xiaomi</span>
@@ -1324,7 +1354,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/eufy-homevac-s11-go-infinity/" class="v-card model-card" data-cat="scope-elettriche" data-brand="eufy-robovac" data-search="eufy robovac homevac s11 go / s11 infinity / s11 reach verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/eufy-homevac-s11-go-infinity/" class="v-card model-card" data-cat="scope-elettriche" data-brand="eufy-robovac" data-search="eufy robovac eufy robovac homevac s11 go / s11 infinity / s11 reach verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Eufy RoboVac</span>
@@ -1338,7 +1368,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/ultenic-u10-pro-u11-pro-u12/" class="v-card model-card" data-cat="scope-elettriche" data-brand="ultenic" data-search="ultenic u10 pro / u11 / u11 pro / u12 vesla scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/ultenic-u10-pro-u11-pro-u12/" class="v-card model-card" data-cat="scope-elettriche" data-brand="ultenic" data-search="ultenic ultenic u10 pro / u11 / u11 pro / u12 vesla scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Ultenic</span>
@@ -1352,7 +1382,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/proscenic-p10-p11-p12-p13/" class="v-card model-card" data-cat="scope-elettriche" data-brand="proscenic" data-search="proscenic p10 / p11 / p11 smart / p12 / p13 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
+    </a><a href="/modello/proscenic-p10-p11-p12-p13/" class="v-card model-card" data-cat="scope-elettriche" data-brand="proscenic" data-search="proscenic proscenic p10 / p11 / p11 smart / p12 / p13 scopa senza fili verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa elettrica senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Proscenic</span>
@@ -1366,7 +1396,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-gen5detect-absolute-217/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson gen5detect absolute verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/dyson-gen5detect-absolute-217/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson gen5detect absolute verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -1380,7 +1410,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v15s-detect-submarine/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v15s detect submarine verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/dyson-v15s-detect-submarine/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v15s detect submarine verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -1394,7 +1424,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v12-detect-slim-219/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v12 detect slim verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/dyson-v12-detect-slim-219/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v12 detect slim verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -1408,7 +1438,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v8-origin/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v8 origin / absolute verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/dyson-v8-origin/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v8 origin / absolute verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -1422,7 +1452,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-floor-one-s7-pro-221/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco floor one s7 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/tineco-floor-one-s7-pro-221/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco floor one s7 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -1436,7 +1466,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-floor-one-s5-222/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco floor one s5 / s5 pro 2 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/tineco-floor-one-s5-222/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco floor one s5 / s5 pro 2 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -1450,7 +1480,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-pure-one-s15/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco pure one s15 pet / essentials verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/tineco-pure-one-s15/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco pure one s15 pet / essentials verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -1464,7 +1494,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dreame-h14-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame h14 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/dreame-h14-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame dreame h14 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dreame</span>
@@ -1478,7 +1508,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dreame-h12-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame h12 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/dreame-h12-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame dreame h12 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dreame</span>
@@ -1492,7 +1522,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-x-force-flex-14-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta x-force flex 14.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/rowenta-x-force-flex-14-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta x-force flex 14.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -1506,7 +1536,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-x-force-flex-11-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta x-force flex 11.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/rowenta-x-force-flex-11-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta x-force flex 11.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -1520,7 +1550,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/shark-stratos-iz400eu/" class="v-card model-card" data-cat="scope-elettriche" data-brand="shark" data-search="shark stratos anti hair wrap plus verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/shark-stratos-iz400eu/" class="v-card model-card" data-cat="scope-elettriche" data-brand="shark" data-search="shark shark stratos anti hair wrap plus verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Shark</span>
@@ -1534,7 +1564,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/hoover-h-free-500/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover h-free 500 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/hoover-h-free-500/" class="v-card model-card" data-cat="scope-elettriche" data-brand="hoover" data-search="hoover hoover h-free 500 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Hoover</span>
@@ -1548,7 +1578,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/vorwerk-folletto-vb100/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vb100 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/vorwerk-folletto-vb100/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vorwerk folletto vb100 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Vorwerk Folletto</span>
@@ -1562,7 +1592,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/vorwerk-folletto-vk7s/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vk7s verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/vorwerk-folletto-vk7s/" class="v-card model-card" data-cat="scope-elettriche" data-brand="vorwerk-folletto" data-search="vorwerk folletto vorwerk folletto vk7s verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Vorwerk Folletto</span>
@@ -1576,7 +1606,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v11-absolute-sv14-sv15/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v11 absolute / torque drive verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/dyson-v11-absolute-sv14-sv15/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v11 absolute / torque drive verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -1590,7 +1620,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v10-animal-cyclone-sv12/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson cyclone v10 absolute / animal verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/dyson-v10-animal-cyclone-sv12/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson cyclone v10 absolute / animal verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -1604,7 +1634,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dyson-v7-motorhead-sv11/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson v7 motorhead / fluffy / trigger verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/dyson-v7-motorhead-sv11/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dyson" data-search="dyson dyson v7 motorhead / fluffy / trigger verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dyson</span>
@@ -1618,7 +1648,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-floor-one-stretch-s6/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco floor one stretch s6 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/tineco-floor-one-stretch-s6/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco floor one stretch s6 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -1632,7 +1662,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/tineco-floor-one-s6-flashdry/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco floor one s6 / switch s6 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/tineco-floor-one-s6-flashdry/" class="v-card model-card" data-cat="scope-elettriche" data-brand="tineco" data-search="tineco tineco floor one s6 / switch s6 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Tineco</span>
@@ -1646,7 +1676,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/dreame-h13-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame h13 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
+    </a><a href="/modello/dreame-h13-pro/" class="v-card model-card" data-cat="scope-elettriche" data-brand="dreame" data-search="dreame dreame h13 pro verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa lavapavimenti senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Dreame</span>
@@ -1660,7 +1690,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/samsung-bespoke-jet-ai-293/" class="v-card model-card" data-cat="scope-elettriche" data-brand="samsung" data-search="samsung bespoke jet ai / bespoke jet plus verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/samsung-bespoke-jet-ai-293/" class="v-card model-card" data-cat="scope-elettriche" data-brand="samsung" data-search="samsung samsung bespoke jet ai / bespoke jet plus verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Samsung</span>
@@ -1674,7 +1704,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/samsung-jet-75e-jet-90/" class="v-card model-card" data-cat="scope-elettriche" data-brand="samsung" data-search="samsung jet 75e / jet 90 complete verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/samsung-jet-75e-jet-90/" class="v-card model-card" data-cat="scope-elettriche" data-brand="samsung" data-search="samsung samsung jet 75e / jet 90 complete verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Samsung</span>
@@ -1688,7 +1718,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/rowenta-x-force-flex-9-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta x-force flex 9.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/rowenta-x-force-flex-9-60/" class="v-card model-card" data-cat="scope-elettriche" data-brand="rowenta" data-search="rowenta rowenta x-force flex 9.60 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Rowenta</span>
@@ -1702,7 +1732,7 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Filtro:</span><span style="font-weight:600;text-align:right">Filtro HEPA lavabile classe </span></div>
             <div style="display:flex;justify-content:space-between;gap:0.5rem"><span style="color:var(--muted)">Batteria:</span><span class="font-mono" style="font-weight:600">14.4V 5200mAh Li-Ion</span></div>
         </div>
-    </a><a href="/modello/bosch-unlimited-7-bcs711/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch unlimited 7 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
+    </a><a href="/modello/bosch-unlimited-7-bcs711/" class="v-card model-card" data-cat="scope-elettriche" data-brand="bosch" data-search="bosch bosch unlimited 7 verificare targhetta base filtro hepa lavabile classe e11/h13 ad alta ritenzione 14.4v 5200mah li-ion scopa senza fili">
         <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.55rem">
                 <span class="tag" style="font-size:10px">Bosch</span>
