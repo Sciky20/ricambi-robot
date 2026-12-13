@@ -16,21 +16,48 @@ NOME_PORTALE = "RicambiRobot Check"
 DOMINIO_SITO = "https" + "://ricambirobotcheck.it"
 INDEXNOW_ENDPOINT = "https" + "://api.indexnow.org/indexnow"
 INDEXNOW_FALLBACK_ENDPOINT = "https" + "://yandex.com/indexnow"
-AMAZON_TAG = "ricambirobot-21"
-EBAY_CAMPID = "5339253914"
 
-# Router Multi-Merchant Awin (Publisher ID attivo; compila i MID appena approvati)
-AWIN_PUBLISHER_ID = "3184976"
+# ==========================================
+# CONFIGURAZIONE AFFILIATI CENTRALIZZATA (affiliates_config.json)
+# ==========================================
+def load_affiliates_config():
+    cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "affiliates_config.json")
+    with open(cfg_path, "r", encoding="utf-8") as fh:
+        return json.load(fh)
 
-# 1. Ricambi, Filtri & Store Ufficiali (es. iRobot IT, Dyson IT, Unieuro IT, Comet IT)
-AWIN_KIT_MID = ""          # Es. ID numerico iRobot IT / Dyson IT / Unieuro IT
-AWIN_KIT_NAME = ""         # Es. "iRobot Store" o "Unieuro"
-AWIN_KIT_SEARCH = ""       # Es. "https" + "://www.unieuro.it/online/cerca?q={query}"
+AFF_CFG = load_affiliates_config()
+AMAZON_ENABLED = bool(AFF_CFG.get("amazon", {}).get("attivo", True))
+AMAZON_TAG = AFF_CFG.get("amazon", {}).get("tag", "")
+EBAY_ENABLED = bool(AFF_CFG.get("ebay", {}).get("attivo", True))
+EBAY_CAMPID = AFF_CFG.get("ebay", {}).get("campid", "")
+AWIN_ENABLED = bool(AFF_CFG.get("awin", {}).get("attivo", True))
+AWIN_PUBLISHER_ID = AFF_CFG.get("awin", {}).get("publisher_id", "") if AWIN_ENABLED else ""
+AWIN_MERCHANTS = AFF_CFG.get("awin", {}).get("merchants", [])
 
-# 2. Alternativa Ricondizionata Certificata (es. Back Market IT)
-AWIN_REFURB_MID = ""       # Es. ID numerico Back Market IT
-AWIN_REFURB_NAME = "Back Market"
-AWIN_REFURB_SEARCH = "https" + "://www.backmarket.it/it-it/search?q={query}"
+
+def merchant_ready(m):
+    """Un merchant e' utilizzabile solo con flag attivo e MID compilato."""
+    return bool(AWIN_PUBLISHER_ID and m.get("attivo") and str(m.get("mid", "")).strip() and (m.get("search_url") or m.get("url")))
+
+
+def awin_active_merchants(categorie=None):
+    return [m for m in AWIN_MERCHANTS if merchant_ready(m) and (categorie is None or m.get("categoria") in categorie)]
+
+
+def awin_legacy_pick(categoria):
+    """(mid, nome, url_template) del primo merchant attivo della categoria; nome di default se nessuno attivo."""
+    pool = [m for m in AWIN_MERCHANTS if m.get("categoria") == categoria]
+    ready = [m for m in pool if merchant_ready(m)]
+    if ready:
+        m = ready[0]
+        return str(m["mid"]).strip(), m.get("nome", ""), m.get("search_url") or m.get("url", "")
+    if pool:
+        return "", pool[0].get("nome", ""), pool[0].get("search_url") or pool[0].get("url", "")
+    return "", "", ""
+
+
+AWIN_KIT_MID, AWIN_KIT_NAME, AWIN_KIT_SEARCH = awin_legacy_pick("ricambi")
+AWIN_REFURB_MID, AWIN_REFURB_NAME, AWIN_REFURB_SEARCH = awin_legacy_pick("ricondizionato")
 
 INDEXNOW_KEY = os.environ.get("INDEXNOW_KEY") or "7c3b9e1a4f8d2056b1e9c4a7d2f8b310"
 CONTACT_EMAIL = "redazione@ricambirobotcheck.it"
@@ -219,6 +246,116 @@ input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow
 }
 """
 
+STORE_CSS = r"""
+/* TABELLA MULTI-STORE + KIT MANUTENZIONE */
+.store-box { background: var(--surface); border: 2px solid var(--border-strong); border-radius: 0.75rem; margin-bottom: 1.35rem; overflow: hidden; }
+.store-hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.85rem 1.1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+.store-tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.store-tbl th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 0.6rem 1.1rem; }
+.store-tbl td { padding: 0.75rem 1.1rem; border-top: 1px solid var(--border); vertical-align: middle; }
+.store-badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.store-btn { white-space: nowrap; min-width: 11rem; padding: 0.7rem 1rem; font-size: 0.85rem; }
+.kit-box { border: 2px solid #f59e0b; background: linear-gradient(135deg, #fffbeb 0%, #ffffff 70%); border-radius: 0.75rem; padding: 1.35rem; margin-bottom: 1.35rem; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.14); }
+.kit-list { display: grid; grid-template-columns: 1fr; gap: 0.5rem; margin: 0.85rem 0 1.1rem; padding: 0; list-style: none; }
+.kit-list li { background: #fff; border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.55rem 0.8rem; font-size: 0.82rem; font-weight: 600; }
+.kit-list li a { color: inherit; }
+@media (min-width: 640px) { .kit-list { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 639px) {
+  .store-tbl thead { display: none; }
+  .store-tbl, .store-tbl tbody, .store-tbl tr, .store-tbl td { display: block; width: 100%; }
+  .store-tbl tr { padding: 0.85rem 1rem; border-top: 1px solid var(--border); }
+  .store-tbl td { border: none; padding: 0.25rem 0; }
+  .store-btn { width: 100%; }
+}
+"""
+CORE_CSS += STORE_CSS
+
+
+def clean_aff_url(u):
+    """Restituisce solo URL https:// puliti (niente parentesi Markdown, spazi o schemi diversi)."""
+    if not u or not u.startswith("https://"):
+        return ""
+    if any(ch in u for ch in "[]() \n\t\"'<>"):
+        return ""
+    return u
+
+
+def amazon_search_url(query):
+    return "https" + f"://www.amazon.it/s?k={urllib.parse.quote_plus(query)}&tag={AMAZON_TAG}"
+
+
+def ebay_search_url(query, customid):
+    return ("https" + f"://www.ebay.it/sch/i.html?_nkw={urllib.parse.quote_plus(query)}"
+            f"&mkcid=1&mkrid=724-53478-19255-0&siteid=101&campid={EBAY_CAMPID}&customid={customid}&toolid=10001&mkevt=1")
+
+
+def awin_merchant_link(m, query, clickref):
+    if m.get("search_url"):
+        return clean_aff_url(build_awin_search(str(m["mid"]).strip(), m["search_url"], query, clickref))
+    return clean_aff_url(build_awin_deeplink(str(m["mid"]).strip(), m["url"], clickref))
+
+
+def _aff_btn(url, css, label):
+    return f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="nofollow sponsored noopener" class="{css} store-btn">{label} &rarr;</a>'
+
+
+def get_store_table(item_id, title, amz_url, eby_url, queries_by_cat, suffix=""):
+    """Tabella 'Dove acquistare al miglior prezzo': Amazon, eBay + merchant Awin con attivo=true e MID compilato."""
+    rows = []
+    amz_url, eby_url = clean_aff_url(amz_url), clean_aff_url(eby_url)
+    if AMAZON_ENABLED and amz_url:
+        rows.append(("Amazon.it", '<span class="store-badge">Consegna rapida Prime</span>', _aff_btn(amz_url, "cta-amz", "Vedi su Amazon")))
+    if EBAY_ENABLED and eby_url:
+        rows.append(("eBay.it", '<span class="store-badge" style="background:#dbeafe;color:#1e40af;border-color:#93c5fd">Miglior prezzo e compatibili</span>', _aff_btn(eby_url, "cta-eby", "Vedi su eBay")))
+    tag_s = f"-{suffix}" if suffix else ""
+    for m in awin_active_merchants(list(queries_by_cat.keys())):
+        q = queries_by_cat[m["categoria"]]
+        link = awin_merchant_link(m, q, f"{item_id}-tbl-{m['id']}{tag_s}")
+        if link:
+            badge = html.escape(m.get("badge") or "Negozio partner")
+            rows.append((html.escape(m.get("nome", m["id"])), f'<span class="store-badge" style="background:#ecfdf5">{badge}</span>', _aff_btn(link, "cta-awin", f"Vedi su {html.escape(m.get('nome', m['id']))}")))
+    if not rows:
+        return ""
+    body = "".join(f'<tr><td data-lbl="Negozio" style="font-weight:800">{n}</td><td data-lbl="Vantaggio">{b}</td><td style="text-align:right">{btn}</td></tr>' for n, b, btn in rows)
+    return f'''<div class="store-box no-print"><div class="store-hdr"><strong class="font-display" style="font-size:1rem">Dove acquistare al miglior prezzo</strong><span style="font-size:0.78rem;color:var(--muted)">{html.escape(title)}</span></div>
+    <table class="store-tbl"><thead><tr><th>Negozio</th><th>Vantaggio</th><th></th></tr></thead><tbody>{body}</tbody></table></div>'''
+
+
+def get_kit_box(item_id, v_name, kit_query, components, suffix=""):
+    """Box 'Kit Manutenzione Completa Consigliato' con pulsanti Amazon / eBay per il kit completo."""
+    tag_s = f"-{suffix}" if suffix else ""
+    amz = clean_aff_url(amazon_search_url(kit_query)) if AMAZON_ENABLED else ""
+    eby = clean_aff_url(ebay_search_url(kit_query, f"{item_id}-kitfull{tag_s}")) if EBAY_ENABLED else ""
+    if not (amz or eby):
+        return ""
+    chips = "".join(
+        f'<li><a href="{html.escape(clean_aff_url(amazon_search_url(q)), quote=True)}" target="_blank" rel="nofollow sponsored noopener">&#10003; {html.escape(lbl)}</a></li>'
+        for lbl, q in components if clean_aff_url(amazon_search_url(q))
+    )
+    btns = (_aff_btn(amz, "cta-amz", "Acquista il kit completo su Amazon") if amz else "") + (_aff_btn(eby, "cta-eby", "Acquista il kit completo su eBay") if eby else "")
+    return f'''<div class="kit-box no-print"><span class="tag tag-green">RISPARMIA ACQUISTANDO TUTTO INSIEME</span>
+    <h2 class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:0.5rem">Kit Manutenzione Completa Consigliato per {html.escape(v_name)}</h2>
+    <p style="font-size:0.84rem;color:var(--muted);margin-top:0.3rem">I ricambi che si sostituiscono più spesso su questo modello, da acquistare in un unico ordine:</p>
+    <ul class="kit-list">{chips}</ul>
+    <div class="cols-2">{btns}</div></div>'''
+
+
+def get_model_kit_box(item, suffix=""):
+    d_name = format_device_name(item)
+    if is_stick_vacuum(item):
+        comps = [("Rullo spazzola motorizzato", f"rullo spazzola ricambio {d_name}"), ("Filtro HEPA post-motore", f"filtro hepa {d_name}"), ("Filtro pre-motore lavabile", f"filtro pre motore {d_name}"), ("Panni / rulli in microfibra", f"rulli microfibra panni {d_name}")]
+        kit_q = f"kit ricambi rullo filtri hepa microfibra {d_name}"
+    else:
+        comps = [("Spazzola centrale", f"spazzola centrale {d_name}"), ("Spazzole laterali (set)", f"spazzole laterali {d_name}"), ("Filtri HEPA", f"filtri hepa {d_name}"), ("Panni in microfibra", f"panni mocio microfibra {d_name}")]
+        kit_q = f"kit manutenzione spazzola centrale laterali filtri hepa panni {d_name}"
+    return get_kit_box(item["id"], d_name, kit_q, comps, suffix)
+
+
+def get_model_store_table(item, amz_url, eby_url, title=None, query=None, suffix=""):
+    d_name = format_device_name(item)
+    q = query or f"kit ricambi {d_name} spazzole filtri"
+    return get_store_table(item["id"], title or f"Kit ricambi per {d_name}", amz_url, eby_url, {"ricambi": q}, suffix)
+
 COMMON_JS = """
 <script>
 function copyCodeText(code, btnId) {
@@ -390,10 +527,9 @@ def get_cat_group(categoria):
     return "robot-aspirapolvere"
 
 
-def build_awin_search(mid, search_template, query_str, clickref):
-    if not (AWIN_PUBLISHER_ID and mid and search_template):
+def build_awin_deeplink(mid, dest_url, clickref):
+    if not (AWIN_PUBLISHER_ID and mid and dest_url):
         return ""
-    dest_url = search_template.format(query=urllib.parse.quote_plus(query_str))
     encoded_dest = urllib.parse.quote(dest_url, safe="")
     clean_ref = urllib.parse.quote(str(clickref)[:45], safe="")
     awin_host = "https" + "://www.awin1.com/cread.php"
@@ -401,6 +537,13 @@ def build_awin_search(mid, search_template, query_str, clickref):
         f"{awin_host}?awinmid={mid}"
         f"&awinaffid={AWIN_PUBLISHER_ID}&clickref={clean_ref}&ued={encoded_dest}"
     )
+
+
+def build_awin_search(mid, search_template, query_str, clickref):
+    if not (mid and search_template):
+        return ""
+    dest = search_template.format(query=urllib.parse.quote_plus(query_str))
+    return build_awin_deeplink(mid, dest, clickref)
 
 
 CATEGORIES_META = {
@@ -657,7 +800,7 @@ def get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz
     batt_s = extract_batt_short(item["batteria_specifiche"])
     code_js = oem_s.replace("'", "\\'")
     btn_id = f"copyBtn_{suffix}"
-    wa_base = "https" + "://[api.whatsapp.com/send?text=](https://api.whatsapp.com/send?text=)"
+    wa_base = "https" + "://api.whatsapp.com/send?text="
     wa_text = urllib.parse.quote(f"Scheda Ricambi {d_name} (Sigla {oem_s}): {page_url}")
     wa_url = f"{wa_base}{wa_text}"
 
@@ -892,6 +1035,9 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
 
                 {quick_cfg_html}
 
+                {get_model_store_table(item, amz_kit, eby_kit, suffix='model')}
+                {get_model_kit_box(item, 'model')}
+
                 <div class="cols-2" style="margin-bottom:1.25rem">
                     <div class="panel" style="padding:1rem"><span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Spazzola Principale &amp; Laterali</span><p style="font-size:0.84rem;font-weight:700;margin-top:0.25rem">{html.escape(item['spazzola_principale'])}</p></div>
                     <div class="panel" style="padding:1rem"><span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Filtro Aria HEPA</span><p style="font-size:0.84rem;font-weight:700;color:var(--teal-dark);margin-top:0.25rem">{html.escape(item['filtro_hepa'])}</p></div>
@@ -999,6 +1145,8 @@ def generate_kit_page(item, db, brands_list, batt_list, today_str):
                     </div>
                 </div>
 
+                {get_model_store_table(item, amz_kit, eby_kit, suffix='kit')}
+
                 {get_filter_brush_svg(item)}
 
                 <div class="data-box">
@@ -1066,6 +1214,8 @@ def generate_robot_battery_page(item, db, brands_list, batt_list, today_str):
                         <a href="{eby_bat}" target="_blank" rel="nofollow sponsored noopener" class="cta-eby">Confronta su eBay.it &rarr;</a>
                     </div>
                 </div>
+
+                {get_model_store_table(item, amz_bat, eby_bat, title=f"Batteria {batt_s} per {d_name}", query=f"batteria ricambio {d_name} {batt_s}", suffix="batt")}
 
                 <div class="data-box">
                     <div class="data-hdr"><strong style="font-size:0.78rem;text-transform:uppercase">Parametri Tecnici Pacco Batteria</strong></div>

@@ -1,0 +1,20 @@
+{
+  "amazon": {
+    "attivo": true,
+    "tag": "ricambirobot-21"
+  },
+  "ebay": {
+    "attivo": true,
+    "campid": "5339253914"
+  },
+  "awin": {
+    "attivo": true,
+    "publisher_id": "3184976",
+    "merchants": [
+      {"id": "unieuro", "nome": "Unieuro", "categoria": "ricambi", "attivo": false, "mid": "", "search_url": "https://www.unieuro.it/online/cerca?q={query}", "badge": "Ritiro in negozio"},
+      {"id": "manomano", "nome": "ManoMano", "categoria": "ricambi", "attivo": false, "mid": "", "search_url": "https://www.manomano.it/recherche/{query}", "badge": "Ampia scelta ricambi"},
+      {"id": "aliexpress", "nome": "AliExpress", "categoria": "ricambi", "attivo": false, "mid": "", "search_url": "https://it.aliexpress.com/wholesale?SearchText={query}", "badge": "Prezzi minimi, spedizione lunga"},
+      {"id": "backmarket", "nome": "Back Market", "categoria": "ricondizionato", "attivo": false, "mid": "", "search_url": "https://www.backmarket.it/it-it/search?q={query}", "badge": "Ricondizionato certificato"}
+    ]
+  }
+}
