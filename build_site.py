@@ -1798,6 +1798,10 @@ def main():
 
     s_ns = "http" + "://www.sitemaps.org/schemas/sitemap/0.9"
     subs = ["sitemap-pagine.xml", "sitemap-modelli.xml", "sitemap-kit-batterie.xml", "sitemap-guide-diagnosi.xml", "sitemap-hubs.xml"]
+    # Sitemap storiche gia pubblicate (non rigenerate da questo script): incluse nell'indice se presenti
+    for legacy in ("sitemap-codici-oem.xml", "sitemap-diagnosi-guide.xml"):
+        if os.path.exists(os.path.join(OUTPUT_DIR, legacy)) and legacy not in subs:
+            subs.append(legacy)
     with open(os.path.join(OUTPUT_DIR, "sitemap.xml"), "w", encoding="utf-8") as out:
         out.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="{s_ns}">\n' + "".join([f"<sitemap><loc>{DOMINIO_SITO}/{s}</loc><lastmod>{today_iso}</lastmod></sitemap>" for s in subs]) + "\n</sitemapindex>")
 
