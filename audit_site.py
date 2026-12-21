@@ -45,7 +45,8 @@ for f in files:
     if not mc: err("canonical-mancante", f)
     elif base != "404.html":
         exp = "/" + base.replace("index.html", "").replace(os.sep, "/")
-        if urlparse(mc.group(1)).path != exp: err("canonical-incoerente", f, f"{mc.group(1)} != {exp}")
+        exp_chk = exp[:-5] if (exp.endswith(".html") and exp.rsplit("/", 1)[-1] not in ("index.html", "404.html")) else exp
+        if urlparse(mc.group(1)).path != exp_chk: err("canonical-incoerente", f, f"{mc.group(1)} != {exp}")
     for h in re.findall(r'<(?:a|link)\b[^>]*?href=["\']([^"\']+)["\']', re.sub(r'<script\b.*?</script>', '', s, flags=re.S)):
         if h.startswith(("mailto:", "tel:", "javascript:", "#", "data:")): continue
         u = urlparse(h)
