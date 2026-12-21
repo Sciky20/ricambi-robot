@@ -37,7 +37,9 @@ jobs:
         run: python build_site.py
 
       - name: 3. Auto-Pilot Post-Build (Controllo Qualita e Link)
-        run: python auto_pilot.py --post-build
+        run: |
+          python auto_pilot.py --post-build
+          python fix_seo_urls.py
 
       - name: Salva Evoluzione nel Repository
         run: |
