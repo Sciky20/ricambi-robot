@@ -877,6 +877,7 @@ def get_footer(brands_list, batt_list):
 
 
 def get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz_bat, eby_bat, amz_det, page_url, suffix="side", awin_kit="", awin_refurb=""):
+    _sb_sub_html = html.escape(_cat_copy(item)["sub"])
     d_name = format_device_name(item)
     oem_s = clean_search_term(item["codice_oem"])
     batt_s = extract_batt_short(item["batteria_specifiche"])
@@ -907,7 +908,7 @@ def get_buy_sidebar(item, amz_kit, amz_kit_oem, eby_kit, amz_hepa, eby_hepa, amz
                 <span class="font-mono" style="font-weight:800;font-size:0.85rem;color:var(--teal-dark)">{html.escape(item['fascia_prezzo_kit'])}</span>
             </div>
             <h2 id="sideKitTitle" class="font-display" style="font-size:1.08rem;font-weight:800;margin-bottom:0.2rem">Kit Completo {html.escape(d_name)}</h2>
-            <p id="sideKitSub" style="font-size:0.75rem;color:var(--muted);margin-bottom:0.85rem">Spazzole, Filtri HEPA &amp; Panni/Sacchetti</p>
+            <p id="sideKitSub" style="font-size:0.75rem;color:var(--muted);margin-bottom:0.85rem">{_sb_sub_html}</p>
             <div style="display:flex;flex-direction:column;gap:0.55rem">
                 <a id="sideAmzKit" href="{amz_kit}" target="_blank" rel="nofollow sponsored noopener" class="cta-amz">Kit Compatibile su Amazon.it &rarr;</a>
                 <a id="sideAmzKitOem" href="{amz_kit_oem}" target="_blank" rel="nofollow sponsored noopener" class="pill-btn" style="text-align:center;padding:0.65rem;font-size:0.78rem">Ricambi Originali OEM su Amazon &rarr;</a>
@@ -989,8 +990,14 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
     batt_s = extract_batt_short(item["batteria_specifiche"])
     low_p, high_p = parse_price_range(item["fascia_prezzo_kit"])
 
-    title = f"Ricambi {d_name} ({oem_s}): Spazzole, Filtri HEPA, Sacchetti e Batteria | Kit Manutenzione"
-    desc = f"Scheda tecnica ricambi {d_name} ({item['codice_oem']}): spazzole principali e laterali, filtri HEPA, sacchetti polvere, batteria {batt_s} e prezzi."
+    _oem_meta = _oem_for_meta(oem_s)
+    _oem_tag = f" ({_oem_meta})" if _oem_meta else ""
+    _cat_c = _cat_copy(item)
+    _h1_parts = _cat_c["h"]
+    _sub_txt = _cat_c["sub"]
+    _desc_parts = _cat_c["d"]
+    title = f"Ricambi {d_name}{_oem_tag}: {_cat_c['t']}"
+    desc = f"Scheda tecnica ricambi {d_name}{_oem_tag}: {_desc_parts} e fasce di prezzo indicative."
 
     b_slug, b_label = extract_batt_group_slug(item["batteria_specifiche"])
     siblings = [s for s in batt_map.get(b_slug, {}).get("items", []) if s["id"] != item["id"]]
@@ -1030,7 +1037,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
         var qComp = 'kit ricambi ' + RCFG_NAME + ' spazzole filtri';
         var qOem = 'ricambi originali ' + RCFG_NAME;
         var titleTxt = 'Kit Completo ' + RCFG_NAME;
-        var subTxt = 'Spazzole, Filtri HEPA & Panni/Sacchetti';
+        var subTxt = '{_sub_txt}';
         if (mode === 'hepa') {{
             qComp = 'filtri hepa sacchetti polvere ' + RCFG_NAME;
             qOem = 'filtri originali ' + RCFG_NAME;
@@ -1097,7 +1104,7 @@ def generate_model_page(item, db, brands_list, batt_list, batt_map, today_str):
             <a href="/categoria/{cat_slug}/" class="tag">{html.escape(item['categoria'])}</a>
             <a href="/problema/{prob_slug}/" class="tag tag-sky">{html.escape(prob_meta['short'])}</a>
         </div>
-        <h1 class="font-display" style="font-size:1.95rem;font-weight:800;line-height:1.18">Ricambi {html.escape(d_name)}: Spazzole, Filtri HEPA e Batteria</h1>
+        <h1 class="font-display" style="font-size:1.95rem;font-weight:800;line-height:1.18">Ricambi {html.escape(d_name)}: {_h1_parts}</h1>
         <p style="color:var(--muted);font-size:0.92rem;margin-top:0.5rem;max-width:52rem">Tabella compatibilità verificata per sigla modello (<strong class="font-mono" style="color:var(--text)">{html.escape(oem_s)}</strong>), filtri HEPA, sacchetti polvere base autosvuotante e batteria Li-Ion.</p>
         {get_device_nav_tabs(item, "scheda")}
     </div></section>
@@ -1189,8 +1196,15 @@ def generate_kit_page(item, db, brands_list, batt_list, today_str):
     low_p, high_p = parse_price_range(item["fascia_prezzo_kit"])
     canonical_url = f"{DOMINIO_SITO}/kit-ricambi/{item['id']}/"
 
-    title = f"Kit Ricambi {d_name}: Spazzole, Filtri HEPA, Panni e Sacchetti ({today_str})"
-    desc = f"Guida ai ricambi consumabili per {d_name} ({oem_s}): {item['spazzola_principale']}, {item['filtro_hepa']} e {item['sacchetti_panni']}."
+    _k_oem = _oem_for_meta(oem_s)
+    _k_tag = f" ({_k_oem})" if _k_oem else ""
+    _k_c = _cat_copy(item)
+    _k_title_p = _k_c["kt"]
+    _k_h1_p = _k_c["kh"]
+    _k_desc_p = _k_c["d"]
+    _k_is_robot = _k_c["is_robot"]
+    title = f"Kit Ricambi {d_name}{_k_tag}: {_k_title_p}"
+    desc = f"Guida ai ricambi consumabili per {d_name}{_k_tag}: {item['spazzola_principale']}, {item['filtro_hepa']} e {item['sacchetti_panni']}." if _k_is_robot else f"Guida ai ricambi compatibili per {d_name}{_k_tag}: {_k_desc_p}."
 
     schema_ctx = "https" + "://schema.org"
     schemas = json.dumps({
@@ -1207,7 +1221,7 @@ def generate_kit_page(item, db, brands_list, batt_list, today_str):
     <section class="sub-hero"><div class="shell">
         <nav style="font-size:0.75rem;color:var(--muted);margin-bottom:0.65rem"><a href="/">Catalogo</a> / <a href="/marca/{brand_slug}/">{html.escape(item['marca'])}</a> / <a href="/modello/{item['id']}/">{html.escape(d_name)}</a> / <strong style="color:var(--text)">Spazzole, Filtri &amp; Sacchetti</strong></nav>
         <span class="tag tag-teal">CONSUMABILI COMPATIBILI</span>
-        <h1 class="font-display" style="font-size:1.9rem;font-weight:800;margin-top:0.6rem">Kit Spazzole, Filtri HEPA e Sacchetti {html.escape(d_name)}</h1>
+        <h1 class="font-display" style="font-size:1.9rem;font-weight:800;margin-top:0.6rem">{_k_h1_p} {html.escape(d_name)}</h1>
         <p style="color:var(--muted);font-size:0.9rem;margin-top:0.4rem">Confronto tra kit completi di manutenzione e ricambi originali per sigla <strong class="font-mono" style="color:var(--text)">{html.escape(oem_s)}</strong>.</p>
         {get_device_nav_tabs(item, "kit")}
     </div></section>
@@ -1385,10 +1399,116 @@ def generate_diagnosis_page(item, db, brands_list, batt_list, today_str):
 </main>{get_footer(brands_list, batt_list)}{COMMON_JS}</body></html>"""
 
 
+def _oem_for_meta(val):
+    s = (val or "").strip()
+    low = s.lower()
+    if not s or "verificare" in low or "targhetta" in low or low in ("n/d", "nd", "none", "-", "n.d."):
+        return ""
+    return s
+
+
+def _cat_copy(item):
+    blob = " ".join([
+        str(item.get("categoria", "")),
+        str(item.get("id", "")),
+        str(item.get("modello", "")),
+        str(item.get("nome", "")),
+    ]).lower()
+    if any(k in blob for k in ("e-bike", "ebike", "biciclett", "bici elettr")):
+        return {
+            "t": "Batteria, Caricabatterie e Ricambi",
+            "h": "Batteria, Caricabatterie e Ricambi",
+            "kt": "Batteria, Connettori e Accessori",
+            "kh": "Kit Batteria e Accessori",
+            "d": "batteria compatibile, caricabatterie, connettori e ricambi",
+            "sub": "Batteria e Accessori E-Bike",
+            "is_robot": False,
+        }
+    if any(k in blob for k in ("tagliaerba", "rasaerba", "rasa-erba", "lawn", "mower", "automower", "landroid", "indego", "sileno")):
+        return {
+            "t": "Lame, Batteria e Ricambi",
+            "h": "Lame, Batteria e Ricambi",
+            "kt": "Lame, Cavo e Accessori",
+            "kh": "Kit Lame e Manutenzione",
+            "d": "lame di ricambio, batteria, guarnizioni e accessori compatibili",
+            "sub": "Lame, Batteria e Accessori",
+            "is_robot": False,
+        }
+    if any(k in blob for k in ("caff", "espresso", "magnifica", "ecam", "dedica", "dinamica", "eletta", "primadonna", "autentica", "etam", "saeco", "jura")):
+        return {
+            "t": "Filtri, Guarnizioni e Ricambi",
+            "h": "Filtri, Guarnizioni e Ricambi",
+            "kt": "Filtri, Guarnizioni e Manutenzione",
+            "kh": "Kit Manutenzione e Ricambi",
+            "d": "filtri, guarnizioni, kit manutenzione e ricambi compatibili",
+            "sub": "Filtri, Guarnizioni e Manutenzione",
+            "is_robot": False,
+        }
+    if any(k in blob for k in ("lavavet", "wv2", "wv5", "wv6", "wv 2", "wv 5", "wv 6")):
+        return {
+            "t": "Batteria, Gomme e Ricambi",
+            "h": "Batteria, Gomme e Ricambi",
+            "kt": "Panni, Detergenti e Ricambi",
+            "kh": "Kit Ricambi e Accessori",
+            "d": "batteria, gomme e accessori compatibili per la pulizia vetri",
+            "sub": "Accessori e Ricambi Lavavetri",
+            "is_robot": False,
+        }
+    if any(k in blob for k in ("wd3", "wd4", "wd5", "wd6", "bidon", "aspiratutto", "cenere")):
+        return {
+            "t": "Filtri, Sacchetti e Accessori",
+            "h": "Filtri, Sacchetti e Accessori",
+            "kt": "Filtri, Sacchetti e Accessori",
+            "kh": "Kit Filtri, Sacchetti e Accessori",
+            "d": "filtri, sacchetti, tubi e accessori compatibili",
+            "sub": "Filtri, Sacchetti e Accessori",
+            "is_robot": False,
+        }
+    if any(k in blob for k in ("lavapav", "floor one", "crosswave", "vapore", "vaporetto", "polti")):
+        return {
+            "t": "Rulli, Filtri e Ricambi",
+            "h": "Rulli, Filtri e Ricambi",
+            "kt": "Rulli, Panni e Filtri",
+            "kh": "Kit Rulli, Panni e Filtri",
+            "d": "rulli, filtri, panni e ricambi compatibili",
+            "sub": "Rulli, Filtri e Panni",
+            "is_robot": False,
+        }
+    if any(k in blob for k in ("ferro da stiro", "caldaia", "umidificator", "deumidif", "purificator")):
+        return {
+            "t": "Filtri e Ricambi Compatibili",
+            "h": "Filtri e Ricambi Compatibili",
+            "kt": "Filtri e Accessori",
+            "kh": "Kit Filtri e Ricambi",
+            "d": "filtri, accessori e ricambi compatibili",
+            "sub": "Filtri e Ricambi",
+            "is_robot": False,
+        }
+    if any(k in blob for k in ("scopa elettric", "scopa senza fili", "dyson", "samsung jet", "shark", "rowenta x-force", "lg cordzero")):
+        return {
+            "t": "Batteria, Filtri e Spazzole",
+            "h": "Batteria, Filtri e Spazzole",
+            "kt": "Spazzole, Filtri e Accessori",
+            "kh": "Kit Spazzole e Filtri",
+            "d": "batteria, filtri HEPA, spazzole e ricambi compatibili",
+            "sub": "Batteria, Filtri HEPA e Spazzole",
+            "is_robot": False,
+        }
+    return {
+        "t": "Spazzole, Filtri e Batteria",
+        "h": "Spazzole, Filtri HEPA e Batteria",
+        "kt": "Spazzole, Filtri HEPA, Panni e Sacchetti",
+        "kh": "Kit Spazzole, Filtri HEPA e Sacchetti",
+        "d": "spazzole principali e laterali, filtri HEPA, sacchetti polvere e batteria",
+        "sub": "Spazzole, Filtri HEPA & Panni/Sacchetti",
+        "is_robot": True,
+    }
+
+
 def generate_brand_page(brand_info, brand_items, brands_list, batt_list, today_str):
     brand_name, brand_slug = brand_info["name"], brand_info["slug"]
     canonical_url = f"{DOMINIO_SITO}/marca/{brand_slug}/"
-    title = f"Ricambi {brand_name}: Spazzole, Filtri HEPA e Batterie per Modello ({today_str})"
+    title = f"Ricambi {brand_name}: Compatibilità e Kit per Modello"
     desc = f"Archivio compatibilità per i {len(brand_items)} modelli {brand_name}: kit manutenzione, filtri HEPA, sacchetti e batterie Li-Ion."
     schema_ctx = "https" + "://schema.org"
     bc_schema = json.dumps({"@context": schema_ctx, "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Catalogo", "item": f"{DOMINIO_SITO}/"}, {"@type": "ListItem", "position": 2, "name": brand_name, "item": canonical_url}]}, ensure_ascii=False)
