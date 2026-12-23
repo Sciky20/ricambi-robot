@@ -29,7 +29,7 @@ jobs:
       - name: 1. Auto-Pilot Pre-Build (Riparazione, Nuovi Modelli e SEO)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python auto_pilot.py
+        run: echo "Pausa aggiunta nuovi modelli fino al 2027-01-12 (osservazione GSC)"
 
       - name: 2. Genera Sito Completo e Sitemap
         env:
